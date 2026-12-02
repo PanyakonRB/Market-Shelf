@@ -25,6 +25,12 @@ drop policy if exists "see own editor row" on public.editors;
 create policy "see own editor row" on public.editors for select to authenticated
   using (email = auth.jwt()->>'email');
 
+-- Let the website's public key read, and signed-in editors write (the rules above still decide who).
+grant usage on schema public to anon, authenticated;
+grant select on public.docs to anon, authenticated;
+grant insert, update, delete on public.docs to authenticated;
+grant select on public.editors to authenticated;
+
 -- 3. Live updates, so everyone sees changes without refreshing.
 do $$ begin
   alter publication supabase_realtime add table public.docs;
