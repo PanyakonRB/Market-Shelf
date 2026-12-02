@@ -1046,7 +1046,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/'))?u:'';
+const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^img\/[\w.-]+$/.test(u))?u:'';
 const link=(u,l)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
