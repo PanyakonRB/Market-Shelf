@@ -393,7 +393,7 @@ html[data-design="luxe"][data-theme="dark"]{--bg:#0c0b09;--soft:#14120f;--surfac
 [data-design="luxe"] .logo b{font-family:"Cormorant Garamond","Times New Roman","IBM Plex Sans Thai",serif;font-weight:600;font-size:19px;letter-spacing:.14em;text-transform:uppercase}
 [data-design="luxe"] .logo small{letter-spacing:.2em;text-transform:uppercase;font-size:9px}
 [data-design="luxe"] .logo .sep{background:var(--line-2)}
-[data-design="luxe"] nav.tabs a{border-radius:0;font-size:10.5px;letter-spacing:.12em;padding:6px 8px;text-transform:uppercase;color:var(--muted);font-weight:500}
+[data-design="luxe"] nav.tabs a{border-radius:0;font-size:10px;letter-spacing:.07em;padding:6px 7px;text-transform:uppercase;color:var(--muted);font-weight:500}
 [data-design="luxe"] nav.tabs a:hover{background:transparent;color:var(--fg)}
 [data-design="luxe"] nav.tabs a[aria-current="page"]{background:transparent;color:var(--gold);box-shadow:inset 0 -1px 0 var(--gold)}
 [data-design="luxe"] .badge-survey{border-radius:0;border-color:var(--line-2);color:var(--gold);letter-spacing:.2em} [data-design="luxe"] .badge-survey i{background:var(--gold)}
@@ -1486,7 +1486,9 @@ function sbBackend(cfg){
   const editor=async()=>{const {data:{session}}=await SB.auth.getSession();if(!session)return false;SB_EMAIL=session.user.email||'';const {data}=await SB.from('editors').select('email').eq('email',SB_EMAIL).maybeSingle();return !!data};
   const USERX={canEdit:editor,can:async()=>editor(),id:async()=>{const {data:{session}}=await SB.auth.getSession();return session?session.user.id:''},profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))};
   const ASSETSX={upload:async file=>{const path=Date.now()+'-'+String(file.name||'photo').replace(/[^\w.-]+/g,'_');const {error}=await SB.storage.from('photos').upload(path,file,{contentType:file.type||undefined});if(error)throw error;return{id:path,url:SB.storage.from('photos').getPublicUrl(path).data.publicUrl}}};
-  SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')location.reload()});
+  // Reload only when the signed-in state really changes (Supabase also reports SIGNED_IN on every load and on token refresh).
+  let had=null;SB.auth.getSession().then(({data:{session}})=>{had=!!session});
+  SB.auth.onAuthStateChange((ev,session)=>{const now=!!session;if(had===null){had=now;return}if(now!==had){had=now;location.reload()}});
   return [DBX,USERX,ASSETSX];
 }
 function drawAuth(){
