@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Thai personal care shelf survey database: catalog, market overview, project board and event survey results.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <title>Market Shelf</title>
@@ -1013,6 +1015,10 @@ html[data-design="pop"][data-theme="dark"]{--bg:#160b14;--soft:#21101d;--surface
  .seg[role="tablist"]{display:flex;width:100%;flex-wrap:nowrap}
  .seg[role="tablist"] a{flex:1 1 0;text-align:center;padding:8px 6px;font-size:12.5px;white-space:nowrap}
 }
+.sbf{display:flex;gap:6px;align-items:center}
+.sbf input{font:inherit;font-size:12px;padding:5px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--fg);width:180px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#authbox{display:flex;align-items:center;gap:6px}
 </style>
 
 <header>
@@ -1031,7 +1037,7 @@ html[data-design="pop"][data-theme="dark"]{--bg:#160b14;--soft:#21101d;--surface
       <a href="#packs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>All packs</a>
       <a href="#audit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Audit log</a>
     </nav>
-    <div class="hfoot"><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span><label class="dpick" for="dsel"><span>Design</span><select id="dsel"><option value="matcha">Matcha</option><option value="hojicha">Hojicha</option><option value="sakura">Sakura</option><option value="yuzu">Yuzu</option><option value="washi">Washi</option><option value="classic">Classic</option><option value="luxe">Luxe noir</option><option value="rose">Rosé glam</option><option value="cool">Menthol</option><option value="report">Research report</option><option value="pop">Night market</option><option value="street">Street food</option><option value="neon">Neon sign</option><option value="seventies">Retro 70s</option><option value="win95">Retro desktop</option><option value="receipt">Shop receipt</option><option value="ops">Control room</option><option value="bento">Bento</option><option value="ledger">Ledger</option><option value="blueprint">Planogram blueprint</option></select></label></div>
+    <div class="hfoot"><span id="authbox"></span><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span><label class="dpick" for="dsel"><span>Design</span><select id="dsel"><option value="matcha">Matcha</option><option value="hojicha">Hojicha</option><option value="sakura">Sakura</option><option value="yuzu">Yuzu</option><option value="washi">Washi</option><option value="classic">Classic</option><option value="luxe">Luxe noir</option><option value="rose">Rosé glam</option><option value="cool">Menthol</option><option value="report">Research report</option><option value="pop">Night market</option><option value="street">Street food</option><option value="neon">Neon sign</option><option value="seventies">Retro 70s</option><option value="win95">Retro desktop</option><option value="receipt">Shop receipt</option><option value="ops">Control room</option><option value="bento">Bento</option><option value="ledger">Ledger</option><option value="blueprint">Planogram blueprint</option></select></label></div>
   </div>
 </header>
 
@@ -1455,11 +1461,55 @@ async function loadSnapshot(){
     const v=view();if(v==='market')market();refresh('edits');refresh('board');
   }catch(e){}
 }
+/* ---------- Supabase backend for the self-hosted copy (GitHub Pages). Same calls as the claude.ai db, so the rest of the page is unchanged. ---------- */
+let SB=null, SB_EMAIL='';
+function sbBackend(cfg){
+  SB=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const T='docs';
+  const snapDoc=r=>({id:r.id,exists:true,data:()=>r.data});
+  const live=(filter,load)=>{const ch=SB.channel('ms-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:T,filter},()=>load()).subscribe();return()=>SB.removeChannel(ch)};
+  const docRef=(col,id)=>({
+    async get(){const {data,error}=await SB.from(T).select('id,data').eq('collection',col).eq('id',id).maybeSingle();if(error)throw error;return data?snapDoc(data):{id,exists:false,data:()=>undefined}},
+    async set(d){const {error}=await SB.from(T).upsert({collection:col,id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
+    async update(p){const cur=await this.get();const {error}=await SB.from(T).upsert({collection:col,id,data:{...(cur.exists?cur.data():{}),...p},updated_at:new Date().toISOString()});if(error)throw error},
+    async delete(){const {error}=await SB.from(T).delete().eq('collection',col).eq('id',id);if(error)throw error},
+    onSnapshot(cb,err){const load=async()=>{try{cb(await this.get())}catch(e){err&&err(e)}};load();return live('collection=eq.'+col,load)}
+  });
+  const DBX={
+    collection:col=>({
+      doc:id=>docRef(col,id),
+      async add(d){const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));await docRef(col,id).set(d);return{id}},
+      onSnapshot(cb,err){const load=async()=>{const {data,error}=await SB.from(T).select('id,data').eq('collection',col);if(error){err&&err(error);return}cb({docs:data.map(snapDoc),metadata:{fromCache:false}})};load();return live('collection=eq.'+col,load)}
+    }),
+    doc:path=>{const [c,i]=path.split('/');return docRef(c,i)}
+  };
+  const editor=async()=>{const {data:{session}}=await SB.auth.getSession();if(!session)return false;SB_EMAIL=session.user.email||'';const {data}=await SB.from('editors').select('email').eq('email',SB_EMAIL).maybeSingle();return !!data};
+  const USERX={canEdit:editor,can:async()=>editor(),id:async()=>{const {data:{session}}=await SB.auth.getSession();return session?session.user.id:''},profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))};
+  const ASSETSX={upload:async file=>{const path=Date.now()+'-'+String(file.name||'photo').replace(/[^\w.-]+/g,'_');const {error}=await SB.storage.from('photos').upload(path,file,{contentType:file.type||undefined});if(error)throw error;return{id:path,url:SB.storage.from('photos').getPublicUrl(path).data.publicUrl}}};
+  SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')location.reload()});
+  return [DBX,USERX,ASSETSX];
+}
+function drawAuth(){
+  const box=$('#authbox');if(!box||!SB)return;
+  SB.auth.getSession().then(({data:{session}})=>{
+    if(session){box.innerHTML=`<span class="small muted" title="${esc(session.user.email||'')}">${CAN.edit?'Editing as':'Signed in as'} ${esc((session.user.email||'').split('@')[0])}</span> <button class="dsw" id="sbout" type="button">Sign out</button>`;$('#sbout').onclick=()=>SB.auth.signOut()}
+    else{box.innerHTML=`<button class="dsw" id="sbin" type="button">Sign in to edit</button>`;$('#sbin').onclick=()=>{box.innerHTML=`<form id="sbf" class="sbf"><label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email"><button class="dsw" type="submit">Send link</button></form>`;
+      $('#sbe').focus();$('#sbf').onsubmit=async e=>{e.preventDefault();const em=$('#sbe').value.trim();const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0]}});box.innerHTML=`<span class="small">${error?'Could not send the link. Check the address and try again.':'Check your email for the sign-in link.'}</span>`}}}
+  });
+}
 async function initRuntime(){
-  if(!window.claude?.use){DB_STATE='none';await loadSnapshot();refresh('state');return}
+  if(!window.claude?.use){
+    const cfg=window.MS_SUPABASE;
+    if(!(cfg&&cfg.url&&cfg.anonKey&&window.supabase)){DB_STATE='none';await loadSnapshot();refresh('state');return}
+    [DB,USER,ASSETS]=sbBackend(cfg);
+    try{[CAN.edit,CAN.write,ME]=await Promise.all([USER.canEdit(),USER.can('data.write'),USER.id()])}catch(e){}
+    if(!CAN.edit)ASSETS=null;
+    drawAuth();
+  }else{
   const get=n=>claude.use(n).catch(()=>null);
   [DB,USER,ASSETS]=await Promise.all([get('db'),get('user'),get('assets')]);
   if(USER){try{[CAN.edit,CAN.write,ME]=await Promise.all([USER.canEdit(),USER.can('data.write'),USER.id()])}catch(e){}}
+  }
   if(!DB){DB_STATE='none';await loadSnapshot();refresh('state');return}
   const timer=setTimeout(()=>{if(DB_STATE==='loading'){DB_STATE='slow';refresh('state')}},10000);
   DB.collection('edits').onSnapshot(s=>{
@@ -1475,6 +1525,7 @@ function dbNotice(){
   if(DB_STATE==='none')return`<div class="notice">You are viewing a saved copy${SNAP?' from '+esc(stamp(SNAP)):''}. Sign in on claude.ai to add or edit.</div>`;
   if(DB_STATE==='slow')return'<div class="notice">The database has not answered yet, so what you see may be out of date.</div>';
   if(DB_STATE==='error')return'<div class="notice">Could not connect to the database. Refresh the page to try again.</div>';
+  if(SB&&!CAN.edit)return'<div class="notice">You can view everything. Sign in with an editor account (top right) to add or change data.</div>';
   return'';
 }
 
