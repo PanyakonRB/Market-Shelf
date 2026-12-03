@@ -318,6 +318,18 @@ section+section{margin-top:44px}
 .ed-list{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
 .ed-list .f{padding:12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
 .ed-items{max-height:min(62vh,620px);overflow:auto}
+.edmode{margin-bottom:14px}
+#rv[hidden],.ed[hidden]{display:none!important}
+.rv-top{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}.rv-top .edcat{min-width:220px}
+.rv-prog{flex:1;min-width:200px}.rv-prog .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}.rv-prog .bar i{display:block;height:100%;background:#3d8a37}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.rv-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px;display:flex;flex-direction:column;gap:8px}
+.rv-card.ok{border-color:#3d8a37;box-shadow:inset 0 0 0 1px #3d8a37}.rv-card.bad{border-color:#c0392b;box-shadow:inset 0 0 0 1px #c0392b}
+.rv-im{aspect-ratio:1;background:#fff;border-radius:10px;display:grid;place-items:center;overflow:hidden}.rv-im img{width:100%;height:100%;object-fit:contain}
+.rv-tx{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}.rv-tx b{line-height:1.3}
+.rv-size{font-size:15px;font-weight:700}
+.rv-warn{color:#b0541a;font-weight:600;font-size:12px}
+.rv-b{display:flex;gap:6px;margin-top:auto}.rv-b .btn{flex:1;padding:7px 8px;font-size:13px}.rv-b .btn:last-child{flex:0 0 auto}
 .edcat{display:flex;flex-direction:column;gap:3px}
 .edcat select{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--fg);width:100%}
 .ed-item .miss{display:block;color:#b0541a;font-weight:600}
@@ -790,8 +802,12 @@ function merge(){
     if('price' in e)q.referencePrice=e.price&&Number.isFinite(+e.price.amount)?{amount:+e.price.amount,store:String(e.price.store||''),checked:String(e.price.checked||''),source:safeUrl(e.price.source)}:null;
     if(safeUrl(e.imageUrl)){q.image=safeUrl(e.imageUrl);q.photoCheck=null}
     q.hidden=!!e.hidden;
+    /* a team member's verdict holds only for the photo they looked at */
+    if(e.photoReview&&e.photoReviewImage===q.image){q.photoReview=e.photoReview;if(e.photoReview==='wrong')q.photoCheck='Marked as not matching by the team';else q.photoCheck=null}
     return q;
   });
+  const byImg={};ALL.forEach(p=>{if(p.image)(byImg[p.image]=byImg[p.image]||[]).push(p)});
+  ALL.forEach(p=>{const same=p.image?byImg[p.image]:null;p.dupPhoto=!!(same&&new Set(same.map(x=>x.size)).size>1)});
   PR=ALL.filter(p=>!p.hidden);
   const map=new Map();
   PR.forEach(p=>{const k=p.cat+'|'+bkey(p.brand)+'|'+p.name.trim();if(!map.has(k))map.set(k,{key:k,cat:p.cat,name:p.name,rows:[]});map.get(k).rows.push(p)});
@@ -1196,7 +1212,7 @@ function refresh(kind){
   const v=view();
   if(kind==='edits'){
     if(v==='catalog'&&$('#grid'))draw();
-    else if(v==='admin'){edList();edHist()}
+    else if(v==='admin'){if(edMode==='review'){const y=scrollY;drawReview();scrollTo(0,y)}else{edList();edHist()}}
     else if(v==='trends'||v==='market')VIEWS[v]();
     else if(v==='packs'&&$('#pkbody'))drawPacks();
   }
@@ -1483,14 +1499,43 @@ function drawBoard(){
 }
 
 /* ---------- admin (catalog editor) ---------- */
-let edQ='', edFilter='all', edCat='all', edDraft=null;
+let edQ='', edFilter='all', edCat='all', edDraft=null, edMode='rows', rvF='suspect';
+const rvNeeds=p=>p.image&&p.photoReview!=='ok'&&(p.dupPhoto||p.photoCheck);
+function drawReview(){
+  const el=$('#rv');if(!el)return;
+  const base=ALL.filter(p=>!p.hidden&&(edCat==='all'||p.cat===edCat));
+  const withImg=base.filter(p=>p.image), done=withImg.filter(p=>p.photoReview).length;
+  const F={suspect:['Likely wrong · น่าจะผิด',p=>rvNeeds(p)],todo:['Not reviewed · ยังไม่ตรวจ',p=>p.image&&!p.photoReview],wrong:['Marked wrong · ไม่ตรง',p=>p.photoReview==='wrong'],ok:['Marked OK · ตรงแล้ว',p=>p.photoReview==='ok'],none:['No photo · ไม่มีรูป',p=>!p.image]};
+  const list=base.filter(F[rvF][1]);const cats=[...new Set(ALL.map(p=>p.cat))].sort((a,b)=>String(CAT_EN[a]).localeCompare(String(CAT_EN[b])));
+  const pct=withImg.length?Math.round(done/withImg.length*100):0;
+  el.innerHTML=`<div class="rv-top"><label class="edcat"><span class="small muted">Category</span><select id="rvcat"><option value="all">All categories</option>${cats.map(c=>`<option value="${esc(c)}"${edCat===c?' selected':''}>${esc(CAT_EN[c]||c)}</option>`).join('')}</select></label>
+    <div class="rv-prog"><div class="small"><b>${fmt(done)}</b> of ${fmt(withImg.length)} photos reviewed · ${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>
+    <div class="pills" id="rvf">${Object.entries(F).map(([k,[l,f]])=>`<button class="pill" data-f="${k}" aria-pressed="${rvF===k}">${l} (${base.filter(f).length})</button>`).join('')}</div>
+    <p class="small muted" style="margin:4px 0 12px">ดูรูปเทียบกับชื่อ ขนาด และแพ็ก แล้วกด ✓ ถ้าตรง หรือ ✗ ถ้าไม่ตรง · "น่าจะผิด" = ใช้รูปเดียวกับขนาดอื่น หรือถูกแจ้งให้เช็ก</p>
+    ${list.length?`<div class="rv-grid">${list.slice(0,120).map(p=>{const pt={single:'Single',pack:'Pack',refill:'Refill'}[packType(p)]||'';const same=p.dupPhoto?ALL.filter(x=>x.image===p.image&&x.id!==p.id).map(x=>x.size):[];
+      return`<div class="rv-card${p.photoReview==='ok'?' ok':p.photoReview==='wrong'?' bad':''}" data-id="${esc(p.id)}">
+      <div class="rv-im">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<span class="small muted">No photo</span>'}</div>
+      <div class="rv-tx"><b>${esc(p.brand)} ${esc(p.name)}</b><span class="rv-size">${esc(packTxt(p.size))}</span>${(p.variants||[]).length?`<span class="small">Pack: ${esc(p.variants.join(', '))}</span>`:''}<span class="small muted">${esc(CAT_EN[p.cat]||'')} · ID ${esc(p.id)}</span>
+      ${same.length?`<span class="rv-warn">Same photo as: ${esc([...new Set(same)].join(', '))}</span>`:p.photoCheck?`<span class="rv-warn">${esc(p.photoCheck)}</span>`:''}</div>
+      ${CAN.edit&&DB?`<div class="rv-b">${p.image?`<button class="btn" data-rv="ok" title="รูปตรงกับรายละเอียด">✓ ตรง</button><button class="btn ghost" data-rv="wrong" title="รูปไม่ตรง">✗ ไม่ตรง</button>`:''}<button class="btn ghost" data-rv="edit" title="เปิดแก้ไข / อัปโหลดรูปใหม่">✎</button></div>`:''}
+      </div>`}).join('')}</div>${list.length>120?`<p class="small muted">Showing 120 of ${fmt(list.length)}. Pick a category to see the rest, or review these first.</p>`:''}`:'<p class="empty">Nothing here. 🎉</p>'}`;
+  $('#rvcat').onchange=e=>{edCat=e.target.value;drawReview()};
+  $('#rvf').onclick=e=>{const b=e.target.closest('button');if(b){rvF=b.dataset.f;drawReview()}};
+  el.querySelector('.rv-grid')?.addEventListener('click',async e=>{const b=e.target.closest('[data-rv]');if(!b)return;const id=b.closest('.rv-card').dataset.id,p=ALL.find(x=>x.id===id);if(!p)return;
+    if(b.dataset.rv==='edit'){EDIT_ID=id;edMode='rows';admin();return}
+    b.disabled=true;
+    const doc={...(EDITS[id]||{}),photoReview:b.dataset.rv,photoReviewImage:p.image,updatedBy:ME||'',updatedAt:new Date().toISOString()};
+    try{await DB.collection('edits').doc(id).set(doc);toast(b.dataset.rv==='ok'?'Marked as matching':'Marked as not matching · upload the right photo later')}catch(err){b.disabled=false;toast('Could not save. Try again.')}});
+}
 /* what a catalog row still needs before it counts as complete */
 const missingOf=p=>[!p.image&&'Photo',p.image&&p.photoCheck&&'Check photo',!p.registrationNumber&&'Reg. no.',!(p.referencePrice&&p.referencePrice.amount)&&'Price',!String(p.description||'').trim()&&'Description'].filter(Boolean);
 function admin(){
   $('#app').innerHTML=shell('Admin','Edit catalog data','Correct names, sizes, reference prices and registration numbers, or upload the right photo. Edits are stored separately from the survey data and can be reverted at any time.',
     stat(`<span id="k-ed">${Object.keys(EDITS).length}</span>`,'Rows edited')+stat(ALL.filter(p=>!p.image).length,'Rows with no photo')+stat(ALL.filter(p=>p.photoCheck).length,'Photos to check')+stat(ALL.filter(p=>!p.registrationNumber).length,'Rows with no reg. no.'))+
   `<div class="wrap content">${dbNotice()}${DB&&!CAN.edit?'<div class="notice">You can view the data. Only the owner and Editors can save changes.</div>':''}
-  <div class="ed"><aside class="ed-list"><div class="f">
+  <div class="pills edmode" role="tablist">${[['rows','Edit rows'],['review','🔍 Photo review · ตรวจรูป']].map(([k,l])=>`<button class="pill" data-m="${k}" aria-pressed="${edMode===k}">${l}</button>`).join('')}</div>
+  <div id="rv"${edMode==='review'?'':' hidden'}></div>
+  <div class="ed"${edMode==='review'?' hidden':''}><aside class="ed-list"><div class="f">
     <label class="searchbox" for="edq">${ICON_SEARCH}<input type="search" id="edq" placeholder="Search rows" aria-label="Search rows" value="${esc(edQ)}"></label>
     <label class="edcat" for="edcat"><span class="small muted">Category</span><select id="edcat" aria-label="Product category"></select></label>
     <div class="pills" id="edf-chips">${[['all','All'],['todo','Not complete'],['edited','Edited'],['photo','Needs photo'],['reg','No reg. no.'],['price','No price'],['desc','No description'],['hidden','Hidden']].map(([k,l])=>`<button class="pill" data-f="${k}" aria-pressed="${edFilter===k}">${l}</button>`).join('')}</div></div>
@@ -1502,6 +1547,8 @@ function admin(){
   $('#edf-chips').onclick=e=>{const b=e.target.closest('button');if(b){edFilter=b.dataset.f;document.querySelectorAll('#edf-chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));edList()}};
   $('#edlist').onclick=e=>{const b=e.target.closest('.ed-item');if(b)pick(b.dataset.id)};
   $('#edhist').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};
+  document.querySelector('.edmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;edMode=b.dataset.m;admin()};
+  if(edMode==='review'){drawReview();return}
   edList(); edHist();
   pick(EDIT_ID||(ALL.find(p=>!p.image)||ALL[0]).id);
 }
@@ -1582,7 +1629,7 @@ function pick(id){
       variants:v('#f-variants').split(',').map(s=>s.trim()).filter(Boolean),description:v('#f-desc'),
       price:amt===''?null:{amount:+amt,store:v('#f-store'),checked:v('#f-checked'),source:src},
       registrationNumber:v('#f-reg'),note:v('#f-note'),hidden:$('#f-hidden').checked,
-      imageUrl:edDraft.imageUrl,imageAssetId:edDraft.imageAssetId,updatedBy:ME||'',updatedAt:new Date().toISOString()};
+      imageUrl:edDraft.imageUrl,imageAssetId:edDraft.imageAssetId,...(EDITS[id]?.photoReview?{photoReview:EDITS[id].photoReview,photoReviewImage:EDITS[id].photoReviewImage||''}:{}),updatedBy:ME||'',updatedAt:new Date().toISOString()};
     const btn=$('#edsave');btn.disabled=true;btn.textContent='Saving…';
     try{await DB.collection('edits').doc(id).set(doc);toast('Changes saved');setTimeout(()=>pick(id),50)}
     catch(err){btn.disabled=false;btn.textContent='Save changes';toast(err?.code==='invalid_argument'?'You do not have permission to save.':'Could not save. Try again.')}
