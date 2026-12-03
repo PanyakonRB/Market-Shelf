@@ -821,11 +821,54 @@ function catalog(){
   $('#pager').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){st.page=+b.dataset.p;draw();$('#count').scrollIntoView({block:'center'})}};
   draw();
 }
-function groupsFiltered(ignoreCat){
-  const q=st.q.trim().toLowerCase();
-  return GROUPS.filter(g=>(ignoreCat||st.cat==='all'||g.cat===st.cat)&&(!st.brand||g.brand===st.brand)&&(st.type==='all'||g.types.has(st.type))&&
+
+/* smart search: finds brand and product type inside the query (even with no spaces), tolerates a one-letter typo, then matches what is left */
+const CAT_TERMS=[
+ ['Sun Spray','สเปรย์กันแดด|sunscreen spray|sun spray|สเปรย์กันแดดตัว'],
+ ['Body Sun','กันแดดทาตัว|กันแดดตัว|ครีมกันแดด|เซรั่มกันแดด|โลชั่นกันแดด|body sunscreen|body sun'],
+ ['Sun Spray|Body Sun','กันแดด|sunscreen|sunblock|spf'],
+ ['Mosquito Repellent','ยากันยุง|โลชั่นกันยุง|สเปรย์กันยุง|กันยุง|mosquito|repellent'],
+ ['Body Lotion','บอดี้โลชั่น|โลชั่นทาผิว|โลชั่นบำรุงผิว|โลชั่น|บอดี้เซรั่ม|body lotion|lotion|body serum'],
+ ['Cooling Powder','แป้งเย็น|แป้งหอมเย็น|cooling powder|prickly heat'],
+ ['Facial Powder','แป้งฝุ่น|แป้งทาหน้า|แป้งพัฟ|แป้งตลับ|แป้งเด็ก|facial powder|face powder'],
+ ['Liquid Wash','ครีมอาบน้ำ|เจลอาบน้ำ|สบู่เหลว|body wash|shower gel|shower cream'],
+ ['Bar Soap','สบู่ก้อน|bar soap'],
+ ['Hand Wash','สบู่ล้างมือ|เจลล้างมือ|โฟมล้างมือ|ล้างมือ|hand wash|handwash'],
+ ['Toothpaste','ยาสีฟัน|toothpaste'],
+ ['Bar Soap|Liquid Wash|Hand Wash','สบู่|soap'],
+ ['Cooling Powder|Facial Powder','แป้ง|powder']];
+let TERMS=null;
+const buildTerms=()=>{const t=[];
+  CAT_TERMS.forEach(([c,w])=>w.split('|').forEach(x=>t.push({k:'cat',v:c.split('|'),w:sq(x)})));
+  const bs=[...new Set(GROUPS.map(g=>g.brand))];
+  bs.forEach(b=>[b,...brandTerms(b)].forEach(x=>{const w=sq(x);if(w)t.push({k:'brand',v:[bkey(b)],w})}));
+  return t.sort((a,b)=>b.w.length-a.w.length)};
+const lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+function parseQ(q){
+  if(!TERMS)TERMS=buildTerms();
+  const tokens=q.toLowerCase().split(/\s+/).filter(Boolean);let rest=sq(q);const brands=new Set(),cats=new Set(),seen=[];
+  const take=(t,at,len)=>{(t.k==='brand'?brands:cats).forEach?0:0;t.v.forEach(v=>(t.k==='brand'?brands:cats).add(v));seen.push(t);rest=rest.slice(0,at)+' '+rest.slice(at+len)};
+  for(const t of TERMS){if(t.k==='brand'&&brands.size||t.k==='cat'&&cats.size)continue;
+    if(t.w.length<4&&!/[฀-๿]{2,}/.test(t.w)){if(tokens.includes(t.w)){const i=rest.indexOf(t.w);if(i>=0)take(t,i,t.w.length)}continue}
+    const i=rest.indexOf(t.w);if(i>=0)take(t,i,t.w.length)}
+  for(const kind of ['brand','cat']){if(kind==='brand'?brands.size:cats.size)continue;
+    let best=null;for(const t of TERMS){if(t.k!==kind||t.w.length<5)continue;
+      for(let L=t.w.length-1;L<=t.w.length+1;L++)for(let i=0;i+L<=rest.length;i++){const sub=rest.slice(i,i+L);if(/\s/.test(sub))continue;const d=lev(sub,t.w);if(d<=1&&(!best||d<best.d||(d===best.d&&(L>best.L||(L===best.L&&t.w.length>best.t.w.length)))))best={t,i,L,d}}}
+    if(best)take(best.t,best.i,best.L)}
+  if(brands.size||cats.size){for(const w of ['บอดี้','body','สูตร','ขนาด','แบบ','ของ','ยี่ห้อ','แบรนด์','brand','ตัว','รุ่น','อัน'])rest=rest.split(w).join(' ')}
+  rest=rest.replace(/\s+/g,' ').trim();if(rest.length<2&&!/\d/.test(rest))rest='';
+  return{brands,cats,rest,seen}}
+const smartPred=q=>{const P=parseQ(q);if(!P.brands.size&&!P.cats.size)return{P,f:fields=>hit(fields,q)};
+  return{P,f:(fields,brand,cat,loose)=>(!P.brands.size||P.brands.has(bkey(brand)))&&(!P.cats.size||P.cats.has(cat))&&(loose||!P.rest||hit(fields,P.rest))}};
+let Q_LOOSE=false;
+const qLabel=P=>{const b=[...P.brands].map(k=>{const g=GROUPS.find(g=>bkey(g.brand)===k);return g?g.brand:k}),c=[...P.cats].map(x=>CAT_EN[x]||x);return [...b,...c,...(P.rest?['“'+P.rest+'”']:[])].join(' · ')};
+function groupsFiltered(ignoreCat,loose){
+  const q=st.q.trim().toLowerCase();const SP=q?smartPred(q):null;
+  const out=GROUPS.filter(g=>(ignoreCat||st.cat==='all'||g.cat===st.cat)&&(!st.brand||g.brand===st.brand)&&(st.type==='all'||g.types.has(st.type))&&
     (st.info==='all'||(st.info==='complete'&&g.score===4)||(st.info==='incomplete'&&g.score<4)||(st.info==='nophoto'&&!g.checks.Photo))&&
-    (!q||hit([g.brand,...brandTerms(g.brand),g.name,CAT_EN[g.cat],...g.rows.flatMap(r=>[r.brand,r.size,r.registrationNumber,...(r.variants||[])])],q)));
+    (!q||SP.f([g.brand,...brandTerms(g.brand),g.name,CAT_EN[g.cat],...g.rows.flatMap(r=>[r.brand,r.size,r.registrationNumber,...(r.variants||[])])],g.brand,g.cat,loose)));
+  if(!loose&&!out.length&&SP&&SP.P.rest&&(SP.P.brands.size||SP.P.cats.size)){const o2=groupsFiltered(ignoreCat,true);Q_LOOSE=o2.length>0;return o2}
+  if(!loose)Q_LOOSE=false;return out;
 }
 function draw(){
   saveSt();
@@ -842,7 +885,7 @@ function draw(){
   list.sort(S[st.sort]||S.featured);
   const pages=Math.max(1,Math.ceil(list.length/PER)); st.page=Math.min(Math.max(1,st.page),pages);
   const from=(st.page-1)*PER, shown=list.slice(from,from+PER);
-  $('#count').textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${fmt(list.length)} items`:'No items';
+  {const qq=st.q.trim();const P=qq?parseQ(qq):null;const lab=P&&(P.brands.size||P.cats.size)?(Q_LOOSE?' · No exact match for “'+P.rest+'”, showing all '+qLabel({...P,rest:''}):' · Searching for: '+qLabel(P)):'';$('#count').textContent=(list.length?`Showing ${from+1}–${from+shown.length} of ${fmt(list.length)} items`:'No items')+lab;}
   $('#grid').innerHTML=shown.length?shown.map(g=>{
     const chips=g.rows.slice(0,6).map(r=>`<span class="chip">${esc(sizeLabel(r))}</span>`).join('')+(g.rows.length>6?`<span class="chip">+${g.rows.length-6}</span>`:'');
     return`<button class="card" data-k="${esc(g.key)}">
@@ -1335,8 +1378,8 @@ function admin(){
 }
 function edList(){
   const box=$('#edlist'); if(!box)return;
-  const q=edQ.trim().toLowerCase();
-  const list=ALL.filter(p=>(edFilter==='all'||(edFilter==='edited'&&p.edit)||(edFilter==='photo'&&(p.photoCheck||!p.image))||(edFilter==='reg'&&!p.registrationNumber)||(edFilter==='hidden'&&p.hidden))&&(!q||hit([p.brand,...brandTerms(p.brand),p.name,p.size,p.id,CAT_EN[p.cat]],q)));
+  const q=edQ.trim().toLowerCase();const SP=q?smartPred(q):null;
+  const list=ALL.filter(p=>(edFilter==='all'||(edFilter==='edited'&&p.edit)||(edFilter==='photo'&&(p.photoCheck||!p.image))||(edFilter==='reg'&&!p.registrationNumber)||(edFilter==='hidden'&&p.hidden))&&(!q||SP.f([p.brand,...brandTerms(p.brand),p.name,p.size,p.id,CAT_EN[p.cat]],p.brand,p.cat)));
   box.innerHTML=list.length?list.slice(0,200).map(p=>`<button class="ed-item" data-id="${esc(p.id)}" aria-current="${p.id===EDIT_ID}">
     <span class="th">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:''}</span>
     <span style="min-width:0"><b>${esc(p.brand)} ${esc(p.name)}</b><small>${esc(packTxt(p.size))} · ${esc(CAT_EN[p.cat])}</small></span>
