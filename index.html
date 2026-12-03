@@ -271,6 +271,16 @@ section+section{margin-top:44px}
 .note .acts{display:flex;gap:2px}
 .nmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;opacity:.8}
 .ntype{background:rgba(255,255,255,.7);border-radius:999px;padding:1px 8px;font-weight:600}
+.nfold{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;background:var(--surface);margin-bottom:10px}
+.nfold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;font-size:14px}
+.nfold>summary::-webkit-details-marker{display:none}
+.nfold>summary::after{content:'›';margin-left:auto;font-size:18px;line-height:1;opacity:.55;transition:transform .15s}
+.nfold[open]>summary::after{transform:rotate(90deg)}
+.nfold .fic{width:18px;height:14px;border-radius:2px 3px 3px 3px;background:#3d8a37;position:relative;flex:none;opacity:.85}
+.nfold .fic::before{content:'';position:absolute;left:0;top:-3px;width:8px;height:4px;border-radius:2px 2px 0 0;background:inherit}
+.nfold .fn{font-size:12px;opacity:.65;font-weight:600}
+.nfold .fbody{display:flex;flex-direction:column;gap:10px;padding:0 10px 10px}
+.nfold .fbody .note{margin:0}
 .nlog{font-size:12px}
 .nlog summary{cursor:pointer;font-weight:600;opacity:.8}
 .nlog p{margin:6px 0 0;font-size:12px;line-height:1.5;opacity:.9}
@@ -1337,6 +1347,7 @@ function board(){
 }
 const dspan=(a,b)=>{const f=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.getDate()+' '+MON[x.getMonth()]+' '+x.getFullYear()};return !b||a===b?f(a):f(a)+' – '+f(b)};
 async function moveTask(t,status){try{await DB.collection('board').doc(t.id).update({status,updatedAt:new Date().toISOString()})}catch(e){toast('Could not move the task')}}
+const DONE_OPEN=new Set();
 function drawBoard(){
   if(!$('#cols'))return;
   const canW=DB&&CAN.write!==false;
@@ -1346,7 +1357,7 @@ function drawBoard(){
     document.querySelector(`[data-n="${id}"]`).textContent=ts.length;
     const body=document.querySelector(`[data-body="${id}"]`);
     if(DB&&!BOARD_READY){body.innerHTML='<p class="empty">Loading the board…</p>';continue}
-    body.innerHTML=ts.length?ts.map(t=>{
+    const card=t=>{
       const p=t.productId&&ALL.find(x=>x.id===t.productId), ci=COLS.findIndex(c=>c[0]===id);
       const color=NOTE_COLORS.some(c=>c[0]===t.color)?t.color:NOTE_COLORS[0][0];
       return`<article class="note" data-id="${esc(t.id)}" draggable="${canW?'true':'false'}" style="--nc:${color}">
@@ -1356,8 +1367,14 @@ function drawBoard(){
         ${Array.isArray(t.links)&&t.links.length?`<div class="nlinks docs">${docLinks(t)}</div>`:''}
         ${p?`<button class="prod" data-prod="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${esc(p.brand+' '+p.name+' '+p.size)}</span></button>`:''}
         <div class="foot"><span>${t.createdBy?`<span data-uid="${esc(t.createdBy)}">a teammate</span> · ${esc(when(t.createdAt))}`:esc(t.source||'a teammate')}</span>
-        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div></article>`}).join('')
-      :`<p class="empty">${id==='todo'?(canW?'No tasks yet. Add the first one above.':'No tasks yet.'):'Drag a note here.'}</p>`;
+        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div></article>`};
+    if(!ts.length){body.innerHTML=`<p class="empty">${id==='todo'?(canW?'No tasks yet. Add the first one above.':'No tasks yet.'):'Drag a note here.'}</p>`;continue}
+    if(id!=='done'){body.innerHTML=ts.map(card).join('');continue}
+    /* Done: one folder per job type; click a folder to see the finished jobs inside */
+    const g={};ts.forEach(t=>{const k=String(t.type||'').trim()||'ไม่ระบุประเภท';(g[k]=g[k]||[]).push(t)});
+    body.innerHTML=Object.entries(g).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0],'th')).map(([k,list])=>
+      `<details class="nfold" data-fold="${esc(k)}"${DONE_OPEN.has(k)?' open':''}><summary><span class="fic" aria-hidden="true"></span><b>${esc(k)}</b><span class="fn">${list.length} งาน</span></summary><div class="fbody">${list.map(card).join('')}</div></details>`).join('');
+    body.querySelectorAll('.nfold').forEach(d=>d.addEventListener('toggle',()=>{d.open?DONE_OPEN.add(d.dataset.fold):DONE_OPEN.delete(d.dataset.fold)}));
   }
   fillNames($('#cols'));
   drawDash();
