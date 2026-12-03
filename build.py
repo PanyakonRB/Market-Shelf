@@ -17,7 +17,7 @@ head = '''<!doctype html>
 <meta property="og:image" content="https://panyakonrb.github.io/Market-Shelf/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Market Shelf: Snake Brand logo, 722 products, 590 booth respondents, 13 events">
+<meta property="og:image:alt" content="Snake Brand: Choose your cool. Five Prickly Heat cooling powders">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://panyakonrb.github.io/Market-Shelf/og-image.png">
 <link rel="icon" type="image/png" href="img/logo-snake.png">
