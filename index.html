@@ -281,6 +281,16 @@ section+section{margin-top:44px}
 .nfold .fn{font-size:12px;opacity:.65;font-weight:600}
 .nfold .fbody{display:flex;flex-direction:column;gap:10px;padding:0 10px 10px}
 .nfold .fbody .note{margin:0}
+.attach{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;cursor:default}
+.attach .at-h{font-weight:700;font-size:13px}
+.attach .field{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.attach input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:#fff;color:#1d2216;min-width:0}
+.attach .at-or{font-size:11px;opacity:.6;text-align:center}
+.attach .at-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.attach .at-b .btn{padding:6px 12px;font-size:13px}
+.attach .at-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.attach .at-list li{display:flex;justify-content:space-between;gap:6px;align-items:center;background:rgba(255,255,255,.6);border-radius:6px;padding:3px 4px 3px 8px}
+.attach .at-list button{border:0;background:none;cursor:pointer;font-size:14px;color:inherit;opacity:.7}
 .nlog{font-size:12px}
 .nlog summary{cursor:pointer;font-weight:600;opacity:.8}
 .nlog p{margin:6px 0 0;font-size:12px;line-height:1.5;opacity:.9}
@@ -1212,7 +1222,7 @@ function sbBackend(cfg){
   };
   const editor=async()=>{const {data:{session}}=await SB.auth.getSession();if(!session)return false;SB_EMAIL=session.user.email||'';const {data}=await SB.from('editors').select('email').eq('email',SB_EMAIL).maybeSingle();return !!data};
   const USERX={canEdit:editor,can:async()=>editor(),id:async()=>{const {data:{session}}=await SB.auth.getSession();return session?session.user.id:''},profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))};
-  const ASSETSX={upload:async file=>{const path=Date.now()+'-'+String(file.name||'photo').replace(/[^\w.-]+/g,'_');const {error}=await SB.storage.from('photos').upload(path,file,{contentType:file.type||undefined});if(error)throw error;return{id:path,url:SB.storage.from('photos').getPublicUrl(path).data.publicUrl}}};
+  const ASSETSX={upload:async(file,folder)=>{const path=(folder?folder+'/':'')+Date.now()+'-'+String(file.name||'photo').replace(/[^\w.-]+/g,'_');const {error}=await SB.storage.from('photos').upload(path,file,{contentType:file.type||undefined});if(error)throw error;return{id:path,url:SB.storage.from('photos').getPublicUrl(path).data.publicUrl}}};
   // Reload only when the signed-in state really changes (Supabase also reports SIGNED_IN on every load and on token refresh).
   let had=null;SB.auth.getSession().then(({data:{session}})=>{had=!!session});
   SB.auth.onAuthStateChange((ev,session)=>{const now=!!session;if(had===null){had=now;return}if(now!==had){had=now;location.reload()}});
@@ -1268,8 +1278,8 @@ const pdfOf=u=>{u=String(u||'');let m=u.match(/^docs\/(?:[\w-]+\/)?([\w.-]+\.pdf
 const docLinks=t=>(Array.isArray(t.links)?t.links:[]).filter(l=>safeUrl(l.url)).map(l=>{const p=pdfOf(l.url),lab=String(l.label||'Link').replace(/^Canva · /,'');
   /* reports open as view-only PDFs; Canva links are never shown, since a shared Canva link can let anyone edit the slides */
   if(/canva\.com/i.test(l.url)&&!p)return'';
-  const href=p||l.url;
-  return`<span class="doc">${p?`<a class="pdf" href="${esc(href)}" target="_blank" rel="noopener">PDF</a>`:''}<a href="${esc(href)}" target="_blank" rel="noopener">${esc(lab)}</a></span>`}).join('');
+  const href=p||l.url,isPdf=p||/\.pdf(\?|#|$)/i.test(l.url)||l.kind==='pdf';
+  return`<span class="doc">${isPdf?`<a class="pdf" href="${esc(href)}" target="_blank" rel="noopener">PDF</a>`:''}<a href="${esc(href)}" target="_blank" rel="noopener">${esc(lab)}</a></span>`}).join('');
 const STATUS_TAG={todo:['plain','To do'],doing:['warn','In progress'],done:['ok','Done']};
 let dashType='all';
 function drawDash(){
@@ -1331,10 +1341,32 @@ function board(){
     if(b.dataset.prod){detail(b.dataset.prod);return}
     const t=BOARD.find(x=>x.id===b.closest('.note')?.dataset.id); if(!t||!canW)return;
     if(b.dataset.move){const i=COLS.findIndex(c=>c[0]===(t.status||'todo'))+(+b.dataset.move);if(COLS[i])await moveTask(t,COLS[i][0])}
+    if(b.dataset.attach){ATTACH_OPEN=ATTACH_OPEN===t.id?null:t.id;drawBoard();return}
+    if(b.dataset.attachClose){ATTACH_OPEN=null;drawBoard();return}
+    if(b.dataset.unlink!==undefined){const links=(t.links||[]).filter((_,i)=>i!==+b.dataset.unlink);try{await DB.collection('board').doc(t.id).update({links,updatedAt:new Date().toISOString()});toast('เอาไฟล์แนบออกแล้ว')}catch(err){toast('เอาออกไม่สำเร็จ')}return}
     if(b.dataset.del==='ask'){b.dataset.del='yes';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.del='ask';b.textContent='×'}},3000);return}
     if(b.dataset.del==='yes'){try{await DB.collection('board').doc(t.id).delete();toast('Task deleted')}catch(err){toast('Could not delete the task')}}
   };
+  cols.addEventListener('submit',async e=>{
+    const f=e.target.closest('[data-attach-form]');if(!f)return;e.preventDefault();
+    const t=BOARD.find(x=>x.id===f.dataset.attachForm);if(!t)return;
+    const msg=f.querySelector('[data-at-msg]'),btn=f.querySelector('button[type=submit]');
+    const file=f.file?.files?.[0],url=f.url.value.trim();let label=f.label.value.trim();
+    if(!file&&!url){msg.textContent='เลือกไฟล์ หรือใส่ลิงก์ก่อนค่ะ';return}
+    if(url&&!/^https:\/\//i.test(url)){msg.textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
+    if(file&&file.size>50*1024*1024){msg.textContent='ไฟล์ใหญ่เกิน 50 MB';return}
+    btn.disabled=true;
+    try{
+      let link;
+      if(file){msg.textContent='กำลังอัปโหลด…';const r=await ASSETS.upload(file,'board/'+(TYPE_DIR[String(t.type||'').trim()]||'other'));
+        link={label:label||file.name.replace(/\.[^.]+$/,''),url:r.url,kind:/pdf/i.test(file.type)||/\.pdf$/i.test(file.name)?'pdf':'file'}}
+      else link={label:label||url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url};
+      await DB.collection('board').doc(t.id).update({links:[...(Array.isArray(t.links)?t.links:[]),link],updatedAt:new Date().toISOString()});
+      ATTACH_OPEN=null;toast('แนบแล้ว');drawBoard();
+    }catch(err){msg.textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';btn.disabled=false}
+  });
   if(canW){
+    cols.addEventListener('dragstart',e=>{if(e.target.closest?.('.attach')){e.preventDefault();return}});
     cols.addEventListener('dragstart',e=>{const n=e.target.closest('.note');if(n){e.dataTransfer.setData('text/plain',n.dataset.id);n.classList.add('dragging')}});
     cols.addEventListener('dragend',e=>e.target.closest?.('.note')?.classList.remove('dragging'));
     cols.querySelectorAll('.col').forEach(c=>{
@@ -1348,6 +1380,20 @@ function board(){
 const dspan=(a,b)=>{const f=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.getDate()+' '+MON[x.getMonth()]+' '+x.getFullYear()};return !b||a===b?f(a):f(a)+' – '+f(b)};
 async function moveTask(t,status){try{await DB.collection('board').doc(t.id).update({status,updatedAt:new Date().toISOString()})}catch(e){toast('Could not move the task')}}
 const DONE_OPEN=new Set();
+let ATTACH_OPEN=null;
+const TYPE_DIR={'งานวิจัย':'research','ตรวจตลาด':'market-check','ข้อมูลฐานลูกค้า':'customer-data','เรียนรู้งาน':'learning'};
+function attachForm(t){
+  const links=Array.isArray(t.links)?t.links:[];
+  return`<form class="attach" data-attach-form="${esc(t.id)}">
+    <div class="at-h">แนบไฟล์ / ลิงก์</div>
+    ${links.length?`<ul class="at-list">${links.map((l,i)=>`<li><span>${esc(String(l.label||l.url||'').replace(/^Canva · /,''))}</span><button type="button" data-unlink="${i}" aria-label="Remove this attachment" title="เอาออก">×</button></li>`).join('')}</ul>`:''}
+    <label class="field"><span>ชื่อที่จะแสดง</span><input name="label" maxlength="120" placeholder="เช่น สรุปผล Survey งาน…"></label>
+    ${ASSETS?`<label class="field"><span>ไฟล์ PDF / รูป (ไม่เกิน 50 MB)</span><input name="file" type="file" accept="application/pdf,image/*"></label><div class="at-or">หรือ</div>`:''}
+    <label class="field"><span>ลิงก์ (https://…)</span><input name="url" type="url" placeholder="https://"></label>
+    ${ASSETS?'':'<p class="small muted" style="margin:0">อัปโหลดไฟล์ได้เฉพาะ Editor · ใส่เป็นลิงก์แทนได้</p>'}
+    <div class="at-b"><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" data-attach-close="1">ปิด</button><span class="small muted" data-at-msg></span></div>
+  </form>`;
+}
 function drawBoard(){
   if(!$('#cols'))return;
   const canW=DB&&CAN.write!==false;
@@ -1367,7 +1413,7 @@ function drawBoard(){
         ${Array.isArray(t.links)&&t.links.length?`<div class="nlinks docs">${docLinks(t)}</div>`:''}
         ${p?`<button class="prod" data-prod="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${esc(p.brand+' '+p.name+' '+p.size)}</span></button>`:''}
         <div class="foot"><span>${t.createdBy?`<span data-uid="${esc(t.createdBy)}">a teammate</span> · ${esc(when(t.createdAt))}`:esc(t.source||'a teammate')}</span>
-        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div></article>`};
+        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-attach="1" aria-label="Attach a file or link" title="Attach a file or link">📎</button><button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div>${canW&&ATTACH_OPEN===t.id?attachForm(t):''}</article>`};
     if(!ts.length){body.innerHTML=`<p class="empty">${id==='todo'?(canW?'No tasks yet. Add the first one above.':'No tasks yet.'):'Drag a note here.'}</p>`;continue}
     if(id!=='done'){body.innerHTML=ts.map(card).join('');continue}
     /* Done: one folder per job type; click a folder to see the finished jobs inside */
