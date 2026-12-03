@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Market Shelf · Shelf Survey 2026</title>
 <meta name="description" content="Personal-care shelf survey 2026: catalog of 722 products, competitor trends, project board and event survey results.">
 <meta property="og:type" content="website">
@@ -28,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wdth,wght@62..125,500..900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@500;700;800&family=Righteous&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Shippori+Mincho:wght@500;700&family=Shrikhand&family=VT323&family=Courier+Prime:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&family=Instrument+Sans:wght@400;500;600&family=Rubik:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<script>(function(){let v='matcha';try{v=localStorage.getItem('ms-design4')||'matcha'}catch(e){}if(v==='v2')v='matcha';if(v!=='classic')document.documentElement.dataset.design=v})()</script>
+<script>(function(){try{const t=localStorage.getItem('ms-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();(function(){let v='matcha';try{v=localStorage.getItem('ms-design4')||'matcha'}catch(e){}if(v==='v2')v='matcha';if(v!=='classic')document.documentElement.dataset.design=v})()</script>
 <style>
 /* Layout: white page, centred serif hero with search and a framed video on a sage block, then sidebar + filtered product grid. Formal, quiet, olive accents. */
 :root{
@@ -1035,6 +1036,24 @@ html[data-design="pop"][data-theme="dark"]{--bg:#160b14;--soft:#21101d;--surface
 #authbox{display:flex;align-items:center;gap:6px}
 html .logo .mark.brand,html[data-design] .logo .mark.brand{width:42px;height:42px;padding:2px;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:none;overflow:hidden;flex:none}
 html .logo .mark.brand img{width:100%;height:100%;object-fit:contain;display:block}
+
+#authbox{position:relative}
+.sbf.pop{position:absolute;top:calc(100% + 10px);right:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:max-content;max-width:min(320px,calc(100vw - 32px));padding:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 14px 30px -14px rgba(0,0,0,.35)}
+.sbf.pop input{width:200px;flex:1 1 180px}
+.themebtn{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);cursor:pointer;padding:0}
+.themebtn:hover{background:var(--sage-soft)}
+.themebtn:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.themebtn .i-sun{display:none} .themebtn.dark .i-sun{display:block} .themebtn.dark .i-moon{display:none}
+header nav.tabs{flex-shrink:1}
+.logo{flex:none}
+
+@media (min-width:761px){
+ html header .top{flex-wrap:wrap;row-gap:4px}
+ html header nav.tabs{order:5;flex:1 1 100%;justify-content:flex-start;margin-left:-6px}
+ html header .hfoot{margin-left:auto}
+ html header .badge-survey{display:none}
+}
+@media (max-width:760px){.sbf.pop{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);max-width:none;width:auto}}
 </style>
 
 <header>
@@ -1053,7 +1072,7 @@ html .logo .mark.brand img{width:100%;height:100%;object-fit:contain;display:blo
       <a href="#packs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>All packs</a>
       <a href="#audit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Audit log</a>
     </nav>
-    <div class="hfoot"><span id="authbox"></span><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span><label class="dpick" for="dsel"><span>Design</span><select id="dsel"><option value="matcha">Matcha</option><option value="hojicha">Hojicha</option><option value="sakura">Sakura</option><option value="yuzu">Yuzu</option><option value="washi">Washi</option><option value="classic">Classic</option><option value="luxe">Luxe noir</option><option value="rose">Rosé glam</option><option value="cool">Menthol</option><option value="report">Research report</option><option value="pop">Night market</option><option value="street">Street food</option><option value="neon">Neon sign</option><option value="seventies">Retro 70s</option><option value="win95">Retro desktop</option><option value="receipt">Shop receipt</option><option value="ops">Control room</option><option value="bento">Bento</option><option value="ledger">Ledger</option><option value="blueprint">Planogram blueprint</option></select></label></div>
+    <div class="hfoot"><span id="authbox"></span><button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span><label class="dpick" for="dsel"><span>Design</span><select id="dsel"><option value="matcha">Matcha</option><option value="hojicha">Hojicha</option><option value="sakura">Sakura</option><option value="yuzu">Yuzu</option><option value="washi">Washi</option><option value="classic">Classic</option><option value="luxe">Luxe noir</option><option value="rose">Rosé glam</option><option value="cool">Menthol</option><option value="report">Research report</option><option value="pop">Night market</option><option value="street">Street food</option><option value="neon">Neon sign</option><option value="seventies">Retro 70s</option><option value="win95">Retro desktop</option><option value="receipt">Shop receipt</option><option value="ops">Control room</option><option value="bento">Bento</option><option value="ledger">Ledger</option><option value="blueprint">Planogram blueprint</option></select></label></div>
   </div>
 </header>
 
@@ -1511,8 +1530,8 @@ function drawAuth(){
   const box=$('#authbox');if(!box||!SB)return;
   SB.auth.getSession().then(({data:{session}})=>{
     if(session){box.innerHTML=`<span class="small muted" title="${esc(session.user.email||'')}">${CAN.edit?'Editing as':'Signed in as'} ${esc((session.user.email||'').split('@')[0])}</span> <button class="dsw" id="sbout" type="button">Sign out</button>`;$('#sbout').onclick=()=>SB.auth.signOut()}
-    else{box.innerHTML=`<button class="dsw" id="sbin" type="button">Sign in to edit</button>`;$('#sbin').onclick=()=>{box.innerHTML=`<form id="sbf" class="sbf"><label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email"><button class="dsw" type="submit">Send link</button></form>`;
-      $('#sbe').focus();$('#sbf').onsubmit=async e=>{e.preventDefault();const em=$('#sbe').value.trim();const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0]}});box.innerHTML=`<span class="small">${error?'Could not send the link. Check the address and try again.':'Check your email for the sign-in link.'}</span>`}}}
+    else{box.innerHTML=`<button class="dsw" id="sbin" type="button">Sign in to edit</button>`;$('#sbin').onclick=()=>{box.insertAdjacentHTML('beforeend',`<form id="sbf" class="sbf pop"><label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email"><button class="dsw" type="submit">Send link</button></form>`);
+      $('#sbe').focus();const closePop=ev=>{const fm=$('#sbf');if(fm&&!box.contains(ev.target)){fm.remove();document.removeEventListener('pointerdown',closePop)}};document.addEventListener('pointerdown',closePop);$('#sbf').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#sbf').remove();$('#sbin').focus()}});$('#sbf').onsubmit=async e=>{e.preventDefault();const em=$('#sbe').value.trim();const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0]}});$('#sbf').innerHTML=`<span class="small">${error?'Could not send the link. Check the address and try again.':'Check your email for the sign-in link.'}</span>`}}}
   });
 }
 async function initRuntime(){
@@ -1799,6 +1818,11 @@ function route(){
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d; BASE=d.products; d.categories.forEach(c=>{CAT[c.id]=c.label});
+  const tb=$('#themebtn'),mq=matchMedia('(prefers-color-scheme: dark)');
+  const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':mq.matches;
+  const syncTb=()=>{const d=isDark();tb.classList.toggle('dark',d);tb.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');tb.title=d?'Light mode':'Dark mode'};
+  tb.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ms-theme',t)}catch(e){}syncTb()};
+  mq.addEventListener?.('change',syncTb);syncTb();
   const dsel=$('#dsel');dsel.value=document.documentElement.dataset.design||'classic';
   dsel.onchange=()=>{const v=dsel.value;if(v==='classic')delete document.documentElement.dataset.design;else document.documentElement.dataset.design=v;try{localStorage.setItem('ms-design4',v)}catch(e){}};
   merge(); addEventListener('hashchange',route); route(); initRuntime();
