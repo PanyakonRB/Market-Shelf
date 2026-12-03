@@ -1048,10 +1048,20 @@ header nav.tabs{flex-shrink:1}
 .logo{flex:none}
 
 @media (min-width:761px){
+ html header .top{gap:14px}
+ html header .badge-survey{display:none}
+ html header .dpick span{display:none}
+ html header .dpick select{max-width:132px;padding:5px 8px}
+ html header .logo small{display:none}
+ html header nav.tabs{gap:0}
+ html header nav.tabs a{padding:6px 9px;font-size:12.5px}
+ html[data-design="bento"] header nav.tabs{padding:3px}
+ html[data-design="bento"] header nav.tabs a{padding:5px 10px}
+}
+@media (min-width:761px) and (max-width:1120px){
  html header .top{flex-wrap:wrap;row-gap:4px}
  html header nav.tabs{order:5;flex:1 1 100%;justify-content:flex-start;margin-left:-6px}
  html header .hfoot{margin-left:auto}
- html header .badge-survey{display:none}
 }
 @media (max-width:760px){.sbf.pop{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);max-width:none;width:auto}}
 </style>
