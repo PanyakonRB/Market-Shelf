@@ -98,6 +98,7 @@ nav.tabs a[aria-current="page"]{background:var(--olive);color:var(--olive-fg)}
 .btn.ghost:hover{border-color:var(--olive)}
 .btn.danger{background:transparent;color:var(--down);border-color:var(--down)}
 .btn.sm{padding:5px 12px;font-size:12px}
+.field .checkrow{display:flex;align-items:center;gap:8px;padding:9px 0}.field .checkrow input{width:auto;flex:none;margin:0}
 .backlink{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}.backlink:hover{color:var(--olive)}
 #tosum{margin-right:auto}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -813,6 +814,8 @@ function merge(){
     const e=EDITS[p.id]; if(!e)return p;
     const q={...p,edit:e};
     for(const k of ['brand','name','size','description','registrationNumber','note','group'])if(typeof e[k]==='string')q[k]=e[k];
+    if(typeof e.cat==='string'&&D.categories.some(c=>c.id===e.cat))q.cat=e.cat;
+    if(typeof e.launch==='string'){q.launch=e.launch||null;q.date=e.launch&&/^\d{4}-\d{2}$/.test(e.date||'')?e.date:(e.launch?q.date:null)}
     if(Array.isArray(e.variants))q.variants=e.variants.filter(v=>typeof v==='string');
     if('price' in e)q.referencePrice=e.price&&Number.isFinite(+e.price.amount)?{amount:+e.price.amount,store:String(e.price.store||''),checked:String(e.price.checked||''),source:safeUrl(e.price.source)}:null;
     if(safeUrl(e.imageUrl)){q.image=safeUrl(e.imageUrl);q.photoCheck=null}
@@ -1028,6 +1031,17 @@ function shell(eyebrow,title,text,stats=''){return`<div class="phead"><div class
 /* ---------- trends: launches from the survey sheet's launch column ---------- */
 const launchType=t=>/re\s*-?\s*design/i.test(t)?['Redesign & NPD','plain']:/listing/i.test(t)?['New listing','ok']:['New launch','dark'];
 let lYear='2026';
+const LAUNCH_TYPES=[['New launch','New Launch'],['Redesign & NPD','Re Design & NPD Launch'],['New listing','New Listing']];
+/* keep the survey's own wording unless the type or month was changed */
+function launchFields(p){
+  if(!$('#f-new').checked)return{launch:'',date:''};
+  const t=$('#f-ltype').value, d=$('#f-ldate').value;
+  if(!/^\d{4}-\d{2}$/.test(d))return{launch:p.launch||t,date:p.date||''};
+  const label=LAUNCH_TYPES.find(x=>x[1]===t)[0];
+  if(p.launch&&launchType(p.launch)[0]===label&&p.date===d)return{launch:p.launch,date:d};
+  const mon=new Date(d+'-01T00:00:00').toLocaleString('en-US',{month:'short'});
+  return{launch:`${t} ${mon}'${d.slice(2,4)}`,date:d};
+}
 const WC={confirmed:['ok','Confirmed online'],conflict:['warn','Online sources disagree'],partial:['warn','Partly confirmed'],info:['plain','Checked online']};
 const gimg=p=>p.image||(GROUPS.find(g=>g.rows.includes(p))||{}).image||'';
 function trends(){
@@ -1640,6 +1654,11 @@ function pick(id){
       <div class="g2"><label class="field" for="f-brand"><span>Brand</span><input id="f-brand" value="${esc(p.brand)}"${dis}></label>
       <label class="field" for="f-size"><span>Size</span><input id="f-size" value="${esc(p.size)}"${dis}></label></div>
       <label class="field" for="f-name"><span>Product name</span><input id="f-name" value="${esc(p.name)}" list="f-names"${dis}><datalist id="f-names">${[...new Set(ALL.filter(x=>x.cat===p.cat&&bkey(x.brand)===bkey(p.brand)).map(x=>x.name.trim()))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><small class="muted" style="display:block;margin-top:3px">ใช้ชื่อเดียวกับสินค้าอีกขนาด เพื่อรวมเป็นการ์ดเดียว</small></label></div></div>
+    <div class="g2"><label class="field" for="f-cat"><span>Category · หมวดสินค้า</span><select id="f-cat" class="select"${dis}>${D.categories.map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?' selected':''}>${esc(CAT_EN[c.id]||c.id)} · ${esc(c.label)}</option>`).join('')}</select></label>
+      <div class="field"><span>New product · สินค้าใหม่</span>
+        <label class="checkrow" for="f-new" style="margin:0"><input type="checkbox" id="f-new"${p.launch?' checked':''}${dis}> Mark as a new launch (shows on Trends)</label></div></div>
+    <div class="g2" id="f-launchbox"${p.launch?'':' hidden'}><label class="field" for="f-ltype"><span>Launch type</span><select id="f-ltype" class="select"${dis}>${LAUNCH_TYPES.map(t=>`<option${launchType(p.launch||'')[0]===t[0]?' selected':''} value="${esc(t[1])}">${esc(t[0])}</option>`).join('')}</select></label>
+      <label class="field" for="f-ldate"><span>Launch month</span><input id="f-ldate" type="month" value="${esc(/^\d{4}-\d{2}$/.test(p.date||'')?p.date:p.date?'':new Date().toISOString().slice(0,7))}"${dis}>${p.date&&p.date.length===4?`<small class="muted">The survey only has the year (${esc(p.date)}). Leave blank to keep it.</small>`:''}</label></div>
     ${researchBox(gkey(base),{always:true,title:'Find the right photo',q:[base.brand,base.name,base.size].join(' ')})}
     <label class="field" for="f-variants"><span>Packaging (comma separated)</span><input id="f-variants" value="${esc((p.variants||[]).join(', '))}" placeholder="e.g. แพ็ค 2"${dis}></label>
     <label class="field" for="f-desc"><span>Description</span><textarea id="f-desc"${dis}>${esc(p.description||'')}</textarea></label>
@@ -1657,6 +1676,7 @@ function pick(id){
   fillNames($('#edform'));
   if(ro)return;
   $('#edview').onclick=()=>detail(id);
+  $('#f-new').onchange=e=>{$('#f-launchbox').hidden=!e.target.checked};
   $('#edimg').onchange=async e=>{
     const f=e.target.files[0]; if(!f)return;
     if(!ASSETS){$('#edimgmsg').textContent='Photo upload is not available in this view.';return}
@@ -1678,6 +1698,7 @@ function pick(id){
       variants:v('#f-variants').split(',').map(s=>s.trim()).filter(Boolean),description:v('#f-desc'),
       price:amt===''?null:{amount:+amt,store:v('#f-store'),checked:v('#f-checked'),source:src},
       registrationNumber:v('#f-reg'),note:v('#f-note'),hidden:$('#f-hidden').checked,
+      cat:$('#f-cat').value,...launchFields(p),
       imageUrl:edDraft.imageUrl,imageAssetId:edDraft.imageAssetId,...(EDITS[id]?.photoReview?{photoReview:EDITS[id].photoReview,photoReviewImage:EDITS[id].photoReviewImage||''}:{}),updatedBy:ME||'',updatedAt:new Date().toISOString()};
     const btn=$('#edsave');btn.disabled=true;btn.textContent='Saving…';
     try{await DB.collection('edits').doc(id).set(doc);toast('Changes saved');setTimeout(()=>pick(id),50)}
