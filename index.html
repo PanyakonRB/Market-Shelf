@@ -771,7 +771,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>Number(n).toLocaleString('en-US');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^(img|docs)\/(?:[\w-]+\/)?[\w.-]+$/.test(u))?u:'';
-const link=(u,l)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
+/* outside links (stores, sources) show on the Admin page only */
+/* public price: one item at the shelf price; pack and bundle deals are left out */
+const pubPrice=r=>r&&r.referencePrice&&packType(r)!=='pack'?r.referencePrice:null;
+const link=(u,l)=>safeUrl(u)&&view()==='admin'?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const month=d=>{if(!d)return'';const[y,m,day]=String(d).split('-');if(!m)return d;return(day?+day+' ':'')+MON[+m-1]+' '+y};
@@ -802,6 +805,8 @@ let D, CAT={};
 /* ---------- data layer: survey rows + saved edits ---------- */
 let BASE=[], ALL=[], PR=[], GROUPS=[], EDITS={}, BOARD=[], FOLDERS_SAVED=[], BOARD_READY=false, DB_STATE='loading';
 let DB=null, USER=null, ASSETS=null, ME=null, CAN={edit:false,write:null}, EDIT_ID=null;
+/* the survey wrote some sizes with the SPF/PA rating in the name and some without; they are the same product */
+const gname=n=>String(n||'').replace(/(เอสพีเอฟ|SPF)\s*\d*\s*\+*/gi,' ').replace(/(พีเอ|PA)\s*\+{1,4}/g,' ').replace(/\s+/g,' ').trim();
 function merge(){
   ALL=BASE.map(p=>{
     const e=EDITS[p.id]; if(!e)return p;
@@ -819,13 +824,13 @@ function merge(){
   ALL.forEach(p=>{const same=p.image?byImg[p.image]:null;p.dupPhoto=!!(same&&new Set(same.map(x=>x.size)).size>1)});
   PR=ALL.filter(p=>!p.hidden);
   const map=new Map();
-  PR.forEach(p=>{const k=p.cat+'|'+bkey(p.brand)+'|'+p.name.trim();if(!map.has(k))map.set(k,{key:k,cat:p.cat,name:p.name,rows:[]});map.get(k).rows.push(p)});
+  PR.forEach(p=>{const k=gkey(p);if(!map.has(k))map.set(k,{key:k,cat:p.cat,name:p.name,rows:[]});const g=map.get(k);g.rows.push(p);if(p.name.trim().length>g.name.trim().length)g.name=p.name});
   GROUPS=[...map.values()].map(g=>{
     const rows=g.rows, own=rows.find(r=>r.image&&!r.photoCheck)||rows.find(r=>r.image);
     const brand=(rows.find(r=>/^[A-Za-z]/.test(r.brand))||rows[0]).brand;
     const checks={Photo:rows.some(r=>r.image&&!r.photoCheck),Description:rows.some(r=>r.description),'Reference price':rows.some(r=>r.referencePrice),'Registration no.':rows.some(r=>r.registrationNumber)};
     const score=Object.values(checks).filter(Boolean).length;
-    const prices=rows.filter(r=>r.referencePrice).map(r=>r.referencePrice.amount);
+    const prices=rows.filter(r=>pubPrice(r)).map(r=>r.referencePrice.amount);
     return{...g,brand,image:own?own.image:'',checks,score,types:new Set(rows.map(packType)),launch:rows.some(r=>r.launch&&String(r.date||'').startsWith('2026')),
       minPrice:prices.length?Math.min(...prices):null,order:Math.min(...rows.map(r=>r.row??9999))};
   });
@@ -985,14 +990,14 @@ function detail(keyOrId){
         const sizes=[...new Set(g.rows.map(r=>packTxt(r.size)))];
         return`<div class="gal-h"><b>Photos we found · ${m.size}</b><span class="small muted">Sizes sold: ${esc(sizes.join(' · '))}</span></div>`+(m.size?`<div class="gal">${[...m.entries()].map(([img,rs])=>`<button class="gal-i" data-img="${esc(rs[0].id)}" aria-label="Show photo for ${esc(rs.map(r=>packTxt(r.size)).join(', '))}"><span class="gi"><img src="${esc(img)}" alt="" loading="lazy"></span><span class="gc">${esc([...new Set(rs.map(r=>packTxt(r.size)))].join(' · '))}</span></button>`).join('')}</div>`:'<p class="small muted" style="margin:6px 0 0">No photo found for this product yet.</p>')})()}
       <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Size</th><th>Packaging</th><th class="r">Ref. price</th><th>Reg. no.</th>${CAN.edit?'<th></th>':''}</tr></thead><tbody>
-      ${g.rows.map(r=>{const rp=r.referencePrice;return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
+      ${g.rows.map(r=>{const rp=pubPrice(r);return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
         <td>${r.variants?.length?esc(r.variants.map(packTxt).join(', ')):esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}</td>
         <td class="r">${rp?`฿${fmt(rp.amount)}<div class="small muted">${esc(rp.store)}${rp.checked?' · '+esc(month(rp.checked)):''}${rp.viaSearch?' · web search':''}</div>${rp.source?link(rp.source,'store page'):''}`:'<span class="muted">—</span>'}</td>
         <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}`:'<span class="muted">—</span>'}</td>
         ${CAN.edit?`<td><button class="btn sm ghost" data-edit="${esc(r.id)}">Edit</button></td>`:''}</tr>`}).join('')}
       </tbody></table></div>
       ${notes.length?`<p class="small muted" style="margin:12px 0 0">Survey notes: ${notes.map(esc).join(' · ')}</p>`:''}
-      ${srcs.length?`<div style="margin-top:12px"><span class="small" style="font-weight:600">Sources</span><div class="srcs">${srcs.map(u=>link(u)).join('')}</div></div>`:''}
+      ${srcs.length&&view()==='admin'?`<div style="margin-top:12px"><span class="small" style="font-weight:600">Sources</span><div class="srcs">${srcs.map(u=>link(u)).join('')}</div></div>`:''}
       ${researchBox(g.key)}
     </div></div>`;
   $('#x').onclick=()=>$('#dlg').close();
@@ -1003,14 +1008,14 @@ function detail(keyOrId){
 
 /* ---------- web research notes ---------- */
 const MATCH={exact:['ok','Exact product found'],partial:['warn','Product line found, some sizes missing'],related:['warn','Only a related size or variant found'],none:['plain','Not found online']};
-const gkey=p=>p.cat+'|'+bkey(p.brand)+'|'+p.name.trim();
+const gkey=p=>p.cat+'|'+bkey(p.brand)+'|'+gname(p.name);
 const imgSearch=(q)=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
 function researchBox(key,opts={}){
   const r=D.research&&D.research[key]; if(!r&&!opts.always)return'';
   const m=r?MATCH[r.match]||MATCH.none:null;
   return`<div class="research"><div class="rh"><b>${opts.title||'Web research'}</b>${r?`<span class="tag ${m[0]}">${m[1]}</span><span class="small muted">checked ${esc(month(r.checked))}</span>`:''}</div>
     ${r?`<p>${esc(r.summary)}</p>`:''}
-    <div class="links">${r?r.links.map(l=>link(l.url,l.label)).join(''):''}${opts.q?`<a href="${esc(imgSearch(opts.q))}" target="_blank" rel="noopener">Search product images</a>`:''}</div></div>`;
+    <div class="links">${r?r.links.map(l=>link(l.url,l.label)).join(''):''}${opts.q&&view()==='admin'?`<a href="${esc(imgSearch(opts.q))}" target="_blank" rel="noopener">Search product images</a>`:''}</div></div>`;
 }
 
 /* ---------- inner page header ---------- */
@@ -1630,7 +1635,7 @@ function pick(id){
       <h2 class="serif" style="font-size:28px;line-height:1.15;margin-top:2px">${esc(p.brand)} ${esc(p.name)}</h2></div>
       <div class="g2"><label class="field" for="f-brand"><span>Brand</span><input id="f-brand" value="${esc(p.brand)}"${dis}></label>
       <label class="field" for="f-size"><span>Size</span><input id="f-size" value="${esc(p.size)}"${dis}></label></div>
-      <label class="field" for="f-name"><span>Product name</span><input id="f-name" value="${esc(p.name)}"${dis}></label></div></div>
+      <label class="field" for="f-name"><span>Product name</span><input id="f-name" value="${esc(p.name)}" list="f-names"${dis}><datalist id="f-names">${[...new Set(ALL.filter(x=>x.cat===p.cat&&bkey(x.brand)===bkey(p.brand)).map(x=>x.name.trim()))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><small class="muted" style="display:block;margin-top:3px">ใช้ชื่อเดียวกับสินค้าอีกขนาด เพื่อรวมเป็นการ์ดเดียว</small></label></div></div>
     ${researchBox(gkey(base),{always:true,title:'Find the right photo',q:[base.brand,base.name,base.size].join(' ')})}
     <label class="field" for="f-variants"><span>Packaging (comma separated)</span><input id="f-variants" value="${esc((p.variants||[]).join(', '))}" placeholder="e.g. แพ็ค 2"${dis}></label>
     <label class="field" for="f-desc"><span>Description</span><textarea id="f-desc"${dis}>${esc(p.description||'')}</textarea></label>
@@ -1706,7 +1711,7 @@ function drawPacks(){
     const byB={};gs.forEach(g=>(byB[g.brand]=byB[g.brand]||[]).push(g));
     html+=`<section class="pk-cat"><div class="sh"><div><div class="eyebrow">${fmt(all.length)} packs · ${fmt(ph)} with photo · ${fmt(rg)} with FDA no.</div><h2>${esc(CAT_EN[c.id])}</h2></div></div>`+
       Object.entries(byB).sort((a,b)=>a[0].localeCompare(b[0])).map(([b,list])=>`<div class="pk-brand"><h3>${esc(b)}</h3>`+list.map(g=>`<div class="pk-form"><div><b>${esc(g.name)}</b><span class="small muted">${g.rows.length} ${g.rows.length===1?'pack':'packs'}${g.launch?' · New 2026':''}</span></div>
-        <div class="pk-tiles">${g.show.map(r=>{const rp=r.referencePrice,ry=regYear(r.registrationNumber);return`<button class="pk" data-id="${esc(r.id)}"><span class="im${r.photoCheck?' flag':''}">${r.image?`<img src="${esc(r.image)}" alt="${esc(r.brand+' '+r.name+' '+r.size)}" loading="lazy">`:'<span class="none">No photo for this pack</span>'}</span>
+        <div class="pk-tiles">${g.show.map(r=>{const rp=pubPrice(r),ry=regYear(r.registrationNumber);return`<button class="pk" data-id="${esc(r.id)}"><span class="im${r.photoCheck?' flag':''}">${r.image?`<img src="${esc(r.image)}" alt="${esc(r.brand+' '+r.name+' '+r.size)}" loading="lazy">`:'<span class="none">No photo for this pack</span>'}</span>
           <span class="tx"><b>${esc(sizeLabel(r))}</b><span class="muted">${esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}${rp?' · ฿'+fmt(rp.amount):''}</span><span class="muted num">${r.registrationNumber?esc(r.registrationNumber)+(ry?' · '+ry.slice(0,7):''):'No FDA no.'}</span>${r.photoCheck?'<span class="muted" style="color:var(--amber-fg)">Photo to check</span>':''}</span></button>`}).join('')}</div></div>`).join('')+`</div>`).join('')+`</section>`;
   }
   $('#pkbody').innerHTML=html||'<p class="empty">Nothing matches these filters.</p>';
