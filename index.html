@@ -813,8 +813,8 @@ function merge(){
   ALL=BASE.map(p=>{
     const e=EDITS[p.id]; if(!e)return p;
     const q={...p,edit:e};
-    /* an empty price or FDA no. box in the form means "not entered", so it does not hide one found later */
-    for(const k of ['brand','name','size','description','registrationNumber','note','group'])if(typeof e[k]==='string'&&(k!=='registrationNumber'||e[k].trim()))q[k]=e[k];
+    /* an empty price, FDA no. or description box in the form means "not entered", so it does not hide one found later */
+    for(const k of ['brand','name','size','description','registrationNumber','note','group'])if(typeof e[k]==='string'&&((k!=='registrationNumber'&&k!=='description')||e[k].trim()))q[k]=e[k];
     if(typeof e.cat==='string'&&D.categories.some(c=>c.id===e.cat))q.cat=e.cat;
     if(typeof e.launch==='string'){q.launch=e.launch||null;q.date=e.launch&&/^\d{4}-\d{2}$/.test(e.date||'')?e.date:(e.launch?q.date:null)}
     if(Array.isArray(e.variants))q.variants=e.variants.filter(v=>typeof v==='string');
