@@ -324,6 +324,8 @@ section+section{margin-top:44px}
 .rv-prog{flex:1;min-width:200px}.rv-prog .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}.rv-prog .bar i{display:block;height:100%;background:#3d8a37}
 .rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .rv-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px;display:flex;flex-direction:column;gap:8px}
+.rv-card{position:relative;cursor:pointer}.rv-card.sel{outline:3px solid #2f6fd6;outline-offset:2px}.rv-card.drop{outline:3px dashed #2f6fd6}.rv-card.busy{opacity:.5;pointer-events:none}
+.rv-paste{position:absolute;top:14px;left:14px;right:14px;z-index:1;background:#2f6fd6;color:#fff;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px;text-align:center}
 .rv-card.ok{border-color:#3d8a37;box-shadow:inset 0 0 0 1px #3d8a37}.rv-card.bad{border-color:#c0392b;box-shadow:inset 0 0 0 1px #c0392b}
 .rv-im{aspect-ratio:1;background:#fff;border-radius:10px;display:grid;place-items:center;overflow:hidden}.rv-im img{width:100%;height:100%;object-fit:contain}
 .rv-tx{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}.rv-tx b{line-height:1.3}
@@ -1499,7 +1501,27 @@ function drawBoard(){
 }
 
 /* ---------- admin (catalog editor) ---------- */
-let edQ='', edFilter='all', edCat='all', edDraft=null, edMode='rows', rvF='suspect';
+let edQ='', edFilter='all', edCat='all', edDraft=null, edMode='rows', rvF='suspect', RV_SEL=null;
+/* shrink a pasted or dropped photo to at most 1200 px WebP before upload */
+async function prepImage(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1200/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/webp',.86));return b&&b.size<f.size?new File([b],'photo.webp',{type:'image/webp'}):f}catch(e){return f}}
+const clipImage=e=>[...(e.clipboardData||e.dataTransfer)?.files||[]].find(f=>/^image\//.test(f.type));
+async function savePhoto(id,file){
+  const p=ALL.find(x=>x.id===id);if(!p||!ASSETS||!DB)throw new Error('no');
+  const r=await ASSETS.upload(await prepImage(file),'catalog');const url=safeUrl(r.url);
+  const base=BASE.find(x=>x.id===id)||p,e=EDITS[id]||{};
+  const doc={brand:base.brand,name:base.name,size:base.size,...e,imageUrl:r.url,imageAssetId:r.id,photoReview:'ok',photoReviewImage:url,updatedBy:ME||'',updatedAt:new Date().toISOString()};
+  await DB.collection('edits').doc(id).set(doc);
+}
+document.addEventListener('paste',async e=>{
+  if(view()!=='admin'||!CAN.edit||!DB)return;
+  const f=clipImage(e);
+  if(!f){if(!e.target.closest?.('input,textarea')&&[...(e.clipboardData?.types||[])].includes('text/html'))toast('ยังไม่ได้รูป · คลิกขวาที่รูปแล้วเลือก "Copy image / คัดลอกรูปภาพ" ก่อนกด Ctrl+V');return}
+  e.preventDefault();
+  if(edMode==='review'){if(!RV_SEL){toast('คลิกเลือกการ์ดสินค้าก่อน แล้วค่อยกด Ctrl+V');return}const id=RV_SEL,card=document.querySelector(`.rv-card[data-id="${CSS.escape(id)}"]`);card?.classList.add('busy');
+    try{await savePhoto(id,f);toast('วางรูปแล้ว · บันทึกให้แล้ว')}catch(err){card?.classList.remove('busy');toast('อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง')}return}
+  const inp=$('#edimg');if(!inp)return;const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change'));
+});
 const rvNeeds=p=>p.image&&p.photoReview!=='ok'&&(p.dupPhoto||p.photoCheck);
 function drawReview(){
   const el=$('#rv');if(!el)return;
@@ -1511,9 +1533,10 @@ function drawReview(){
   el.innerHTML=`<div class="rv-top"><label class="edcat"><span class="small muted">Category</span><select id="rvcat"><option value="all">All categories</option>${cats.map(c=>`<option value="${esc(c)}"${edCat===c?' selected':''}>${esc(CAT_EN[c]||c)}</option>`).join('')}</select></label>
     <div class="rv-prog"><div class="small"><b>${fmt(done)}</b> of ${fmt(withImg.length)} photos reviewed · ${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>
     <div class="pills" id="rvf">${Object.entries(F).map(([k,[l,f]])=>`<button class="pill" data-f="${k}" aria-pressed="${rvF===k}">${l} (${base.filter(f).length})</button>`).join('')}</div>
-    <p class="small muted" style="margin:4px 0 12px">ดูรูปเทียบกับชื่อ ขนาด และแพ็ก แล้วกด ✓ ถ้าตรง หรือ ✗ ถ้าไม่ตรง · "น่าจะผิด" = ใช้รูปเดียวกับขนาดอื่น หรือถูกแจ้งให้เช็ก</p>
+    <p class="small muted" style="margin:4px 0 4px">⚡ เปลี่ยนรูปเร็ว: คลิกการ์ด → คัดลอกรูปจากเว็บ (คลิกขวา → Copy image) → กด Ctrl+V บันทึกให้ทันที หรือลากไฟล์รูปมาวางบนการ์ดก็ได้</p><p class="small muted" style="margin:0 0 12px">ดูรูปเทียบกับชื่อ ขนาด และแพ็ก แล้วกด ✓ ถ้าตรง หรือ ✗ ถ้าไม่ตรง · "น่าจะผิด" = ใช้รูปเดียวกับขนาดอื่น หรือถูกแจ้งให้เช็ก</p>
     ${list.length?`<div class="rv-grid">${list.slice(0,120).map(p=>{const pt={single:'Single',pack:'Pack',refill:'Refill'}[packType(p)]||'';const same=p.dupPhoto?ALL.filter(x=>x.image===p.image&&x.id!==p.id).map(x=>x.size):[];
-      return`<div class="rv-card${p.photoReview==='ok'?' ok':p.photoReview==='wrong'?' bad':''}" data-id="${esc(p.id)}">
+      return`<div class="rv-card${p.photoReview==='ok'?' ok':p.photoReview==='wrong'?' bad':''}${RV_SEL===p.id?' sel':''}" data-id="${esc(p.id)}" tabindex="0">
+      ${RV_SEL===p.id&&CAN.edit?'<span class="rv-paste">📋 Ctrl+V เพื่อวางรูปใหม่</span>':''}
       <div class="rv-im">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<span class="small muted">No photo</span>'}</div>
       <div class="rv-tx"><b>${esc(p.brand)} ${esc(p.name)}</b><span class="rv-size">${esc(packTxt(p.size))}</span>${(p.variants||[]).length?`<span class="small">Pack: ${esc(p.variants.join(', '))}</span>`:''}<span class="small muted">${esc(CAT_EN[p.cat]||'')} · ID ${esc(p.id)}</span>
       ${same.length?`<span class="rv-warn">Same photo as: ${esc([...new Set(same)].join(', '))}</span>`:p.photoCheck?`<span class="rv-warn">${esc(p.photoCheck)}</span>`:''}</div>
@@ -1521,7 +1544,13 @@ function drawReview(){
       </div>`}).join('')}</div>${list.length>120?`<p class="small muted">Showing 120 of ${fmt(list.length)}. Pick a category to see the rest, or review these first.</p>`:''}`:'<p class="empty">Nothing here. 🎉</p>'}`;
   $('#rvcat').onchange=e=>{edCat=e.target.value;drawReview()};
   $('#rvf').onclick=e=>{const b=e.target.closest('button');if(b){rvF=b.dataset.f;drawReview()}};
-  el.querySelector('.rv-grid')?.addEventListener('click',async e=>{const b=e.target.closest('[data-rv]');if(!b)return;const id=b.closest('.rv-card').dataset.id,p=ALL.find(x=>x.id===id);if(!p)return;
+  const grid=el.querySelector('.rv-grid');
+  grid?.addEventListener('click',e=>{const c=e.target.closest('.rv-card');if(!c||e.target.closest('[data-rv]'))return;RV_SEL=RV_SEL===c.dataset.id?null:c.dataset.id;const y=scrollY;drawReview();scrollTo(0,y)});
+  grid?.addEventListener('dragover',e=>{const c=e.target.closest('.rv-card');if(c&&CAN.edit){e.preventDefault();c.classList.add('drop')}});
+  grid?.addEventListener('dragleave',e=>e.target.closest?.('.rv-card')?.classList.remove('drop'));
+  grid?.addEventListener('drop',async e=>{const c=e.target.closest('.rv-card');if(!c||!CAN.edit)return;e.preventDefault();c.classList.remove('drop');const f=clipImage(e);if(!f){toast('ลากไฟล์รูปมาวางได้เลย');return}
+    c.classList.add('busy');try{await savePhoto(c.dataset.id,f);toast('เปลี่ยนรูปแล้ว')}catch(err){c.classList.remove('busy');toast('อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง')}});
+  grid?.addEventListener('click',async e=>{const b=e.target.closest('[data-rv]');if(!b)return;const id=b.closest('.rv-card').dataset.id,p=ALL.find(x=>x.id===id);if(!p)return;
     if(b.dataset.rv==='edit'){EDIT_ID=id;edMode='rows';admin();return}
     b.disabled=true;
     const doc={...(EDITS[id]||{}),photoReview:b.dataset.rv,photoReviewImage:p.image,updatedBy:ME||'',updatedAt:new Date().toISOString()};
@@ -1584,6 +1613,7 @@ function pick(id){
     <div class="ed-top"><div class="ed-photo"><div class="ph" id="edph">${pic(p)}</div>
       ${ro?'':`<label class="btn sm ghost" for="edimg" style="cursor:pointer">Upload new photo</label><input type="file" id="edimg" accept="image/png,image/jpeg,image/webp" hidden>
       ${p.edit?.imageUrl?'<button type="button" class="btn sm ghost" id="edimgx">Use survey photo</button>':''}`}
+      <span class="small muted">หรือคัดลอกรูปแล้วกด Ctrl+V ในหน้านี้</span>
       <span class="small muted" id="edimgmsg">${p.photoCheck?esc(p.photoCheck)+'. Upload the right photo for this size.':!p.image?'No photo for this size yet.':p.edit?.imageUrl?'Uploaded photo.':'Survey photo.'}</span></div>
     <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <div><span class="small muted">${esc(CAT_EN[p.cat])} · sheet row ${esc(p.row??'–')} · ID ${esc(p.id)}</span>
@@ -1612,7 +1642,7 @@ function pick(id){
     const f=e.target.files[0]; if(!f)return;
     if(!ASSETS){$('#edimgmsg').textContent='Photo upload is not available in this view.';return}
     $('#edimgmsg').textContent='Uploading…';
-    try{const r=await ASSETS.upload(f);edDraft.imageUrl=r.url;edDraft.imageAssetId=r.id;$('#edph').innerHTML=`<img src="${esc(safeUrl(r.url))}" alt="New photo">`;$('#edimgmsg').textContent='Uploaded. Save changes to use this photo.'}
+    try{const r=await ASSETS.upload(await prepImage(f),'catalog');edDraft.imageUrl=r.url;edDraft.imageAssetId=r.id;$('#edph').innerHTML=`<img src="${esc(safeUrl(r.url))}" alt="New photo">`;$('#edimgmsg').textContent='Uploaded. Save changes to use this photo.'}
     catch(err){$('#edimgmsg').textContent=err?.code==='too_large'?'The file is over 20 MB.':err?.code==='unsupported_type'?'Use a PNG, JPEG or WebP image.':'Upload failed. Try again.'}
   };
   if($('#edimgx'))$('#edimgx').onclick=()=>{edDraft.imageUrl='';edDraft.imageAssetId='';$('#edph').innerHTML=pic(base);$('#edimgmsg').textContent='The survey photo will be used after you save.'};
