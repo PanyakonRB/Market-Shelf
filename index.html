@@ -680,6 +680,7 @@ header nav.tabs{flex-shrink:1}
  html header .themebtn{width:30px;height:30px}
 }
 @media (max-width:430px){html header .logo b{display:none}}
+.trend-stage{margin-top:28px}
 </style>
 
 <header>
@@ -911,7 +912,9 @@ function trends(){
   const H=D.highlights, y26=LR.filter(p=>p.date.startsWith('2026'));
   $('#app').innerHTML=shell('Trends','Launches and shelf changes','New products, listings and redesigns as recorded in the launch column of the survey sheet, plus shelf highlights and related market news.',
     stat(y26.length,'Launch rows in 2026')+stat(new Set(y26.map(p=>bkey(p.brand))).size,'Brands launching in 2026')+stat(new Set(y26.map(p=>p.cat)).size,'Categories with 2026 launches')+stat(H.length,'Survey highlights'))+
-  `<div class="wrap content">
+  `<div class="wrap"><div class="stage trend-stage"><div class="device"><video id="tv" muted loop playsinline controls preload="metadata" poster="media/new-2026-cover.webp" aria-label="Film of 2026 product launches: Parrot, Shokubutsu, Protex, Asepso, Tros, NIVEA, Jergens and Vaseline"><source src="media/new-2026.mp4" type="video/mp4"></video></div>
+    <div class="stage-cap">New on the shelf in 2026</div></div></div>
+  <div class="wrap content">
   <section><div class="sh"><div><div class="eyebrow">From the survey sheet</div><h2>Launches by year</h2></div>
     <div class="seg" id="lyear">${years.map(y=>`<button data-y="${y}">${y}</button>`).join('')}<button data-y="all">All</button></div></div>
     <div id="lsum" class="stats" style="margin:0 0 14px"></div>
@@ -934,6 +937,7 @@ function trends(){
       <div class="titems">${ps.map(p=>{const t=launchType(p.launch);return`<button class="titem" data-id="${esc(p.id)}"><span class="th">${gimg(p)?`<img src="${esc(gimg(p))}" alt="" loading="lazy">`:''}</span><span><b>${esc(p.brand)} ${esc(p.name)}</b><span class="small muted">${esc(CAT_EN[p.cat])} · ${esc(sizeLabel(p))}</span><span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"><span class="tag ${t[1]}">${t[0]}</span>${p.launchSource==='web'?'<span class="tag plain">Found online</span>':''}${p.webCheck?`<span class="tag ${WC[p.webCheck.status][0]}">${WC[p.webCheck.status][1]}</span>`:''}<span class="small muted">${esc(p.launch)}</span></span></span></button>`}).join('')}</div></div>`}).join('')
       :'<p class="empty">No launches recorded for this year.</p>';
   };
+  {const tv=$('#tv');if(tv&&matchMedia('(prefers-reduced-motion: no-preference)').matches){tv.autoplay=true;tv.play().catch(()=>{})}}
   $('#lyear').onclick=e=>{const b=e.target.closest('button');if(b){lYear=b.dataset.y;drawL()}};
   $('#tl').onclick=e=>{const b=e.target.closest('.titem');if(b)detail(b.dataset.id)};
   drawL();
