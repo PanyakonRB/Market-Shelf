@@ -719,7 +719,8 @@ html .logo .mark.brand img{width:100%;height:100%;object-fit:contain;display:blo
 .sbf.pop input{width:200px;flex:1 1 180px}
 .sbf-err,.sbf-info{flex:1 1 100%;padding:8px 10px;border-radius:8px;background:var(--amber-bg);line-height:1.45}
 .sbf-info{background:none;padding:0 2px}
-.sbf .sbc{font-size:16px;letter-spacing:.2em;text-align:center}
+.sbf.sbf-pw input{flex:1 1 100%;width:auto}
+.sbf.sbf-pw button[type=submit]{flex:1 1 100%}
 .sbf-links{flex:1 1 100%;color:var(--muted)}
 .linkbtn{font:inherit;border:0;background:none;padding:0;color:var(--fg);text-decoration:underline;cursor:pointer}
 .linkbtn:disabled{color:var(--muted);cursor:default}
@@ -1319,52 +1320,59 @@ function sbBackend(cfg){
   SB.auth.onAuthStateChange((ev,session)=>{const now=!!session;if(had===null){had=now;return}if(now!==had){had=now;location.reload()}});
   return [DBX,USERX,ASSETSX];
 }
-const LAST_EMAIL_KEY='ms-last-email';
-try{localStorage.removeItem('ms-signin')}catch(e){} // left over from the "keep the code for an hour" version
+try{localStorage.removeItem('ms-signin');localStorage.removeItem('ms-last-email')}catch(e){} // left over from the email-code versions
+/* Sign in with email and password. No email is ever sent: "Confirm email" is turned off in Supabase,
+   so a new account can sign in at once and shows up as a Pending request for an Admin. */
 function drawAuth(){
   const box=$('#authbox');if(!box||!SB)return;
+  const err=t=>`<span class="small sbf-err">${t}</span>`,info=t=>`<span class="small sbf-info">${t}</span>`;
+  const openPop=(inner,back)=>{$('#sbf')?.remove();box.insertAdjacentHTML('beforeend',`<form id="sbf" class="sbf pop sbf-pw">${inner}</form>`);
+    const closePop=ev=>{const fm=$('#sbf');if(fm&&!box.contains(ev.target)){fm.remove();document.removeEventListener('pointerdown',closePop)}};document.addEventListener('pointerdown',closePop);
+    $('#sbf').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#sbf').remove();back?.focus()}});$('#sbf input')?.focus()};
+  const busy=(b,t)=>{if(b.disabled)return true;b.disabled=true;b.textContent=t;return false};
+  const pwField=(id,label,ac)=>`<label class="sr" for="${id}">${label}</label><input id="${id}" type="password" required minlength="8" placeholder="${label}" autocomplete="${ac}">`;
   SB.auth.getSession().then(({data:{session}})=>{
-    if(session){box.innerHTML=`<span class="small muted" title="${esc(session.user.email||'')}">${esc((session.user.email||'').split('@')[0])} · ${esc(roleName(ROLE))}</span> <button class="dsw" id="sbout" type="button">Sign out</button>`;$('#sbout').onclick=()=>SB.auth.signOut()}
-    else{
-      /* Every sign-in asks for a new code by email; the code box only lives until the page is left or refreshed.
-         Only the last email address is remembered, to fill in the box. */
-      let codeFor='';
-      const lastEmail=()=>{try{return localStorage.getItem(LAST_EMAIL_KEY)||''}catch(e){return''}};
-      box.innerHTML=`<button class="dsw" id="sbin" type="button" aria-label="Sign in to edit">Sign in</button>`;
-      const err=t=>`<span class="small sbf-err">${t}</span>`,info=t=>`<span class="small sbf-info">${t}</span>`;
-      const openPop=inner=>{$('#sbf')?.remove();box.insertAdjacentHTML('beforeend',`<form id="sbf" class="sbf pop">${inner}</form>`);
-        const closePop=ev=>{const fm=$('#sbf');if(fm&&!box.contains(ev.target)){fm.remove();document.removeEventListener('pointerdown',closePop)}};document.addEventListener('pointerdown',closePop);
-        $('#sbf').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#sbf').remove();$('#sbin').focus()}})};
-      const busy=(b,t)=>{if(b.disabled)return true;b.disabled=true;b.textContent=t;return false};
-      const askEmail=(note='',em=lastEmail())=>{openPop(`${note}<label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email" value="${esc(em)}"><button class="dsw" type="submit">Send code</button>`);
-        $('#sbe').focus();
-        $('#sbf').onsubmit=e=>{e.preventDefault();if(busy($('#sbf button[type=submit]'),'Sending…'))return;send($('#sbe').value.trim().toLowerCase())}};
-      const send=async em=>{
-        const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0]}});
-        if(!error){codeFor=em;try{localStorage.setItem(LAST_EMAIL_KEY,em)}catch(e){}
-          askCode(info(`We sent a new sign-in code to <b>${esc(em)}</b>. Type it here. · กรอกรหัสใหม่จากอีเมล`));return}
-        const msg=String(error.message||''),wait=(msg.match(/after (\d+) seconds?/)||[])[1];
-        const why=wait?`Please wait ${wait} seconds, then ask for a new code. · รอ ${wait} วินาทีแล้วขอรหัสใหม่`
-          :/rate limit/i.test(msg)||error.status===429?'Too many sign-in emails were sent in the last hour, so no new code was sent. Try again later. · ส่งอีเมลเกินโควตาชั่วโมงนี้ รอแล้วลองใหม่'
-          :/invalid/i.test(msg)?'That email address does not look right. Check it and try again. · อีเมลไม่ถูกต้อง'
-          :`Could not send the code: ${esc(msg||'unknown error')}. Try again in a minute.`;
-        askEmail(err(why),em)};
-      const askCode=(note='')=>{if(!codeFor){askEmail(note);return}const p={email:codeFor};
-        openPop(`${note}<label class="sr" for="sbc">Code from email</label><input id="sbc" class="sbc" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,8}" maxlength="8" placeholder="Code · รหัส"><button class="dsw" type="submit">Sign in</button>
-          <span class="sbf-links small"><button type="button" class="linkbtn" data-a="resend">Send a new code</button> · <button type="button" class="linkbtn" data-a="other">Use another email</button></span>`);
-        const inp=$('#sbc');inp.focus();inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,8)};
-        $('#sbf').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='other'){codeFor='';askEmail(undefined,'')}else if(!busy(a,'Sending…'))send(p.email)};
-        $('#sbf').onsubmit=async e=>{e.preventDefault();const b=$('#sbf button[type=submit]');if(busy(b,'Checking…'))return;
-          const {error}=await SB.auth.verifyOtp({email:p.email,token:inp.value.trim(),type:'email'});
-          if(error){askCode(err('That code is wrong or has expired. Check the newest email, or send a new code. · รหัสไม่ถูกต้องหรือหมดอายุ'));return}
-          codeFor='';$('#sbf').innerHTML=info('Signed in. Loading… · เข้าสู่ระบบแล้ว');setTimeout(()=>location.reload(),400)}};
-      $('#sbin').onclick=()=>{codeFor='';askEmail()};
-      // Coming back from an expired or already used email link: say so, ask for a new code, and tidy the address bar.
-      const hp=new URLSearchParams(location.hash.slice(1));
-      if(hp.get('error_code')||hp.get('error')){const code=hp.get('error_code')||hp.get('error');history.replaceState(null,'',location.pathname+location.search);route();
-        const why=code==='otp_expired'?'That sign-in link has expired or was already used. · ลิงก์หมดอายุหรือถูกใช้ไปแล้ว':'Sign-in did not work ('+esc(hp.get('error_description')||code)+').';
-        askEmail(err(why+'<br>Ask for a new code below. · ขอรหัสใหม่ได้เลย'))}
+    if(session){
+      box.innerHTML=`<span class="small muted" title="${esc(session.user.email||'')}">${esc((session.user.email||'').split('@')[0])} · ${esc(roleName(ROLE))}</span> <button class="dsw" id="sbpw" type="button" title="Set or change your password">Password</button> <button class="dsw" id="sbout" type="button">Sign out</button>`;
+      $('#sbout').onclick=()=>SB.auth.signOut();
+      const askNew=(note='')=>{openPop(`${note||info('Set a new password for <b>'+esc(session.user.email||'')+'</b>. At least 8 characters. · ตั้งรหัสผ่านใหม่')}
+          ${pwField('sbp1','New password · รหัสผ่านใหม่','new-password')}${pwField('sbp2','Type it again · พิมพ์ซ้ำ','new-password')}<button class="dsw" type="submit">Save password</button>`,$('#sbpw'));
+        $('#sbf').onsubmit=async e=>{e.preventDefault();const a=$('#sbp1').value,b2=$('#sbp2').value;
+          if(a!==b2){askNew(err('The two passwords do not match. · รหัสผ่านสองช่องไม่ตรงกัน'));return}
+          if(busy($('#sbf button[type=submit]'),'Saving…'))return;
+          const {error}=await SB.auth.updateUser({password:a});
+          if(error){askNew(err(/same/i.test(error.message)?'That is already your password. · เป็นรหัสผ่านเดิม':/weak|short|least/i.test(error.message)?'That password is too weak. Use at least 8 characters. · รหัสผ่านสั้นหรือง่ายเกินไป':'Could not save: '+esc(error.message)));return}
+          $('#sbf').innerHTML=info('<b>Password saved.</b> Next time sign in with your email and this password. · บันทึกรหัสผ่านแล้ว')}};
+      $('#sbpw').onclick=()=>askNew();
+      return;
     }
+    box.innerHTML=`<button class="dsw" id="sbin" type="button" aria-label="Sign in to edit">Sign in</button>`;
+    const emailField=em=>`<label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email" value="${esc(em||'')}">`;
+    const done=()=>{$('#sbf').innerHTML=info('Signed in. Loading… · เข้าสู่ระบบแล้ว');setTimeout(()=>location.reload(),400)};
+    const signIn=(note='',em='')=>{openPop(`${note}${emailField(em)}${pwField('sbp1','Password · รหัสผ่าน','current-password')}<button class="dsw" type="submit">Sign in</button>
+        <span class="sbf-links small">New here? <button type="button" class="linkbtn" data-a="new">Create an account · สมัคร</button><br>Forgot your password? Ask an Admin to reset it. · ลืมรหัสผ่าน ติดต่อ Admin</span>`,$('#sbin'));
+      $('#sbf').onclick=e=>{if(e.target.closest('[data-a=new]'))signUp('',$('#sbe').value.trim())};
+      $('#sbf').onsubmit=async e=>{e.preventDefault();const em=$('#sbe').value.trim().toLowerCase(),pw=$('#sbp1').value;if(busy($('#sbf button[type=submit]'),'Signing in…'))return;
+        const {error}=await SB.auth.signInWithPassword({email:em,password:pw});
+        if(!error)return done();
+        signIn(err(/invalid login|credentials/i.test(error.message)?'Wrong email or password. If you have never set a password, create an account, or ask an Admin. · อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+          :/not confirmed/i.test(error.message)?'This account is not confirmed yet. Ask an Admin. · บัญชียังไม่ยืนยัน ติดต่อ Admin':'Could not sign in: '+esc(error.message)),em)}};
+    const signUp=(note='',em='')=>{openPop(`${note||info('Create an account with your work email. An Admin then chooses what you can do. · สมัครแล้วรอ Admin อนุมัติ')}
+        ${emailField(em)}${pwField('sbp1','Password (8+ characters) · รหัสผ่าน','new-password')}${pwField('sbp2','Type it again · พิมพ์ซ้ำ','new-password')}<button class="dsw" type="submit">Create account</button>
+        <span class="sbf-links small">Have an account? <button type="button" class="linkbtn" data-a="in">Sign in · เข้าสู่ระบบ</button></span>`,$('#sbin'));
+      $('#sbf').onclick=e=>{if(e.target.closest('[data-a=in]'))signIn('',$('#sbe').value.trim())};
+      $('#sbf').onsubmit=async e=>{e.preventDefault();const em=$('#sbe').value.trim().toLowerCase(),a=$('#sbp1').value,b2=$('#sbp2').value;
+        if(a!==b2){signUp(err('The two passwords do not match. · รหัสผ่านสองช่องไม่ตรงกัน'),em);return}
+        if(busy($('#sbf button[type=submit]'),'Creating…'))return;
+        const {data,error}=await SB.auth.signUp({email:em,password:a});
+        if(error){signUp(err(/already|registered|exists/i.test(error.message)?'This email already has an account. Sign in instead; if it has no password yet, ask an Admin. · อีเมลนี้มีบัญชีแล้ว'
+          :/weak|short|least/i.test(error.message)?'That password is too weak. Use at least 8 characters. · รหัสผ่านสั้นหรือง่ายเกินไป':'Could not create the account: '+esc(error.message)),em);return}
+        if(!data.session){signUp(err(data.user&&!(data.user.identities||[]).length?'This email already has an account. Sign in instead. · อีเมลนี้มีบัญชีแล้ว':'The account was made, but Supabase still asks for email confirmation. Ask an Admin to turn off "Confirm email" in Supabase. · ติดต่อ Admin'),em);return}
+        done()}};
+    $('#sbin').onclick=()=>signIn();
+    // Old email links (from before passwords) land here with an error: just tidy the address bar.
+    const hp=new URLSearchParams(location.hash.slice(1));
+    if(hp.get('error_code')||hp.get('error')){history.replaceState(null,'',location.pathname+location.search);route();signIn(err('Sign-in links are no longer used. Sign in with your email and password. · ใช้อีเมลและรหัสผ่านแทน'))}
   });
 }
 async function initRuntime(){
@@ -1693,11 +1701,9 @@ function drawMembers(){
       ${pend.length?pend.map(m=>`<div class="mem-req"><div><b>${esc(m.email)}</b><div class="small muted">asked ${esc(ago(m.requested_at))}</div></div>
         <div class="mem-b">${btns(m)}<button class="btn sm ghost" data-role="rejected" data-email="${esc(m.email)}">Reject</button></div></div>`).join(''):'<p class="small muted">No one is waiting. 🎉</p>'}
     </div>
-    <div class="box"><h3>Add someone · เพิ่มคนเอง</h3>
-      <p class="small muted" style="margin:0">Give access before they sign in. They get this role the first time they sign in with this email.</p>
-      <form id="mem-add" class="mem-add"><input type="email" id="mem-email" required placeholder="name@company.com" aria-label="Email">
-        <select id="mem-role" aria-label="Role">${pick.map(r=>`<option value="${r}"${r==='editor'?' selected':''}>${roleName(r)} · ${esc(ROLES[r][1])}</option>`).join('')}</select>
-        <button class="btn sm" type="submit">Add</button></form>
+    <div class="box"><h3>How people join · วิธีเพิ่มคน</h3>
+      <p class="small" style="margin:0">Ask them to open this site, click <b>Sign in › Create an account</b> and set a password. They then appear under Access requests, and you pick their role.</p>
+      <p class="small muted" style="margin:0">Only approve emails you recognise: anyone can create an account. If someone forgets their password, remove their login in Supabase › Authentication › Users, then they create an account again and you approve it again.</p>
     </div></div>
     <div class="box" style="margin-top:16px"><div class="mem-h"><h3>People · สมาชิก (${mem.length})</h3><button class="btn sm ghost" id="mem-reload" type="button">↻ Refresh</button></div>
       <div class="tablewrap"><table><thead><tr><th>Email</th><th>Role</th><th>Approved</th><th></th></tr></thead><tbody>
@@ -1722,12 +1728,6 @@ function drawMembers(){
     toast(`Removed ${em}`);await loadMembers();
   };
   el.onchange=e=>{const s=e.target.closest('[data-chrole]');if(s)setRole(s.dataset.chrole,s.value).then(()=>{if(MEMBERS)drawMembers()})};
-  $('#mem-add').onsubmit=async e=>{e.preventDefault();const em=$('#mem-email').value.trim().toLowerCase(),r=$('#mem-role').value;if(!em)return;
-    if(r==='admin'&&!confirm(`Make ${em} an Admin?`))return;
-    const now=new Date().toISOString();
-    const {error}=await SB.from('editors').upsert({email:em,role:r,decided_at:now,decided_by:SB_EMAIL});
-    if(error){toast('Could not add. Check the email and try again.');return}
-    toast(`${em} added as ${roleName(r)}`);await loadMembers();};
 }
 function admin(){
   if(edMode==='members'&&ROLE!=='admin')edMode='rows';
