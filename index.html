@@ -180,6 +180,13 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .srcs{display:flex;flex-direction:column;gap:2px;font-size:12px}
 .checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .rthumb{width:52px;height:52px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px;cursor:pointer;display:grid;place-items:center;position:relative}
+.gal-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:16px;font-size:13px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,112px));gap:8px;margin-top:8px}
+.gal-i{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:5px;font:inherit;color:inherit;text-align:center}
+.gal-i:hover,.gal-i.on{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)}
+.gal-i .gi{aspect-ratio:1;background:#fff;border-radius:7px;display:block;position:relative;overflow:hidden}
+.gal-i .gi img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);max-width:none;object-fit:contain}
+.gal-i .gc{font-size:11.5px;font-weight:600;line-height:1.25}
 .rthumb:hover{border-color:var(--olive)}
 .rthumb img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
 .rthumb span{font-size:9px;color:#8a907c;line-height:1.1}
@@ -968,14 +975,17 @@ function detail(keyOrId){
   const srcs=[...new Set(g.rows.flatMap(r=>[r.descriptionSource,r.registrationSource,...(r.sources||[])]).filter(u=>safeUrl(u)))];
   const launch=g.rows.find(r=>r.launch);
   $('#dlg-body').innerHTML=`<button class="close" id="x" aria-label="Close">×</button><div class="dlg">
-    ${(()=>{const fr=focus&&ALL.find(x=>x.id===focus);const rep=fr&&fr.image?fr:g.rows.find(r=>r.image===g.image);return`<div class="ph dph"><div id="dlg-ph">${pic(rep||g)}</div><span class="dcap" id="dlg-cap">${rep&&rep.image?'Photo: '+esc(sizeLabel(rep)):''}</span></div>`})()}
+    ${(()=>{const fr=focus&&ALL.find(x=>x.id===focus);const rep=fr&&fr.image?fr:g.rows.find(r=>r.image===g.image);return`<div class="ph dph"><div id="dlg-ph">${pic(rep||g)}</div><span class="dcap" id="dlg-cap">${rep&&rep.image?'Photo: '+esc([...new Set(g.rows.filter(r=>r.image===rep.image).map(r=>packTxt(r.size)))].join(' · ')):''}</span></div>`})()}
     <div class="info"><span class="small" style="color:var(--olive);font-weight:600">${esc(g.brand)} · ${esc(CAT_EN[g.cat])}</span>
       <h2 id="dlg-title">${esc(g.name)}</h2>${desc?`<p class="lead">${esc(desc)}</p>`:''}
       ${launch?`<p class="small" style="margin:8px 0 0"><span class="tag dark">Launch</span> ${esc(launch.launch)}${launch.date?' · '+esc(month(launch.date)):''}</p>`:''}
       ${(()=>{const seen=new Set();const ws=g.rows.map(r=>r.webCheck).filter(w=>w&&!seen.has(w.text)&&seen.add(w.text));return ws.map(w=>`<div class="research"><div class="rh"><b>Launch check</b><span class="tag ${WC[w.status][0]}">${WC[w.status][1]}</span><span class="small muted">checked ${esc(month(w.checked))}</span></div><p>${esc(w.text)}</p>${w.links.length?`<div class="links">${w.links.map(l=>link(l.url,l.label)).join('')}</div>`:''}</div>`).join('')})()}
       <div class="checks">${Object.entries(g.checks).map(([k,v])=>`<span class="tag ${v?'ok':'warn'}">${v?'✓':'–'} ${k}</span>`).join('')}</div>
-      <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Photo</th><th>Size</th><th>Packaging</th><th class="r">Ref. price</th><th>Reg. no.</th>${CAN.edit?'<th></th>':''}</tr></thead><tbody>
-      ${g.rows.map(r=>{const rp=r.referencePrice;return`<tr class="${r.id===focus?'hl':''}"><td>${r.image?`<button class="rthumb${r.photoCheck?' flag':''}" data-row="${esc(r.id)}" aria-label="Show photo for ${esc(packTxt(r.size))}"><img src="${esc(r.image)}" alt="" loading="lazy"></button>`:'<span class="rthumb none">No photo for this size</span>'}</td><td>${esc(packTxt(r.size))}${r.photoCheck?`<div class="small" style="color:var(--amber-fg);max-width:180px;white-space:normal">⚠ ${esc(r.photoCheck)}</div>`:''}${r.photoNote?`<div class="small muted" style="max-width:180px;white-space:normal">${esc(r.photoNote)}${r.photoSource&&safeUrl(r.photoSource.url)?' · '+link(r.photoSource.url,'view at '+r.photoSource.store):''}</div>`:''}${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
+      ${(()=>{const m=new Map();g.rows.forEach(r=>{if(r.image&&r.photoReview!=='wrong'){if(!m.has(r.image))m.set(r.image,[]);m.get(r.image).push(r)}});
+        const sizes=[...new Set(g.rows.map(r=>packTxt(r.size)))];
+        return`<div class="gal-h"><b>Photos we found · ${m.size}</b><span class="small muted">Sizes sold: ${esc(sizes.join(' · '))}</span></div>`+(m.size?`<div class="gal">${[...m.entries()].map(([img,rs])=>`<button class="gal-i" data-img="${esc(rs[0].id)}" aria-label="Show photo for ${esc(rs.map(r=>packTxt(r.size)).join(', '))}"><span class="gi"><img src="${esc(img)}" alt="" loading="lazy"></span><span class="gc">${esc([...new Set(rs.map(r=>packTxt(r.size)))].join(' · '))}</span></button>`).join('')}</div>`:'<p class="small muted" style="margin:6px 0 0">No photo found for this product yet.</p>')})()}
+      <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Size</th><th>Packaging</th><th class="r">Ref. price</th><th>Reg. no.</th>${CAN.edit?'<th></th>':''}</tr></thead><tbody>
+      ${g.rows.map(r=>{const rp=r.referencePrice;return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
         <td>${r.variants?.length?esc(r.variants.map(packTxt).join(', ')):esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}</td>
         <td class="r">${rp?`฿${fmt(rp.amount)}<div class="small muted">${esc(rp.store)}${rp.checked?' · '+esc(month(rp.checked)):''}${rp.viaSearch?' · web search':''}</div>${rp.source?link(rp.source,'store page'):''}`:'<span class="muted">—</span>'}</td>
         <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}`:'<span class="muted">—</span>'}</td>
@@ -986,7 +996,7 @@ function detail(keyOrId){
       ${researchBox(g.key)}
     </div></div>`;
   $('#x').onclick=()=>$('#dlg').close();
-  $('#dlg-body').onclick=e=>{const t=e.target.closest('[data-row]');if(t){const r=ALL.find(x=>x.id===t.dataset.row);$('#dlg-ph').innerHTML=pic(r);$('#dlg-cap').textContent='Photo: '+sizeLabel(r);document.querySelectorAll('#dlg-body tbody tr').forEach(tr=>tr.classList.toggle('hl',tr.contains(t)));return}const b=e.target.closest('[data-edit]');if(b){$('#dlg').close();EDIT_ID=b.dataset.edit;location.hash==='#admin'?admin():location.hash='#admin'}};
+  $('#dlg-body').onclick=e=>{const gi=e.target.closest('[data-img]');if(gi){const r=ALL.find(x=>x.id===gi.dataset.img);$('#dlg-ph').innerHTML=pic(r);$('#dlg-cap').textContent='Photo: '+gi.querySelector('.gc').textContent;document.querySelectorAll('#dlg-body .gal-i').forEach(x=>x.classList.toggle('on',x===gi));return}const t=e.target.closest('[data-row]');if(t){const r=ALL.find(x=>x.id===t.dataset.row);$('#dlg-ph').innerHTML=pic(r);$('#dlg-cap').textContent='Photo: '+sizeLabel(r);document.querySelectorAll('#dlg-body tbody tr').forEach(tr=>tr.classList.toggle('hl',tr.contains(t)));return}const b=e.target.closest('[data-edit]');if(b){$('#dlg').close();EDIT_ID=b.dataset.edit;location.hash==='#admin'?admin():location.hash='#admin'}};
   fillNames($('#dlg-body'));
   if(!$('#dlg').open)$('#dlg').showModal();
 }
