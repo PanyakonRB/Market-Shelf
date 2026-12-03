@@ -1334,8 +1334,14 @@ function drawAuth(){
         const closePop=ev=>{const fm=$('#sbf');if(fm&&!box.contains(ev.target)){fm.remove();document.removeEventListener('pointerdown',closePop)}};document.addEventListener('pointerdown',closePop);
         $('#sbf').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#sbf').remove();$('#sbin').focus()}})};
       const busy=(b,t)=>{if(b.disabled)return true;b.disabled=true;b.textContent=t;return false};
-      const askEmail=(note='',em='')=>{openPop(`${note}<label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email" value="${esc(em)}"><button class="dsw" type="submit">Send code</button>`);
+      const askEmail=(note='',em='')=>{openPop(`${note}<label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email" value="${esc(em)}"><button class="dsw" type="submit">Send code</button>
+          <span class="sbf-links small"><button type="button" class="linkbtn" data-a="have">I already have a code · มีรหัสแล้ว</button></span>`);
         $('#sbe').focus();
+        // A code from an email that already arrived still works, even if sending a new one just failed.
+        $('#sbf').onclick=e=>{if(!e.target.closest('[data-a=have]'))return;const inp=$('#sbe'),v=inp.value.trim().toLowerCase();
+          if(!v||!inp.checkValidity()){inp.focus();inp.reportValidity();return}
+          localStorage.setItem(SIGNIN_KEY,JSON.stringify({email:v,at:Date.now()}));$('#sbin').textContent='Enter code';
+          askCode(info(`Type the code from the newest email sent to <b>${esc(v)}</b>. · กรอกรหัสจากอีเมลฉบับล่าสุด`))};
         $('#sbf').onsubmit=e=>{e.preventDefault();if(busy($('#sbf button[type=submit]'),'Sending…'))return;send($('#sbe').value.trim().toLowerCase())}};
       const send=async em=>{
         const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0]}});
