@@ -1319,56 +1319,51 @@ function sbBackend(cfg){
   SB.auth.onAuthStateChange((ev,session)=>{const now=!!session;if(had===null){had=now;return}if(now!==had){had=now;location.reload()}});
   return [DBX,USERX,ASSETSX];
 }
-const SIGNIN_KEY='ms-signin';
+const LAST_EMAIL_KEY='ms-last-email';
+try{localStorage.removeItem('ms-signin')}catch(e){} // left over from the "keep the code for an hour" version
 function drawAuth(){
   const box=$('#authbox');if(!box||!SB)return;
   SB.auth.getSession().then(({data:{session}})=>{
-    if(session){box.innerHTML=`<span class="small muted" title="${esc(session.user.email||'')}">${esc((session.user.email||'').split('@')[0])} · ${esc(roleName(ROLE))}</span> <button class="dsw" id="sbout" type="button">Sign out</button>`;$('#sbout').onclick=()=>{localStorage.removeItem(SIGNIN_KEY);SB.auth.signOut()}}
+    if(session){box.innerHTML=`<span class="small muted" title="${esc(session.user.email||'')}">${esc((session.user.email||'').split('@')[0])} · ${esc(roleName(ROLE))}</span> <button class="dsw" id="sbout" type="button">Sign out</button>`;$('#sbout').onclick=()=>SB.auth.signOut()}
     else{
-      /* Sign in with a code from email (the link in the same email also works).
-         The email we last sent a code to is kept for an hour, so after a refresh you can still type the code. */
-      const pending=()=>{try{const s=JSON.parse(localStorage.getItem(SIGNIN_KEY)||'null');return s&&s.email&&Date.now()-s.at<3600e3?s:null}catch(e){return null}};
-      box.innerHTML=`<button class="dsw" id="sbin" type="button" aria-label="Sign in to edit">${pending()?'Enter code':'Sign in'}</button>`;
+      /* Every sign-in asks for a new code by email; the code box only lives until the page is left or refreshed.
+         Only the last email address is remembered, to fill in the box. */
+      let codeFor='';
+      const lastEmail=()=>{try{return localStorage.getItem(LAST_EMAIL_KEY)||''}catch(e){return''}};
+      box.innerHTML=`<button class="dsw" id="sbin" type="button" aria-label="Sign in to edit">Sign in</button>`;
       const err=t=>`<span class="small sbf-err">${t}</span>`,info=t=>`<span class="small sbf-info">${t}</span>`;
       const openPop=inner=>{$('#sbf')?.remove();box.insertAdjacentHTML('beforeend',`<form id="sbf" class="sbf pop">${inner}</form>`);
         const closePop=ev=>{const fm=$('#sbf');if(fm&&!box.contains(ev.target)){fm.remove();document.removeEventListener('pointerdown',closePop)}};document.addEventListener('pointerdown',closePop);
         $('#sbf').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#sbf').remove();$('#sbin').focus()}})};
       const busy=(b,t)=>{if(b.disabled)return true;b.disabled=true;b.textContent=t;return false};
-      const askEmail=(note='',em='')=>{openPop(`${note}<label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email" value="${esc(em)}"><button class="dsw" type="submit">Send code</button>
-          <span class="sbf-links small"><button type="button" class="linkbtn" data-a="have">I already have a code · มีรหัสแล้ว</button></span>`);
+      const askEmail=(note='',em=lastEmail())=>{openPop(`${note}<label class="sr" for="sbe">Email</label><input id="sbe" type="email" required placeholder="you@company.com" autocomplete="email" value="${esc(em)}"><button class="dsw" type="submit">Send code</button>`);
         $('#sbe').focus();
-        // A code from an email that already arrived still works, even if sending a new one just failed.
-        $('#sbf').onclick=e=>{if(!e.target.closest('[data-a=have]'))return;const inp=$('#sbe'),v=inp.value.trim().toLowerCase();
-          if(!v||!inp.checkValidity()){inp.focus();inp.reportValidity();return}
-          localStorage.setItem(SIGNIN_KEY,JSON.stringify({email:v,at:Date.now()}));$('#sbin').textContent='Enter code';
-          askCode(info(`Type the code from the newest email sent to <b>${esc(v)}</b>. · กรอกรหัสจากอีเมลฉบับล่าสุด`))};
         $('#sbf').onsubmit=e=>{e.preventDefault();if(busy($('#sbf button[type=submit]'),'Sending…'))return;send($('#sbe').value.trim().toLowerCase())}};
       const send=async em=>{
         const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0]}});
-        if(!error){localStorage.setItem(SIGNIN_KEY,JSON.stringify({email:em,at:Date.now()}));$('#sbin').textContent='Enter code';
-          askCode(info(`We sent a sign-in code to <b>${esc(em)}</b>. Type it here. Only the newest email's code works. · กรอกรหัสจากอีเมลฉบับล่าสุด`));return}
-        const msg=String(error.message||''),wait=(msg.match(/after (\d+) seconds?/)||[])[1],p=pending(),same=p&&p.email===em;
-        const why=wait?`Please wait ${wait} seconds before asking for another code. · รอ ${wait} วินาทีแล้วลองใหม่`
-          :/rate limit/i.test(msg)||error.status===429?'Too many sign-in emails were sent in the last hour, so no new email was sent. · ส่งอีเมลเกินโควตาชั่วโมงนี้'
+        if(!error){codeFor=em;try{localStorage.setItem(LAST_EMAIL_KEY,em)}catch(e){}
+          askCode(info(`We sent a new sign-in code to <b>${esc(em)}</b>. Type it here. · กรอกรหัสใหม่จากอีเมล`));return}
+        const msg=String(error.message||''),wait=(msg.match(/after (\d+) seconds?/)||[])[1];
+        const why=wait?`Please wait ${wait} seconds, then ask for a new code. · รอ ${wait} วินาทีแล้วขอรหัสใหม่`
+          :/rate limit/i.test(msg)||error.status===429?'Too many sign-in emails were sent in the last hour, so no new code was sent. Try again later. · ส่งอีเมลเกินโควตาชั่วโมงนี้ รอแล้วลองใหม่'
           :/invalid/i.test(msg)?'That email address does not look right. Check it and try again. · อีเมลไม่ถูกต้อง'
           :`Could not send the code: ${esc(msg||'unknown error')}. Try again in a minute.`;
-        // The code already in your inbox still works, so offer to type it instead.
-        if(same&&(wait||/rate limit/i.test(msg)||error.status===429))askCode(err(why+'<br>Use the code from the email you already have. · ใช้รหัสจากอีเมลที่ได้รับแล้ว'));else askEmail(err(why),em)};
-      const askCode=(note='')=>{const p=pending();if(!p){askEmail(note);return}
+        askEmail(err(why),em)};
+      const askCode=(note='')=>{if(!codeFor){askEmail(note);return}const p={email:codeFor};
         openPop(`${note}<label class="sr" for="sbc">Code from email</label><input id="sbc" class="sbc" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,8}" maxlength="8" placeholder="Code · รหัส"><button class="dsw" type="submit">Sign in</button>
           <span class="sbf-links small"><button type="button" class="linkbtn" data-a="resend">Send a new code</button> · <button type="button" class="linkbtn" data-a="other">Use another email</button></span>`);
         const inp=$('#sbc');inp.focus();inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,8)};
-        $('#sbf').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='other'){localStorage.removeItem(SIGNIN_KEY);$('#sbin').textContent='Sign in';askEmail()}else if(!busy(a,'Sending…'))send(p.email)};
+        $('#sbf').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='other'){codeFor='';askEmail(undefined,'')}else if(!busy(a,'Sending…'))send(p.email)};
         $('#sbf').onsubmit=async e=>{e.preventDefault();const b=$('#sbf button[type=submit]');if(busy(b,'Checking…'))return;
           const {error}=await SB.auth.verifyOtp({email:p.email,token:inp.value.trim(),type:'email'});
           if(error){askCode(err('That code is wrong or has expired. Check the newest email, or send a new code. · รหัสไม่ถูกต้องหรือหมดอายุ'));return}
-          localStorage.removeItem(SIGNIN_KEY);$('#sbf').innerHTML=info('Signed in. Loading… · เข้าสู่ระบบแล้ว');setTimeout(()=>location.reload(),400)}};
-      $('#sbin').onclick=()=>pending()?askCode(info(`Type the code we sent to <b>${esc(pending().email)}</b>. · กรอกรหัสจากอีเมล`)):askEmail();
-      // Coming back from an expired or already used email link: say so, offer the code, and tidy the address bar.
+          codeFor='';$('#sbf').innerHTML=info('Signed in. Loading… · เข้าสู่ระบบแล้ว');setTimeout(()=>location.reload(),400)}};
+      $('#sbin').onclick=()=>{codeFor='';askEmail()};
+      // Coming back from an expired or already used email link: say so, ask for a new code, and tidy the address bar.
       const hp=new URLSearchParams(location.hash.slice(1));
       if(hp.get('error_code')||hp.get('error')){const code=hp.get('error_code')||hp.get('error');history.replaceState(null,'',location.pathname+location.search);route();
         const why=code==='otp_expired'?'That sign-in link has expired or was already used. · ลิงก์หมดอายุหรือถูกใช้ไปแล้ว':'Sign-in did not work ('+esc(hp.get('error_description')||code)+').';
-        pending()?askCode(err(why+'<br>Type the code from the newest email instead. · กรอกรหัสจากอีเมลฉบับล่าสุดแทน')):askEmail(err(why+'<br>Ask for a new code below. · ขอรหัสใหม่ได้เลย'))}
+        askEmail(err(why+'<br>Ask for a new code below. · ขอรหัสใหม่ได้เลย'))}
     }
   });
 }
