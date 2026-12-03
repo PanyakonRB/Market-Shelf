@@ -806,12 +806,12 @@ let D, CAT={};
 let BASE=[], ALL=[], PR=[], GROUPS=[], EDITS={}, BOARD=[], FOLDERS_SAVED=[], BOARD_READY=false, DB_STATE='loading';
 let DB=null, USER=null, ASSETS=null, ME=null, CAN={edit:false,write:null}, EDIT_ID=null;
 /* the survey wrote some sizes with the SPF/PA rating in the name and some without; they are the same product */
-const gname=n=>String(n||'').replace(/(เอสพีเอฟ|SPF)\s*\d*\s*\+*/gi,' ').replace(/(พีเอ|PA)\s*\+{1,4}/g,' ').replace(/\s+/g,' ').trim();
+const gname=n=>String(n||'').replace(/\s*•\s*(ขวดปั๊ม|ถุงเติม|แพ็ก|แพ็ค|รีฟิล)[^•]*$/,'').replace(/(เอสพีเอฟ|SPF)\s*\d*\s*\+*/gi,' ').replace(/(พีเอ|PA)\s*\+{1,4}/g,' ').replace(/\s+/g,' ').trim();
 function merge(){
   ALL=BASE.map(p=>{
     const e=EDITS[p.id]; if(!e)return p;
     const q={...p,edit:e};
-    for(const k of ['brand','name','size','description','registrationNumber','note'])if(typeof e[k]==='string')q[k]=e[k];
+    for(const k of ['brand','name','size','description','registrationNumber','note','group'])if(typeof e[k]==='string')q[k]=e[k];
     if(Array.isArray(e.variants))q.variants=e.variants.filter(v=>typeof v==='string');
     if('price' in e)q.referencePrice=e.price&&Number.isFinite(+e.price.amount)?{amount:+e.price.amount,store:String(e.price.store||''),checked:String(e.price.checked||''),source:safeUrl(e.price.source)}:null;
     if(safeUrl(e.imageUrl)){q.image=safeUrl(e.imageUrl);q.photoCheck=null}
@@ -824,7 +824,7 @@ function merge(){
   ALL.forEach(p=>{const same=p.image?byImg[p.image]:null;p.dupPhoto=!!(same&&new Set(same.map(x=>x.size)).size>1)});
   PR=ALL.filter(p=>!p.hidden);
   const map=new Map();
-  PR.forEach(p=>{const k=gkey(p);if(!map.has(k))map.set(k,{key:k,cat:p.cat,name:p.name,rows:[]});const g=map.get(k);g.rows.push(p);if(p.name.trim().length>g.name.trim().length)g.name=p.name});
+  PR.forEach(p=>{const k=gkey(p);if(!map.has(k))map.set(k,{key:k,cat:p.cat,name:'',rows:[]});const g=map.get(k);g.rows.push(p);const nm=String(p.group||p.name).replace(/\s*•\s*(ขวดปั๊ม|ถุงเติม|แพ็ก|แพ็ค|รีฟิล)[^•]*$/,'').trim();if(nm.length>g.name.length)g.name=nm});
   GROUPS=[...map.values()].map(g=>{
     const rows=g.rows, own=rows.find(r=>r.image&&!r.photoCheck)||rows.find(r=>r.image);
     const brand=(rows.find(r=>/^[A-Za-z]/.test(r.brand))||rows[0]).brand;
@@ -1008,7 +1008,8 @@ function detail(keyOrId){
 
 /* ---------- web research notes ---------- */
 const MATCH={exact:['ok','Exact product found'],partial:['warn','Product line found, some sizes missing'],related:['warn','Only a related size or variant found'],none:['plain','Not found online']};
-const gkey=p=>p.cat+'|'+bkey(p.brand)+'|'+gname(p.name);
+/* p.group: set by hand when the survey gave a size a shorter name (a refill, an unnamed scent) */
+const gkey=p=>p.cat+'|'+bkey(p.brand)+'|'+gname(p.group||p.name);
 const imgSearch=(q)=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
 function researchBox(key,opts={}){
   const r=D.research&&D.research[key]; if(!r&&!opts.always)return'';
