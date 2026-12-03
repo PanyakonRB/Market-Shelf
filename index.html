@@ -1297,7 +1297,7 @@ function dbNotice(){
   if(DB_STATE==='none')return`<div class="notice">You are viewing a saved copy${SNAP?' from '+esc(stamp(SNAP)):''}. Sign in on claude.ai to add or edit.</div>`;
   if(DB_STATE==='slow')return'<div class="notice">The database has not answered yet, so what you see may be out of date.</div>';
   if(DB_STATE==='error')return'<div class="notice">Could not connect to the database. Refresh the page to try again.</div>';
-  if(SB&&!CAN.edit)return'<div class="notice">You can view everything. Sign in with an editor account (top right) to add or change data.</div>';
+  if(SB&&!CAN.edit)return SB_EMAIL?`<div class="notice"><b>Signed in as ${esc(SB_EMAIL)}, but this email is not on the Editor list yet</b>, so you can only view. The owner adds it in Supabase → Table Editor → <code>editors</code> → Insert row (type the email exactly, in small letters), then you refresh this page.</div>`:'<div class="notice">You can view everything. Sign in with an editor account (top right) to add or change data.</div>';
   return'';
 }
 
@@ -1561,7 +1561,7 @@ const missingOf=p=>[!p.image&&'Photo',p.image&&p.photoCheck&&'Check photo',!p.re
 function admin(){
   $('#app').innerHTML=shell('Admin','Edit catalog data','Correct names, sizes, reference prices and registration numbers, or upload the right photo. Edits are stored separately from the survey data and can be reverted at any time.',
     stat(`<span id="k-ed">${Object.keys(EDITS).length}</span>`,'Rows edited')+stat(ALL.filter(p=>!p.image).length,'Rows with no photo')+stat(ALL.filter(p=>p.photoCheck).length,'Photos to check')+stat(ALL.filter(p=>!p.registrationNumber).length,'Rows with no reg. no.'))+
-  `<div class="wrap content">${dbNotice()}${DB&&!CAN.edit?'<div class="notice">You can view the data. Only the owner and Editors can save changes.</div>':''}
+  `<div class="wrap content">${dbNotice()}${DB&&!CAN.edit&&!SB?'<div class="notice">You can view the data. Only the owner and Editors can save changes.</div>':''}
   <div class="pills edmode" role="tablist">${[['rows','Edit rows'],['review','🔍 Photo review · ตรวจรูป']].map(([k,l])=>`<button class="pill" data-m="${k}" aria-pressed="${edMode===k}">${l}</button>`).join('')}</div>
   <div id="rv"${edMode==='review'?'':' hidden'}></div>
   <div class="ed"${edMode==='review'?' hidden':''}><aside class="ed-list"><div class="f">
