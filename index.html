@@ -318,6 +318,9 @@ section+section{margin-top:44px}
 .ed-list{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
 .ed-list .f{padding:12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
 .ed-items{max-height:min(62vh,620px);overflow:auto}
+.edcat{display:flex;flex-direction:column;gap:3px}
+.edcat select{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--fg);width:100%}
+.ed-item .miss{display:block;color:#b0541a;font-weight:600}
 .ed-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
 .ed-item:hover{background:var(--soft)}
 .ed-item[aria-current="true"]{background:var(--sage-soft)}
@@ -1480,18 +1483,22 @@ function drawBoard(){
 }
 
 /* ---------- admin (catalog editor) ---------- */
-let edQ='', edFilter='all', edDraft=null;
+let edQ='', edFilter='all', edCat='all', edDraft=null;
+/* what a catalog row still needs before it counts as complete */
+const missingOf=p=>[!p.image&&'Photo',p.image&&p.photoCheck&&'Check photo',!p.registrationNumber&&'Reg. no.',!(p.referencePrice&&p.referencePrice.amount)&&'Price',!String(p.description||'').trim()&&'Description'].filter(Boolean);
 function admin(){
   $('#app').innerHTML=shell('Admin','Edit catalog data','Correct names, sizes, reference prices and registration numbers, or upload the right photo. Edits are stored separately from the survey data and can be reverted at any time.',
     stat(`<span id="k-ed">${Object.keys(EDITS).length}</span>`,'Rows edited')+stat(ALL.filter(p=>!p.image).length,'Rows with no photo')+stat(ALL.filter(p=>p.photoCheck).length,'Photos to check')+stat(ALL.filter(p=>!p.registrationNumber).length,'Rows with no reg. no.'))+
   `<div class="wrap content">${dbNotice()}${DB&&!CAN.edit?'<div class="notice">You can view the data. Only the owner and Editors can save changes.</div>':''}
   <div class="ed"><aside class="ed-list"><div class="f">
     <label class="searchbox" for="edq">${ICON_SEARCH}<input type="search" id="edq" placeholder="Search rows" aria-label="Search rows" value="${esc(edQ)}"></label>
-    <div class="pills" id="edf-chips">${[['all','All'],['edited','Edited'],['photo','Needs photo'],['reg','No reg. no.'],['hidden','Hidden']].map(([k,l])=>`<button class="pill" data-f="${k}" aria-pressed="${edFilter===k}">${l}</button>`).join('')}</div></div>
+    <label class="edcat" for="edcat"><span class="small muted">Category</span><select id="edcat" aria-label="Product category"></select></label>
+    <div class="pills" id="edf-chips">${[['all','All'],['todo','Not complete'],['edited','Edited'],['photo','Needs photo'],['reg','No reg. no.'],['price','No price'],['desc','No description'],['hidden','Hidden']].map(([k,l])=>`<button class="pill" data-f="${k}" aria-pressed="${edFilter===k}">${l}</button>`).join('')}</div></div>
     <div class="ed-items" id="edlist"></div></aside>
     <div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div id="edform"></div>
     <div class="box"><h3>Recent edits</h3><ul class="hist" id="edhist"></ul></div></div></div></div>`;
   $('#edq').oninput=e=>{edQ=e.target.value;edList()};
+  $('#edcat').onchange=e=>{edCat=e.target.value;edList()};
   $('#edf-chips').onclick=e=>{const b=e.target.closest('button');if(b){edFilter=b.dataset.f;document.querySelectorAll('#edf-chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));edList()}};
   $('#edlist').onclick=e=>{const b=e.target.closest('.ed-item');if(b)pick(b.dataset.id)};
   $('#edhist').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};
@@ -1501,10 +1508,15 @@ function admin(){
 function edList(){
   const box=$('#edlist'); if(!box)return;
   const q=edQ.trim().toLowerCase();const SP=q?smartPred(q):null;
-  const list=ALL.filter(p=>(edFilter==='all'||(edFilter==='edited'&&p.edit)||(edFilter==='photo'&&(p.photoCheck||!p.image))||(edFilter==='reg'&&!p.registrationNumber)||(edFilter==='hidden'&&p.hidden))&&(!q||SP.f([p.brand,...brandTerms(p.brand),p.name,p.size,p.id,CAT_EN[p.cat]],p.brand,p.cat)));
+  const sel=$('#edcat');
+  if(sel){const cats=[...new Set(ALL.map(p=>p.cat))].sort((a,b)=>String(CAT_EN[a]||a).localeCompare(String(CAT_EN[b]||b)));
+    const lab=(rows,name)=>{const n=rows.filter(p=>missingOf(p).length).length;return`${name} · ${rows.length} rows${n?` · ${n} not complete`:' · all complete ✓'}`};
+    sel.innerHTML=`<option value="all">${esc(lab(ALL,'All categories'))}</option>`+cats.map(c=>`<option value="${esc(c)}"${edCat===c?' selected':''}>${esc(lab(ALL.filter(p=>p.cat===c),CAT_EN[c]||c))}</option>`).join('');
+    if(edCat!=='all'&&!cats.includes(edCat))edCat='all';sel.value=edCat}
+  const list=ALL.filter(p=>(edCat==='all'||p.cat===edCat)&&(edFilter==='all'||(edFilter==='todo'&&missingOf(p).length)||(edFilter==='edited'&&p.edit)||(edFilter==='photo'&&(p.photoCheck||!p.image))||(edFilter==='reg'&&!p.registrationNumber)||(edFilter==='price'&&!(p.referencePrice&&p.referencePrice.amount))||(edFilter==='desc'&&!String(p.description||'').trim())||(edFilter==='hidden'&&p.hidden))&&(!q||SP.f([p.brand,...brandTerms(p.brand),p.name,p.size,p.id,CAT_EN[p.cat]],p.brand,p.cat)));
   box.innerHTML=list.length?list.slice(0,200).map(p=>`<button class="ed-item" data-id="${esc(p.id)}" aria-current="${p.id===EDIT_ID}">
     <span class="th">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:''}</span>
-    <span style="min-width:0"><b>${esc(p.brand)} ${esc(p.name)}</b><small>${esc(packTxt(p.size))} · ${esc(CAT_EN[p.cat])}</small></span>
+    <span style="min-width:0"><b>${esc(p.brand)} ${esc(p.name)}</b><small>${esc(packTxt(p.size))} · ${esc(CAT_EN[p.cat])}</small>${edFilter==='todo'?`<small class="miss">Missing: ${esc(missingOf(p).join(', '))}</small>`:''}</span>
     ${p.edit?'<span class="tag dark">Edited</span>':!p.image?'<span class="tag warn">No photo</span>':p.photoCheck?'<span class="tag warn">Check photo</span>':''}</button>`).join('')+(list.length>200?`<p class="small muted" style="padding:10px 12px">Showing 200 of ${fmt(list.length)}. Search to narrow the list.</p>`:'')
     :'<p class="empty">No rows found</p>';
   const k=$('#k-ed'); if(k)k.textContent=Object.keys(EDITS).length;
