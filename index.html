@@ -714,7 +714,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^(img|docs)\/[\w.-]+$/.test(u))?u:'';
+const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^(img|docs)\/(?:[\w-]+\/)?[\w.-]+$/.test(u))?u:'';
 const link=(u,l)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1089,7 +1089,7 @@ function events(){
   $('#app').innerHTML=shell('Team board · Event MKT 2026','Project board',`Event survey results: who bought at our event booths in 2026 and what they bought, from the customer survey sheet. Counts only; no names or contact details are kept on this page.`,
     stat(fmt(B.n),'Booth respondents')+stat(booth.length,'Booth events')+stat(pct(B.gender['หญิง']||0,Object.values(B.gender).reduce((a,b)=>a+b,0)),'Women')+stat(B.ageMedian||'–','Median age'))+projTabs('events')+
   `<div class="wrap content">
-  <section><div class="sh"><div><div class="eyebrow">Choose an event</div><h2>${esc(S.name)}</h2></div><span class="small muted">${fmt(S.n)} respondents${EV_PDF[S.name]?' · '+`<a href="docs/${esc(EV_PDF[S.name])}" target="_blank" rel="noopener">Event report (PDF)</a>`:''}</span></div>
+  <section><div class="sh"><div><div class="eyebrow">Choose an event</div><h2>${esc(S.name)}</h2></div><span class="small muted">${fmt(S.n)} respondents${EV_PDF[S.name]?' · '+`<a href="${esc(docPath(EV_PDF[S.name]))}" target="_blank" rel="noopener">Event report (PDF)</a>`:''}</span></div>
    <div class="seg wrapseg" id="evseg">${chip('booth','All booth events',B.n)}${booth.map(e=>chip(e.name,e.name,e.n)).join('')}</div>
    <div class="small muted" style="margin:8px 0 0">Other surveys: <span class="seg wrapseg" style="display:inline-flex;vertical-align:middle">${other.map(e=>chip(e.name,e.name,e.n)).join('')}</span></div></section>
   <section><div class="two">
@@ -1108,7 +1108,7 @@ function events(){
    ${[...booth,...other].map(e=>{const gt=Object.values(e.gender).reduce((a,b)=>a+b,0),tg=Object.entries(e.gen).sort((a,b)=>b[1]-a[1])[0],tp=Object.entries(e.cats).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
      return`<tr><td><button class="linkbtn" data-ev="${esc(e.name)}">${esc(e.name)}</button>${EV.other.includes(e.name)?'<div class="small muted">Other survey</div>':''}</td><td class="r num">${e.n}</td><td class="r num">${pct(e.gender['หญิง']||0,gt)}</td>
      <td>${tg?esc((GENS.find(g=>g[0]===tg[0])||[,tg[0]])[1])+` <span class="muted">${tg[1]}</span>`:'–'}</td><td class="small">${tp.map(([c,v])=>esc(CAT_TH[c]||c)+` <span class="muted">${v.n}</span>`).join(' · ')}</td>
-     <td>${EV_PDF[e.name]?`<a href="docs/${esc(EV_PDF[e.name])}" target="_blank" rel="noopener">PDF</a>`:''}</td></tr>`}).join('')}
+     <td>${EV_PDF[e.name]?`<a href="${esc(docPath(EV_PDF[e.name]))}" target="_blank" rel="noopener">PDF</a>`:''}</td></tr>`}).join('')}
    </tbody></table></div>
    <p class="small muted" style="margin-top:10px">Source: ${esc(EV.source)}. "Booth events" leaves out the supplement sampling, the satisfaction survey and the two product tests, which are listed under other surveys.</p></section></div>`;
   const drawProd=c=>{const v=S.cats[c],el=$('#evdetail');if(!el)return;if(!v){el.innerHTML='';return}
@@ -1252,7 +1252,9 @@ function dbNotice(){
 const COLS=[['todo','To do','#9aa094'],['doing','In progress','#c98a1a'],['done','Done','#3d8a37']];
 const NOTE_COLORS=[['#fff3bf','Yellow'],['#ffe1ea','Pink'],['#dcecff','Blue'],['#e2f3dc','Green'],['#ece3fb','Lilac']];
 const PDFS={bJu2lNTFRWTEbR4:'snake-brand-demographic.pdf',lzTkIknopLo_uH4:'survey-tea-tree-anusawari.pdf','1XgVuRqHR84U8A9':'survey-tea-tree-thongfah.pdf',bH_0cOF4k1Z76yU:'bikini-run-pattaya.pdf',tb7oKnbN44sBmTP:'survey-kaset-fair-sriracha.pdf',tDyJNesWXh3xoZI:'survey-ramathibodi.pdf',c789kp2umW8nCYc:'market-check-tops-bigc-lotuss.pdf',igY50f2VqgZQH99:'online-competitor-nov.pdf',LJkXfViUUkAdWBa:'tops-gourmet.pdf',EiuTyMDm5msiEO8:'market-survey-nov-2026.pdf',Nd_HN17zeR2onbK:'polo-cool-life-shop.pdf'};
-const pdfOf=u=>{u=String(u||'');if(/^docs\/[\w.-]+\.pdf$/.test(u))return u;const m=u.match(/canva\.com\/d\/([A-Za-z0-9_-]+)/);return m&&PDFS[m[1]]?'docs/'+PDFS[m[1]]:''};
+const PDF_DIR={'snake-brand-demographic.pdf':'user-profile','survey-tea-tree-anusawari.pdf':'event-survey','survey-tea-tree-thongfah.pdf':'event-survey','bikini-run-pattaya.pdf':'event-survey','survey-kaset-fair-sriracha.pdf':'event-survey','survey-ramathibodi.pdf':'event-survey','market-check-tops-bigc-lotuss.pdf':'market-check','online-competitor-nov.pdf':'market-check','tops-gourmet.pdf':'market-check','market-survey-nov-2026.pdf':'market-check','polo-cool-life-shop.pdf':'other'};
+const docPath=f=>'docs/'+(PDF_DIR[f]?PDF_DIR[f]+'/':'')+f;
+const pdfOf=u=>{u=String(u||'');let m=u.match(/^docs\/(?:[\w-]+\/)?([\w.-]+\.pdf)$/);if(m)return PDF_DIR[m[1]]?docPath(m[1]):u;m=u.match(/canva\.com\/d\/([A-Za-z0-9_-]+)/);return m&&PDFS[m[1]]?docPath(PDFS[m[1]]):''};
 const docLinks=t=>(Array.isArray(t.links)?t.links:[]).filter(l=>safeUrl(l.url)).map(l=>{const p=pdfOf(l.url),lab=String(l.label||'Link').replace(/^Canva · /,'');
   /* reports open as view-only PDFs; Canva links are never shown, since a shared Canva link can let anyone edit the slides */
   if(/canva\.com/i.test(l.url)&&!p)return'';
