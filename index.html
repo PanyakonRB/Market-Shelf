@@ -714,7 +714,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^img\/[\w.-]+$/.test(u))?u:'';
+const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^(img|docs)\/[\w.-]+$/.test(u))?u:'';
 const link=(u,l)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1252,9 +1252,12 @@ function dbNotice(){
 const COLS=[['todo','To do','#9aa094'],['doing','In progress','#c98a1a'],['done','Done','#3d8a37']];
 const NOTE_COLORS=[['#fff3bf','Yellow'],['#ffe1ea','Pink'],['#dcecff','Blue'],['#e2f3dc','Green'],['#ece3fb','Lilac']];
 const PDFS={bJu2lNTFRWTEbR4:'snake-brand-demographic.pdf',lzTkIknopLo_uH4:'survey-tea-tree-anusawari.pdf','1XgVuRqHR84U8A9':'survey-tea-tree-thongfah.pdf',bH_0cOF4k1Z76yU:'bikini-run-pattaya.pdf',tb7oKnbN44sBmTP:'survey-kaset-fair-sriracha.pdf',tDyJNesWXh3xoZI:'survey-ramathibodi.pdf',c789kp2umW8nCYc:'market-check-tops-bigc-lotuss.pdf',igY50f2VqgZQH99:'online-competitor-nov.pdf',LJkXfViUUkAdWBa:'tops-gourmet.pdf',EiuTyMDm5msiEO8:'market-survey-nov-2026.pdf',Nd_HN17zeR2onbK:'polo-cool-life-shop.pdf'};
-const pdfOf=u=>{const m=String(u||'').match(/canva\.com\/d\/([A-Za-z0-9_-]+)/);return m&&PDFS[m[1]]?'docs/'+PDFS[m[1]]:''};
+const pdfOf=u=>{u=String(u||'');if(/^docs\/[\w.-]+\.pdf$/.test(u))return u;const m=u.match(/canva\.com\/d\/([A-Za-z0-9_-]+)/);return m&&PDFS[m[1]]?'docs/'+PDFS[m[1]]:''};
 const docLinks=t=>(Array.isArray(t.links)?t.links:[]).filter(l=>safeUrl(l.url)).map(l=>{const p=pdfOf(l.url),lab=String(l.label||'Link').replace(/^Canva · /,'');
-  return`<span class="doc">${p?`<a class="pdf" href="${esc(p)}" target="_blank" rel="noopener">PDF</a>`:''}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(lab)}</a></span>`}).join('');
+  /* reports open as view-only PDFs; Canva links are never shown, since a shared Canva link can let anyone edit the slides */
+  if(/canva\.com/i.test(l.url)&&!p)return'';
+  const href=p||l.url;
+  return`<span class="doc">${p?`<a class="pdf" href="${esc(href)}" target="_blank" rel="noopener">PDF</a>`:''}<a href="${esc(href)}" target="_blank" rel="noopener">${esc(lab)}</a></span>`}).join('');
 const STATUS_TAG={todo:['plain','To do'],doing:['warn','In progress'],done:['ok','Done']};
 let dashType='all';
 function drawDash(){
