@@ -1019,7 +1019,7 @@ function detail(keyOrId){
       <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Size</th><th>Packaging</th><th class="r">Ref. price</th><th>Reg. no.</th>${CAN.edit?'<th></th>':''}</tr></thead><tbody>
       ${g.rows.map(r=>{const rp=pubPrice(r);return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
         <td>${r.variants?.length?esc(r.variants.map(packTxt).join(', ')):esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}</td>
-        <td class="r">${rp?`฿${fmt(rp.amount)}<div class="small muted">${esc(rp.store)}${rp.checked?' · '+esc(month(rp.checked)):''}${rp.viaSearch?' · web search':''}</div>${rp.source?link(rp.source,'store page'):''}`:'<span class="muted">—</span>'}</td>
+        <td class="r">${rp?`฿${fmt(rp.amount)}${link(rp.source,'store page')?`<div class="small">${link(rp.source,'store page')}</div>`:''}`:'<span class="muted">—</span>'}</td>
         <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}`:'<span class="muted">—</span>'}</td>
         ${CAN.edit?`<td><button class="btn sm ghost" data-edit="${esc(r.id)}">Edit</button></td>`:''}</tr>`}).join('')}
       </tbody></table></div>
