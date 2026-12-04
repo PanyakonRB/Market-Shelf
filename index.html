@@ -1118,7 +1118,8 @@ const capEn=s=>String(s).replace(/ล้านบาท/,'million THB').replace(
 let metric='cap';
 let MKT=null;
 function liveMarket(){
-  const L=MKT&&typeof MKT==='object'?MKT:null, ok=a=>Array.isArray(a)&&a.length>1&&a.every(v=>Number.isFinite(+v));
+  /* the shared live record wins only when it is newer than the prices saved with the site */
+  const L=MKT&&typeof MKT==='object'&&String(MKT.updated||'')>=String(D.stocks.updated||'')?MKT:null, ok=a=>Array.isArray(a)&&a.length>1&&a.every(v=>Number.isFinite(+v));
   const S=L&&L.stocks&&Array.isArray(L.stocks.records)&&L.stocks.records.every(r=>ok(r.closes))?{...L.stocks,records:L.stocks.records.map(r=>({...r,closes:r.closes.map(Number)}))}:D.stocks;
   const lc=(L&&L.companies)||{};
   const comps=D.companies.map(c=>{const x=lc[c.ticker];return x&&typeof x.price==='string'?{...c,price:x.price,cap:String(x.cap||c.cap),asOf:x.asOf}:c});
@@ -1400,7 +1401,7 @@ async function initRuntime(){
     if(!s.metadata.fromCache){clearTimeout(timer);if(DB_STATE!=='ready'){DB_STATE='ready';refresh('state')}}
     refresh('edits');
   },()=>{clearTimeout(timer);DB_STATE='error';refresh('state')});
-  DB.doc('market/live').onSnapshot(s=>{MKT=s.exists?s.data():null;if(view()==='market')market()},()=>{});
+  DB.doc('market/live').onSnapshot(s=>{const d=s.exists?s.data():null;/* keep whichever copy of the prices is newer: the shared record or the site's own snapshot */if(d&&(!MKT||String(d.updated||'')>=String(MKT.updated||'')))MKT=d;if(view()==='market')market()},()=>{});
   DB.collection('board').onSnapshot(s=>{splitBoard(s.docs.map(d=>({id:d.id,...d.data()})));BOARD_READY=true;refresh('board')},()=>{});
   refresh('state');
 }
