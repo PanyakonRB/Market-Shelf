@@ -1165,9 +1165,9 @@ function market(){
 }
 
 /* ---------- event survey (anonymous counts from the 2026 booth survey sheet) ---------- */
-const CAT_TH={'แป้งเย็น':'Cooling powder','แป้งน้ำ':'Liquid powder','แป้งเด็ก':'Baby powder','เจลอาบน้ำ':'Shower gel','สบู่ก้อน':'Bar soap','สเปรย์เย็น':'Cooling spray','คูลลิ่ง มิสท์':'Cooling mist','สเปรย์กันแดด':'Sun spray','อาฟเตอร์ซัน':'After-sun','โฟมล้างหน้า':'Facial foam','ทิชชูเย็น':'Cooling wipes','สเปรย์กันยุง':'Mosquito spray','สเปรย์พ่นคอ':'Throat spray','ยาหม่อง':'Balm','อาหารเสริม':'Supplements','ครีมบำรุงหน้า':'Face cream','กันแดดหน้า':'Face sunscreen','กันแดดตัว':'Body sunscreen','โลชั่นทาผิว':'Body lotion','โทนนเนอร์แพด':'Toner pads'};
-const FAM=[['Powders','var(--c1)',['แป้งเย็น','แป้งน้ำ','แป้งเด็ก']],['Cooling & sun','var(--c2)',['สเปรย์เย็น','คูลลิ่ง มิสท์','สเปรย์กันแดด','อาฟเตอร์ซัน','ทิชชูเย็น']],['Bath','var(--c3)',['เจลอาบน้ำ','สบู่ก้อน']],['Skin & face','var(--c4)',['โลชั่นทาผิว','โฟมล้างหน้า','ครีมบำรุงหน้า','กันแดดหน้า','กันแดดตัว','โทนนเนอร์แพด']],['Other','var(--muted)',[]]];
-const famOf=c=>FAM.find(f=>f[2].includes(c))||FAM[4];
+const CAT_TH={'แป้งเย็น':'Cooling powder','แป้งน้ำ':'Liquid powder','แป้งเด็ก':'Baby powder','เจลอาบน้ำ':'Shower gel','สบู่ก้อน':'Bar soap','สเปรย์เย็น':'Cooling spray','คูลลิ่ง มิสท์':'Cooling mist','สเปรย์กันแดด':'Sun spray','อาฟเตอร์ซัน':'After-sun','โฟมล้างหน้า':'Facial foam','ทิชชูเย็น':'Cooling wipes','สเปรย์กันยุง':'Mosquito spray','สเปรย์พ่นคอ':'Throat spray','ยาหม่อง':'Balm','อาหารเสริม':'Supplements','วิตามินซี+ซิงค์':'Vitamin C + Zinc','แคลเซียม':'Calcium','วิตามินซี':'Vitamin C','ครีมบำรุงหน้า':'Face cream','กันแดดหน้า':'Face sunscreen','กันแดดตัว':'Body sunscreen','โลชั่นทาผิว':'Body lotion','โทนนเนอร์แพด':'Toner pads'};
+const FAM=[['Powders','var(--c1)',['แป้งเย็น','แป้งน้ำ','แป้งเด็ก']],['Cooling & sun','var(--c2)',['สเปรย์เย็น','คูลลิ่ง มิสท์','สเปรย์กันแดด','อาฟเตอร์ซัน','ทิชชูเย็น']],['Bath','var(--c3)',['เจลอาบน้ำ','สบู่ก้อน']],['Skin & face','var(--c4)',['โลชั่นทาผิว','โฟมล้างหน้า','ครีมบำรุงหน้า','กันแดดหน้า','กันแดดตัว','โทนนเนอร์แพด']],['Supplements','var(--c5)',['วิตามินซี+ซิงค์','แคลเซียม','วิตามินซี']],['Other','var(--muted)',[]]];
+const famOf=c=>FAM.find(f=>f[2].includes(c))||FAM.at(-1);
 const GENDER=[['หญิง','Female'],['ชาย','Male'],['LGBTQ','LGBTQ+']], GENS=[['B','Baby boomer'],['X','Gen X'],['Y','Gen Y'],['Z','Gen Z']];
 const EV_PDF={'โรงพยาบาลรามาธิบดี':'survey-ramathibodi.pdf','เกษตรแฟร์ศรีราชา':'survey-kaset-fair-sriracha.pdf','ธงฟ้าบางเสาธง':'survey-tea-tree-thongfah.pdf','Tea Tree อนุสาวรีย์':'survey-tea-tree-anusawari.pdf'};
 let EV=null, evSel='booth', evProd='';
@@ -1221,7 +1221,7 @@ function events(){
      <span class="small muted">${pct(v.n,S.n)} of ${fmt(S.n)} respondents</span>
      <div class="small muted" style="margin-top:12px">Gender</div>${stackBar(v.gender,GENDER,'Gender of buyers')}
      <div class="small muted" style="margin-top:12px">Generation</div>${stackBar(v.gen,GENS,'Generation of buyers')}
-     <div class="two" style="margin-top:14px;gap:16px"><div><div class="small muted">Brand</div><ul class="ev-brands">${v.brands.map(([b,n])=>`<li><span>${esc(b)}</span><b class="num">${n}</b></li>`).join('')}</ul></div>
+     <div class="two" style="margin-top:14px;gap:16px">${v.brands.length?`<div><div class="small muted">Brand</div><ul class="ev-brands">${v.brands.map(([b,n])=>`<li><span>${esc(b)}</span><b class="num">${n}</b></li>`).join('')}</ul></div>`:''}
      ${v.formula&&v.formula.length?`<div><div class="small muted">Formula</div><ul class="ev-brands">${v.formula.slice(0,6).map(([b,n])=>`<li><span>${esc(b)}</span><b class="num">${n}</b></li>`).join('')}</ul></div>`:''}</div>
      ${evs.length?`<div class="small muted" style="margin-top:14px">Bought at</div>${barCompact(evs.slice(0,6),famOf(c)[1])}`:''}`;
     document.querySelectorAll('#evprods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prodC===c));};
