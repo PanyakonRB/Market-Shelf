@@ -316,6 +316,15 @@ section+section{margin-top:44px}
 .nlog{font-size:12px}
 .nlog summary{cursor:pointer;font-weight:600;opacity:.8}
 .nlog p{margin:6px 0 0;font-size:12px;line-height:1.5;opacity:.9}
+.attach textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:#fff;color:#1d2216;min-height:64px;resize:vertical;min-width:0}
+.attach .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.attach .lgs{display:flex;flex-direction:column;gap:6px}
+.attach .lg{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.55);border-radius:8px;padding:6px}
+.attach .lg-h{display:flex;gap:6px;align-items:center}
+.attach .lg-h input{flex:1}
+.attach .lg-h button,.attach .lg-add{border:0;background:none;cursor:pointer;font:inherit;font-size:13px;color:inherit;opacity:.75}
+.attach .lg-add{align-self:flex-start;text-decoration:underline;padding:0}
+.dash .dedit{border:0;background:none;cursor:pointer;font-size:13px;color:var(--muted);padding:0 0 0 4px}
 .nlinks{display:flex;flex-direction:column;gap:3px;font-size:12px}
 .nlinks a{color:#22261a;font-weight:600;text-decoration:underline;text-decoration-color:rgba(0,0,0,.3)}
 .nlinks a::before{content:"▸ ";opacity:.6}
@@ -1452,13 +1461,16 @@ function drawDash(){
    <div class="sh" style="margin-top:20px"><div class="seg" id="dseg">${['all',...types].map(ty=>`<button data-t="${esc(ty)}" aria-pressed="${ty===dashType}">${ty==='all'?'All':esc(ty)}</button>`).join('')}</div><span class="small muted">${rows.length} shown</span></div>
    <div class="tablewrap"><table class="dash"><thead><tr><th>Task</th><th>Status</th><th>When</th><th>Summary</th><th>Reports</th></tr></thead><tbody>
    ${rows.map(t=>{const st=STATUS_TAG[t.status||'todo']||STATUS_TAG.todo,lg=Array.isArray(t.log)?t.log:[],last=lg[lg.length-1];
-     return`<tr><td style="min-width:170px"><b>${esc(t.title)}</b><div class="small muted">${esc(t.type||'Other')}</div></td>
+     return`<tr><td style="min-width:170px"><b>${esc(t.title)}</b>${DB&&CAN.write!==false?`<button class="dedit" data-dedit="${esc(t.id)}" title="แก้ไขงานนี้" aria-label="Edit this task">✎</button>`:''}<div class="small muted">${esc(t.type||'Other')}</div></td>
      <td><span class="tag ${st[0]}">${st[1]}</span></td>
      <td style="white-space:nowrap" class="small">${t.start?esc(dspan(t.start,t.end))+`<div class="muted">${esc(days(t))}</div>`:'<span class="muted">—</span>'}</td>
      <td style="min-width:260px" class="small">${last?`<b>${esc(last.month)}</b> ${esc(last.text)}${lg.length>1?`<details class="nlog"><summary>${lg.length-1} earlier ${lg.length===2?'update':'updates'}</summary>${lg.slice(0,-1).map(l=>`<p><b>${esc(l.month)}</b> ${esc(l.text)}</p>`).join('')}</details>`:''}`:esc(t.note||'—')}</td>
      <td style="min-width:180px"><div class="docs">${docLinks(t)||'<span class="muted small">—</span>'}</div></td></tr>`}).join('')}
    </tbody></table></div></section>`;
   $('#dseg').onclick=e=>{const b=e.target.closest('button');if(b){dashType=b.dataset.t;drawDash()}};
+  el.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-dedit]');if(!b)return;const t=BOARD.find(x=>x.id===b.dataset.dedit);if(!t)return;
+    EDIT_OPEN=t.id;ATTACH_OPEN=null;if((t.status||'todo')==='done')DONE_OPEN.add(String(t.type||'').trim()||NO_TYPE);drawBoard();
+    const n=document.querySelector(`.note[data-id="${CSS.escape(t.id)}"]`);n?.scrollIntoView({block:'center',behavior:'smooth'});n?.querySelector('[name=title]')?.focus({preventScroll:true})};
 }
 function board(){
   const canW=DB&&CAN.write!==false;
@@ -1503,7 +1515,11 @@ function board(){
       try{await saveFolders(FOLDERS_SAVED.filter(x=>x!==k));toast('ลบโฟลเดอร์แล้ว')}catch(err){toast('ลบไม่สำเร็จ')}return}
     const t=BOARD.find(x=>x.id===b.closest('.note')?.dataset.id); if(!t||!canW)return;
     if(b.dataset.move){const i=COLS.findIndex(c=>c[0]===(t.status||'todo'))+(+b.dataset.move);if(COLS[i])await moveTask(t,COLS[i][0])}
-    if(b.dataset.attach){ATTACH_OPEN=ATTACH_OPEN===t.id?null:t.id;drawBoard();return}
+    if(b.dataset.edit){EDIT_OPEN=EDIT_OPEN===t.id?null:t.id;ATTACH_OPEN=null;drawBoard();return}
+    if(b.dataset.editClose){EDIT_OPEN=null;drawBoard();return}
+    if(b.dataset.lgAdd){const box=b.closest('form').querySelector('.lgs'),d=new Date();box.insertAdjacentHTML('beforeend',lgRow({month:MON[d.getMonth()]+' '+d.getFullYear()}));box.lastElementChild.querySelector('textarea').focus();return}
+    if(b.dataset.lgDel){b.closest('.lg').remove();return}
+    if(b.dataset.attach){ATTACH_OPEN=ATTACH_OPEN===t.id?null:t.id;EDIT_OPEN=null;drawBoard();return}
     if(b.dataset.attachClose){ATTACH_OPEN=null;drawBoard();return}
     if(b.dataset.unlink!==undefined){const links=(t.links||[]).filter((_,i)=>i!==+b.dataset.unlink);try{await DB.collection('board').doc(t.id).update({links,updatedAt:new Date().toISOString()});toast('เอาไฟล์แนบออกแล้ว')}catch(err){toast('เอาออกไม่สำเร็จ')}return}
     if(b.dataset.del==='ask'){b.dataset.del='yes';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.del='ask';b.textContent='×'}},3000);return}
@@ -1524,6 +1540,17 @@ function board(){
           if(DONE_OPEN.delete(old))DONE_OPEN.add(nn)}
         FOLDER_EDIT=null;drawBoard();toast(old==='+new'?'เพิ่มโฟลเดอร์แล้ว':'เปลี่ยนชื่อแล้ว');
       }catch(err){toast('บันทึกไม่สำเร็จ');fn.querySelectorAll('button').forEach(x=>x.disabled=false)}
+      return}
+    const ef=e.target.closest('[data-edit-form]');
+    if(ef){e.preventDefault();const t=BOARD.find(x=>x.id===ef.dataset.editForm);if(!t)return;
+      const title=ef.title.value.trim();if(!title)return;
+      let start=ef.start.value,end=ef.end.value;if(!start&&end){start=end;end=''}if(start&&end&&end<start)[start,end]=[end,start];if(end===start)end='';
+      const log=[...ef.querySelectorAll('.lg')].map(r=>({month:monTxt(r.querySelector('[name=lgm]').value)||r.querySelector('[name=lgm]').dataset.orig.trim(),text:r.querySelector('[name=lgt]').value.trim()})).filter(l=>l.text)
+        .map((l,i)=>[l,i]).sort((a,b)=>(monVal(a[0].month)||'9')<(monVal(b[0].month)||'9')?-1:(monVal(a[0].month)||'9')>(monVal(b[0].month)||'9')?1:a[1]-b[1]).map(x=>x[0]);
+      if(log.some(l=>!l.month)){ef.querySelector('[data-at-msg]').textContent='เลือกเดือนให้ครบทุกช่อง';return}
+      const btn=ef.querySelector('button[type=submit]');btn.disabled=true;
+      try{await DB.collection('board').doc(t.id).update({title,note:ef.note.value.trim(),start,end,log,updatedAt:new Date().toISOString()});EDIT_OPEN=null;toast('บันทึกแล้ว');drawBoard()}
+      catch(err){ef.querySelector('[data-at-msg]').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';btn.disabled=false}
       return}
     const f=e.target.closest('[data-attach-form]');if(!f)return;e.preventDefault();
     const t=BOARD.find(x=>x.id===f.dataset.attachForm);if(!t)return;
@@ -1582,8 +1609,28 @@ function attachForm(t){
     <div class="at-b"><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" data-attach-close="1">ปิด</button><span class="small muted" data-at-msg></span></div>
   </form>`;
 }
+/* edit a task's words, dates and monthly progress log */
+let EDIT_OPEN=null;
+const monVal=s=>{const m=String(s||'').match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/);const i=m?MON.indexOf(m[1][0].toUpperCase()+m[1].slice(1,3).toLowerCase()):-1;return i<0?'':m[2]+'-'+String(i+1).padStart(2,'0')};
+const monTxt=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})$/);return m?MON[+m[2]-1]+' '+m[1]:''};
+const lgRow=(l={})=>`<div class="lg"><div class="lg-h"><input type="month" name="lgm" value="${esc(monVal(l.month))}" data-orig="${esc(l.month||'')}" aria-label="Month"><button type="button" data-lg-del="1" title="ลบเดือนนี้" aria-label="Remove this month">×</button></div><textarea name="lgt" maxlength="2000" placeholder="ทำอะไรไปบ้างในเดือนนี้" aria-label="Progress this month">${esc(l.text||'')}</textarea></div>`;
+function editForm(t){
+  const lg=Array.isArray(t.log)?t.log:[];
+  return`<form class="attach" data-edit-form="${esc(t.id)}">
+    <div class="at-h">แก้ไขงาน</div>
+    <label class="field"><span>ชื่องาน</span><input name="title" maxlength="120" required value="${esc(t.title||'')}"></label>
+    <label class="field"><span>รายละเอียด</span><textarea name="note" maxlength="2000">${esc(t.note||'')}</textarea></label>
+    <div class="row2"><label class="field"><span>วันเริ่ม</span><input name="start" type="date" value="${esc(t.start||'')}"></label><label class="field"><span>วันจบ</span><input name="end" type="date" value="${esc(t.end||'')}"></label></div>
+    <div class="at-h">Progress log (รายเดือน)</div>
+    <div class="lgs">${lg.map(lgRow).join('')}</div>
+    <button type="button" class="lg-add" data-lg-add="1">+ เพิ่มเดือน</button>
+    <div class="at-b"><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" data-edit-close="1">ยกเลิก</button><span class="small muted" data-at-msg></span></div>
+  </form>`;
+}
 function drawBoard(){
   if(!$('#cols'))return;
+  /* keep what someone is typing when another teammate's change redraws the board */
+  const keep=EDIT_OPEN&&document.querySelector(`[data-edit-form="${CSS.escape(EDIT_OPEN)}"]`),hadFocus=keep&&keep.contains(document.activeElement)?document.activeElement:null;
   const canW=DB&&CAN.write!==false;
   for(const [id] of COLS){
     const ts=BOARD.filter(t=>(t.status||'todo')===id).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
@@ -1594,14 +1641,14 @@ function drawBoard(){
     const card=t=>{
       const p=t.productId&&ALL.find(x=>x.id===t.productId), ci=COLS.findIndex(c=>c[0]===id);
       const color=NOTE_COLORS.some(c=>c[0]===t.color)?t.color:NOTE_COLORS[0][0];
-      return`<article class="note" data-id="${esc(t.id)}" draggable="${canW?'true':'false'}" style="--nc:${color}">
+      return`<article class="note" data-id="${esc(t.id)}" draggable="${canW&&EDIT_OPEN!==t.id&&ATTACH_OPEN!==t.id?'true':'false'}" style="--nc:${color}">
         ${t.type||t.start?`<div class="nmeta">${t.type?`<span class="ntype">${esc(t.type)}</span>`:''}${t.start?`<span>${esc(dspan(t.start,t.end))}</span>`:''}</div>`:''}
         <h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}
         ${Array.isArray(t.log)&&t.log.length?`<details class="nlog"><summary>Progress log · ${t.log.length} ${t.log.length===1?'month':'months'}</summary>${t.log.map(l=>`<p><b>${esc(l.month)}</b> ${esc(l.text)}</p>`).join('')}</details>`:''}
         ${Array.isArray(t.links)&&t.links.length?`<div class="nlinks docs">${docLinks(t)}</div>`:''}
         ${p?`<button class="prod" data-prod="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${esc(p.brand+' '+p.name+' '+p.size)}</span></button>`:''}
         <div class="foot"><span>${t.createdBy?`<span data-uid="${esc(t.createdBy)}">a teammate</span> · ${esc(when(t.createdAt))}`:esc(t.source||'a teammate')}</span>
-        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-attach="1" aria-label="Edit folder and attachments" title="ย้ายโฟลเดอร์ / แนบไฟล์">📎</button><button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div>${canW&&ATTACH_OPEN===t.id?attachForm(t):''}</article>`};
+        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-edit="1" aria-label="Edit task" title="แก้ไขชื่อ รายละเอียด วันที่ และ Progress log">✎</button><button data-attach="1" aria-label="Edit folder and attachments" title="ย้ายโฟลเดอร์ / แนบไฟล์">📎</button><button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div>${canW&&EDIT_OPEN===t.id?editForm(t):canW&&ATTACH_OPEN===t.id?attachForm(t):''}</article>`};
     if(!ts.length&&(id!=='done'||!canW&&!folderNames().length)){body.innerHTML=`<p class="empty">${id==='todo'?(canW?'No tasks yet. Add the first one above.':'No tasks yet.'):'Drag a note here.'}</p>`;continue}
     if(id!=='done'){body.innerHTML=ts.map(card).join('');continue}
     /* Done: one folder per job type; click a folder to see the finished jobs inside */
@@ -1616,6 +1663,7 @@ function drawBoard(){
     body.querySelectorAll('.nfold').forEach(d=>d.addEventListener('toggle',()=>{d.open?DONE_OPEN.add(d.dataset.fold):DONE_OPEN.delete(d.dataset.fold)}));
     body.querySelector('.fname input')?.focus();
   }
+  if(keep){const fresh=document.querySelector(`[data-edit-form="${CSS.escape(EDIT_OPEN)}"]`);if(fresh){fresh.replaceWith(keep);hadFocus?.focus({preventScroll:true})}}
   fillNames($('#cols'));
   drawDash();
 }
