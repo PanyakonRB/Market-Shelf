@@ -1196,9 +1196,40 @@ function stackBar(obj,keys,label){
   <ul class="lgd">${seg.map(([l,n,c])=>`<li><s style="background:${c}"></s>${esc(l)} <b>${n}</b> <span class="muted">${pct(n,tot)}</span></li>`).join('')}</ul>`;
 }
 const barList=(rows,max,fmt=v=>v)=>`<ul class="bars">${rows.map(([l,v,t])=>`<li title="${esc(t||'')}"><span>${l}</span><b class="num">${fmt(v)}</b><span class="track"><i style="width:${max?100*v/max:0}%"></i></span></li>`).join('')}</ul>`;
+/* Event survey results: Editors and Admins only. The summary is kept in the database under
+   docs 'private/events', which private.sql lets only Editors and Admins read. */
+const EV_DOC='private/events';
+const evAllowed=()=>DB&&(SB?['editor','admin'].includes(ROLE):CAN.edit);
+let EV_LOADING=false,EV_MISSING=false;
+const evMsg=(t,extra='')=>{$('#app').innerHTML=shell('Team board','Project board',t)+projTabs('events')+(extra?`<div class="wrap content">${extra}</div>`:'')};
+const evValid=d=>d&&typeof d==='object'&&d.booth&&Array.isArray(d.events)&&Array.isArray(d.other);
+async function loadEvents(){
+  if(EV_LOADING)return;EV_LOADING=true;
+  try{
+    const s=await DB.doc(EV_DOC).get();
+    if(s.exists&&evValid(s.data()))EV=s.data();
+    else if(ROLE==='admin'||!SB&&CAN.edit){/* first time: copy the old site file into the locked record, if it is still there */
+      const r=await fetch('events.json',{cache:'no-store'}).catch(()=>null);const d=r&&r.ok?await r.json().catch(()=>null):null;
+      if(evValid(d)){await DB.doc(EV_DOC).set(d);EV=d;toast('ย้ายข้อมูลผลสำรวจเข้าที่ล็อกไว้แล้ว')}
+    }
+  }catch(e){}
+  EV_LOADING=false;EV_MISSING=!EV;if(view()==='events')events();
+}
+function evUpload(){
+  return ROLE==='admin'||!SB&&CAN.edit?`<section><div class="box"><h3>Update the survey summary · อัปเดตข้อมูล</h3><p class="small muted" style="margin:0 0 8px">Choose the new events.json made from the survey sheet. It is saved where only Editors and Admins can read it. · เลือกไฟล์ events.json ใหม่</p><input type="file" id="evfile" accept="application/json,.json"> <span class="small muted" id="evmsg"></span></div></section>`:'';
+}
+function evUploadWire(){
+  const inp=$('#evfile');if(!inp)return;
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const m=$('#evmsg');m.textContent='Saving…';
+    try{const d=JSON.parse(await f.text());if(!evValid(d))throw new Error('shape');await DB.doc(EV_DOC).set(d);EV=d;toast('อัปเดตข้อมูลผลสำรวจแล้ว');events()}
+    catch(e){m.textContent=e.message==='shape'?'This is not an events.json summary file.':'Could not save. Try again.'}};
+}
 function events(){
-  if(!EV){$('#app').innerHTML=shell('Team board','Project board','Loading the event survey summary…')+projTabs('events');
-    fetch('events.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{EV=d;if(view()==='events')events()}).catch(()=>{$('#app').innerHTML=shell('Team board','Project board','The event survey summary could not be loaded. Refresh the page to try again.')+projTabs('events')});return}
+  if(!ACCESS_READY){evMsg('Checking your access…');return}
+  if(!evAllowed()){EV=null;evMsg('🔒 Event survey results are for Editors and Admins only. · หน้านี้ดูได้เฉพาะ Editor และ Admin',
+    `<div class="notice">${SB&&!SB_EMAIL?'Sign in with an Editor or Admin account to see this page. · เข้าสู่ระบบด้วยบัญชี Editor หรือ Admin':'Your role cannot see this page. Ask an Admin to change your role to Editor. · ขอให้ Admin เปลี่ยนสิทธิ์เป็น Editor'}</div>`);return}
+  if(!EV){if(EV_MISSING){EV_MISSING=false;evMsg('The event survey summary is not in the database yet. · ยังไม่มีข้อมูลผลสำรวจในฐานข้อมูล',evUpload());evUploadWire();return}
+    evMsg('Loading the event survey summary…');loadEvents();return}
   const B=EV.booth, booth=EV.events.filter(e=>!EV.other.includes(e.name)), other=EV.events.filter(e=>EV.other.includes(e.name));
   const S=evSel==='booth'?{...B,name:'All booth events'}:EV.events.find(e=>e.name===evSel)||{...B,name:'All booth events'};
   const cats=Object.entries(S.cats).sort((a,b)=>b[1].n-a[1].n), top=cats[0];
@@ -1229,7 +1260,7 @@ function events(){
      <td>${tg?esc((GENS.find(g=>g[0]===tg[0])||[,tg[0]])[1])+` <span class="muted">${tg[1]}</span>`:'–'}</td><td class="small">${tp.map(([c,v])=>esc(CAT_TH[c]||c)+` <span class="muted">${v.n}</span>`).join(' · ')}</td>
      <td>${EV_PDF[e.name]?`<a href="${esc(docPath(EV_PDF[e.name]))}" target="_blank" rel="noopener">PDF</a>`:''}</td></tr>`}).join('')}
    </tbody></table></div>
-   <p class="small muted" style="margin-top:10px">Source: ${esc(EV.source)}. "Booth events" leaves out the supplement sampling, the satisfaction survey and the two product tests, which are listed under other surveys.</p></section></div>`;
+   <p class="small muted" style="margin-top:10px">Source: ${esc(EV.source)}. "Booth events" leaves out the supplement sampling, the satisfaction survey and the two product tests, which are listed under other surveys.</p></section>${evUpload()}</div>`;
   const drawProd=c=>{const v=S.cats[c],el=$('#evdetail');if(!el)return;if(!v){el.innerHTML='';return}
     const evs=(evSel==='booth'?booth:[]).map(e=>[e.name,(e.cats[c]||{}).n||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
     el.innerHTML=`<h3 style="display:flex;justify-content:space-between;gap:8px"><span><s style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:${famOf(c)[1]}"></s>${esc(CAT_TH[c]||c)} <span class="small muted">${esc(c)}</span></span><span class="num">${v.n}</span></h3>
@@ -1243,6 +1274,7 @@ function events(){
   drawProd(P);
   $('#app').onclick=e=>{const pb=e.target.closest('[data-prod-c]');if(pb){evProd=pb.dataset.prodC;drawProd(evProd);if(innerWidth<760)$('#evdetail').scrollIntoView({behavior:'smooth',block:'start'});return}
     const b=e.target.closest('[data-ev]');if(b){evSel=b.dataset.ev;events();scrollTo({top:0,behavior:'smooth'})}};
+  evUploadWire();
 }
 
 /* ---------- audit ---------- */
@@ -1285,7 +1317,7 @@ function refresh(kind){
     else if(v==='packs'&&$('#pkbody'))drawPacks();
   }
   if(kind==='board'&&v==='board')drawBoard();
-  if(kind==='state'&&(v==='board'||v==='admin'))VIEWS[v]();
+  if(kind==='state'&&(v==='board'||v==='admin'||v==='events'))VIEWS[v]();
 }
 let SNAP='';
 async function loadSnapshot(){
@@ -1298,7 +1330,7 @@ async function loadSnapshot(){
   }catch(e){}
 }
 /* ---------- Supabase backend for the self-hosted copy (GitHub Pages). Same calls as the claude.ai db, so the rest of the page is unchanged. ---------- */
-let SB=null, SB_EMAIL='', ROLE='';
+let SB=null, SB_EMAIL='', ROLE='', ACCESS_READY=false;
 const ROLES={pending:['Pending','รออนุมัติ'],rejected:['Rejected','ไม่อนุมัติ'],viewer:['Viewer','ดูอย่างเดียว'],contributor:['Contributor','แก้บอร์ด'],editor:['Editor','แก้บอร์ดและข้อมูลสินค้า'],admin:['Admin','ทุกอย่าง + อนุมัติสิทธิ์']};
 const roleName=r=>(ROLES[r]||[r||'—'])[0];
 function sbBackend(cfg){
@@ -1393,15 +1425,17 @@ function drawAuth(){
 async function initRuntime(){
   if(!window.claude?.use){
     const cfg=window.MS_SUPABASE;
-    if(!(cfg&&cfg.url&&cfg.anonKey&&window.supabase)){DB_STATE='none';await loadSnapshot();refresh('state');return}
+    if(!(cfg&&cfg.url&&cfg.anonKey&&window.supabase)){DB_STATE='none';ACCESS_READY=true;await loadSnapshot();refresh('state');return}
     [DB,USER,ASSETS]=sbBackend(cfg);
     try{[CAN.edit,CAN.write,ME,ROLE]=await Promise.all([USER.canEdit(),USER.can('data.write'),USER.id(),USER.role()])}catch(e){}
+    ACCESS_READY=true;
     if(!CAN.edit)ASSETS=null;
     drawAuth();
   }else{
   const get=n=>claude.use(n).catch(()=>null);
   [DB,USER,ASSETS]=await Promise.all([get('db'),get('user'),get('assets')]);
   if(USER){try{[CAN.edit,CAN.write,ME]=await Promise.all([USER.canEdit(),USER.can('data.write'),USER.id()])}catch(e){}}
+  ACCESS_READY=true;
   }
   if(!DB){DB_STATE='none';await loadSnapshot();refresh('state');return}
   const timer=setTimeout(()=>{if(DB_STATE==='loading'){DB_STATE='slow';refresh('state')}},10000);
