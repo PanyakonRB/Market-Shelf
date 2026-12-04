@@ -741,6 +741,9 @@ html[data-design="report"][data-theme="dark"]{--bg:#101010;--soft:#171717;--surf
  html[data-design] header nav.tabs a svg,html:not([data-design]) header nav.tabs a svg{display:block;width:21px;height:21px;opacity:.85}
  html[data-design] header nav.tabs a[aria-current="page"],html:not([data-design]) header nav.tabs a[aria-current="page"]{color:var(--olive);background:var(--sage-soft);border:0;box-shadow:none;font-weight:700}
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ /* a blurred header becomes the frame for fixed children, which pulled the tab bar up over the header (Rosé, Menthol) */
+ html[data-design] header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+ html[data-design="cool"] body header nav.tabs{background:var(--bg)}
  header .top{flex-wrap:nowrap;gap:10px;padding-block:10px}
  .logo small,.logo .sep,.badge-survey{display:none}
  .hfoot{margin-left:auto}
