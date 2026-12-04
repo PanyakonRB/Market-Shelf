@@ -794,6 +794,9 @@ const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/
 /* public price: one item at the shelf price; pack and bundle deals are left out */
 const pubPrice=r=>r&&r.referencePrice&&packType(r)!=='pack'?r.referencePrice:null;
 const link=(u,l)=>safeUrl(u)&&view()==='admin'?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
+/* trend and market pages: news and research sources stay visible to everyone; shop pages stay Admin-only */
+const STORE_HOST=/(^|\.)(lotuss\.com|bigc\.co\.th|watsons\.co\.th|makro\.pro|tops\.co\.th|shopee\.co\.th|lazada\.co\.th|line\.me|cosmenet\.in\.th)$/;
+const srcLink=(u,l)=>safeUrl(u)&&(view()==='admin'||!STORE_HOST.test(host(u)))?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||host(u))}</a>`:'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const month=d=>{if(!d)return'';const[y,m,day]=String(d).split('-');if(!m)return d;return(day?+day+' ':'')+MON[+m-1]+' '+y};
@@ -1062,6 +1065,8 @@ function launchFields(p){
 }
 const WC={confirmed:['ok','Confirmed online'],conflict:['warn','Online sources disagree'],partial:['warn','Partly confirmed'],info:['plain','Checked online']};
 const gimg=p=>p.image||(GROUPS.find(g=>g.rows.includes(p))||{}).image||'';
+/* a highlight card shows the photo the team uploaded for its catalog row (h-6-589 -> row 6-589), else its own */
+const hlImg=h=>{const r=ALL.find(p=>p.id===String(h.id||'').replace(/^h-/,''));const up=r&&r.edit&&safeUrl(r.edit.imageUrl);return up||safeUrl(h.image)||(r&&r.image&&r.photoReview!=='wrong'?r.image:'')};
 function trends(){
   const LR=PR.filter(p=>p.launch&&p.date), years=[...new Set(LR.map(p=>p.date.slice(0,4)))].sort().reverse();
   if(!years.includes(lYear))lYear=years[0]||'2026';
@@ -1077,12 +1082,12 @@ function trends(){
     <div class="timeline" id="tl"></div></section>
   <section><div class="sh"><div><div class="eyebrow">Shelf highlights</div><h2>Highlights</h2></div></div>
     <div class="hlgrid">${H.map(h=>`<article class="hlcard">
-      <div class="ph">${h.image?`<img src="${esc(h.image)}" alt="${esc(h.brand+' '+h.name)}" loading="lazy">`:'<span class="none">No photo yet</span>'}</div>
+      <div class="ph">${hlImg(h)?`<img src="${esc(hlImg(h))}" alt="${esc(h.brand+' '+h.name)}" loading="lazy">`:'<span class="none">No photo yet</span>'}</div>
       <div class="hlbody"><div class="pills" style="gap:4px"><span class="tag ${h.kind==='pending'?'warn':'dark'}">${esc(KIND[h.kind]||h.kind)}</span>${h.date?`<span class="tag plain">${esc(month(h.date))}</span>`:''}</div>
       <h3>${esc(h.brand)} ${esc(h.name)}</h3><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span>
-      ${h.note?`<p>${esc(h.note)}</p>`:''}<div class="links">${(h.sources||[]).map(u=>link(u)).join('')}</div></div></article>`).join('')}</div></section>
+      ${h.note?`<p>${esc(h.note)}</p>`:''}<div class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</div></div></article>`).join('')}</div></section>
   <section><div class="sh"><div><div class="eyebrow">Market news</div><h2>Related news</h2></div></div>
-    <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${link(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>`;
+    <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>`;
   const drawL=()=>{
     document.querySelectorAll('#lyear button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===lYear));
     const rows=LR.filter(p=>lYear==='all'||p.date.startsWith(lYear)).sort((a,b)=>{const k=x=>x.date.length===4?x.date+'-00':x.date;return k(b).localeCompare(k(a))||a.cat.localeCompare(b.cat)});
@@ -1135,12 +1140,12 @@ function market(){
   <section><div class="sh"><div><div class="eyebrow">Thailand retail sales</div><h2>Market size by category</h2></div><span class="small muted">THB million · year shown per item</span></div>
     <div class="boxes">${sizes.map(s=>`<article class="box"><span class="small muted">${esc(s.en[0])}</span><div class="bigval">${esc(s.value)}<small>THB m</small></div>
       <span class="track" style="height:6px"><i style="width:${100*s.amount/sizes[0].amount}%"></i></span>
-      <span class="tag plain" style="align-self:flex-start">${esc(s.en[1])}</span><p>${esc(s.en[2])}</p><div class="links">${s.links.map(l=>link(l.url)).join('')}</div></article>`).join('')}</div></section>
+      <span class="tag plain" style="align-self:flex-start">${esc(s.en[1])}</span><p>${esc(s.en[2])}</p><div class="links">${s.links.map(l=>srcLink(l.url)).join('')}</div></article>`).join('')}</div></section>
   <section><div class="sh"><div><div class="eyebrow">Listed companies</div><h2>Related companies</h2></div>
     <div class="seg" id="seg"><button data-m="cap">Market cap</button><button data-m="price">Share price</button></div></div>
     <div class="two"><div class="box"><span class="small muted" id="unit"></span><div id="setbars"></div></div>
     <div class="tablewrap"><table><thead><tr><th>Company</th><th>Relevance</th><th class="r">Price</th><th class="r">Market cap</th></tr></thead><tbody>
-    ${LM.comps.map(c=>`<tr><td><span class="tick">${esc(c.ticker)}</span><div class="small muted">${esc(c.name)} · ${esc(c.exchange)}</div></td><td>${esc(EXPO_EN[c.ticker]||c.exposure)}<div class="links" style="padding-top:2px">${link(c.url,c.source)}${c.brandUrl?link(c.brandUrl,'brand info'):''}</div></td><td class="r">${esc(c.price)}${c.asOf?`<div class="small muted">${esc(stamp(c.asOf))}</div>`:''}</td><td class="r">${esc(capEn(c.cap))}</td></tr>`).join('')}
+    ${LM.comps.map(c=>`<tr><td><span class="tick">${esc(c.ticker)}</span><div class="small muted">${esc(c.name)} · ${esc(c.exchange)}</div></td><td>${esc(EXPO_EN[c.ticker]||c.exposure)}<div class="links" style="padding-top:2px">${srcLink(c.url,c.source)}${c.brandUrl?srcLink(c.brandUrl,'brand info'):''}</div></td><td class="r">${esc(c.price)}${c.asOf?`<div class="small muted">${esc(stamp(c.asOf))}</div>`:''}</td><td class="r">${esc(capEn(c.cap))}</td></tr>`).join('')}
     </tbody></table></div></div></section>
   <section><div class="sh"><div><div class="eyebrow">Price movement</div><h2>Share prices</h2></div><span class="small muted"><span class="tag ${DB&&MKT?'ok':'plain'}" style="margin-right:6px">${DB&&MKT?'Live':'Saved'}</span>Daily closes, ${esc(month(S.dates[0]))} – ${esc(month(S.dates.at(-1)))}${LM.updated?` · updated ${esc(stamp(LM.updated))}`:''}${LM.source?` · ${esc(LM.source)}`:''}</span></div>
     <div class="boxes" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${S.records.map(r=>{const c=r.closes,mv=100*(c.at(-1)/c.at(-2)-1),mn=Math.min(...c),mx=Math.max(...c),cls=mv>=0?'up':'down';
@@ -1150,7 +1155,7 @@ function market(){
       <svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-label="Closing prices ${c.join(', ')}"><polygon points="6,44 ${line} 194,44" fill="currentColor" opacity=".1" class="${cls}"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2" class="${cls}" vector-effect="non-scaling-stroke"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="3" fill="currentColor" class="${cls}"/></svg>
       <span class="small muted">${esc(r.name)} · ${sect[r.sector]}</span></article>`}).join('')}</div></section>
   <section><div class="sh"><div><div class="eyebrow">Signals</div><h2>Market signals</h2></div></div>
-    <div class="boxes">${D.signals.map((s,i)=>{const e=SIGNAL_EN[i]||[s.tag,s.title,s.text];return`<article class="box" style="border-left:3px solid var(--olive)"><span class="small muted">${esc(e[0])}</span><h3>${esc(e[1])}</h3><p>${esc(e[2])}</p><div class="links">${s.links.map(l=>link(l.url)).join('')}</div></article>`}).join('')}</div></section>
+    <div class="boxes">${D.signals.map((s,i)=>{const e=SIGNAL_EN[i]||[s.tag,s.title,s.text];return`<article class="box" style="border-left:3px solid var(--olive)"><span class="small muted">${esc(e[0])}</span><h3>${esc(e[1])}</h3><p>${esc(e[2])}</p><div class="links">${s.links.map(l=>srcLink(l.url)).join('')}</div></article>`}).join('')}</div></section>
   <section><div class="sh"><div><div class="eyebrow">Inside the catalog</div><h2>Catalog composition</h2></div><span class="small muted">Surveyed rows</span></div>
     <div class="two"><div class="box"><h3>By category</h3>${bars(cc.map(([l,n])=>[esc(l),n]),cc[0][1])}</div>
     <div class="box"><h3>Top 10 brands by rows</h3>${bars(top.map(([l,n])=>[esc(l),n]),top[0][1])}</div></div></section></div>`;
