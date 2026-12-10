@@ -1560,8 +1560,7 @@ function board(){
   ${canW?`<form class="addbar" id="addf">
     <label class="field" for="nt"><span>Task</span><input id="nt" maxlength="120" required placeholder="e.g. Check the Citra 270 ml photo"></label>
     <label class="field" for="nn"><span>Details</span><input id="nn" maxlength="400" placeholder="Optional"></label>
-    <label class="field" for="ntype"><span>ประเภทงาน / โฟลเดอร์</span><input id="ntype" list="tlist" maxlength="40" placeholder="เช่น งานวิจัย"></label>
-    <datalist id="tlist">${folderNames().map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+    <label class="field" for="ntype"><span>ประเภทงาน</span><select id="ntype" required>${folderNames().map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select></label>
     <label class="field" for="np"><span>Related product</span><input id="np" list="plist" placeholder="Type a product name"></label>
     <div class="field"><span>Colour</span><div class="swatches">${NOTE_COLORS.map(([v,l],i)=>`<input type="radio" name="nc" id="nc${i}" value="${v}"${i?'':' checked'}><label for="nc${i}" style="background:${v}" title="${l}"><span hidden>${l}</span></label>`).join('')}</div></div>
     <button class="btn" type="submit">Add task</button>
@@ -1569,7 +1568,8 @@ function board(){
   </form>`:''}
   <div id="bdash"></div>
   <div class="sh"><div><div class="eyebrow">Board</div><h2>Tasks</h2></div></div>
-  <div class="cols" id="cols">${COLS.map(([id,l,c])=>`<div class="col" data-col="${id}"><div class="col-h"><h2><i style="background:${c}"></i>${l}</h2><span class="small muted" data-n="${id}"></span></div><div data-body="${id}" style="display:flex;flex-direction:column;gap:8px"></div></div>`).join('')}</div></div>`;
+  <div class="cols" id="cols">${COLS.map(([id,l,c])=>`<div class="col" data-col="${id}"><div class="col-h"><h2><i style="background:${c}"></i>${l}</h2><span class="small muted" data-n="${id}"></span></div><div data-body="${id}" style="display:flex;flex-direction:column;gap:8px"></div></div>`).join('')}</div>
+  <p class="small muted" id="bother" style="margin-top:14px"></p></div>`;
   if(canW){
     $('#addf').onsubmit=async e=>{
       e.preventDefault();
@@ -1577,7 +1577,7 @@ function board(){
       const pv=$('#np').value.trim(), prod=ALL.find(p=>p.brand+' '+p.name+' · '+p.size===pv);
       const now=new Date().toISOString(), btn=e.submitter; if(btn)btn.disabled=true;
       try{await DB.collection('board').add({title,note:$('#nn').value.trim(),type:$('#ntype').value.trim(),productId:prod?prod.id:'',color:document.querySelector('input[name=nc]:checked').value,status:'todo',createdBy:ME||'',createdAt:now,updatedAt:now});
-        $('#nt').value='';$('#nn').value='';$('#ntype').value='';$('#np').value='';toast('Task added')}
+        $('#nt').value='';$('#nn').value='';$('#np').value='';toast('Task added')}
       catch(err){toast(err?.code==='quota_exceeded'?'The board is full. Remove finished tasks first.':'Could not add the task. Try again.')}
       if(btn)btn.disabled=false;
     };
@@ -1669,9 +1669,16 @@ const dspan=(a,b)=>{const f=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?
 async function moveTask(t,status){try{await DB.collection('board').doc(t.id).update({status,updatedAt:new Date().toISOString()})}catch(e){toast('Could not move the task')}}
 const DONE_OPEN=new Set();
 const NO_TYPE='ไม่ระบุประเภท', FOLDER_DOC='folders-config';
-function splitBoard(all){const f=all.find(d=>d.id===FOLDER_DOC||d.kind==='folders');FOLDERS_SAVED=f&&Array.isArray(f.names)?f.names.map(x=>String(x).trim()).filter(Boolean):[];BOARD=all.filter(d=>d!==f&&d.kind!=='folders')}
-/* every folder: saved ones (kept even when empty) plus any job type already used on a task */
-function folderNames(){const out=[...FOLDERS_SAVED];BOARD.forEach(t=>{const k=String(t.type||'').trim();if(k&&!out.includes(k))out.push(k)});return out}
+/* The board shows the research team's main work only: research and market checks.
+   Other tasks stay in the database; editors can show them again with the button under the board. */
+const MAIN_TYPES=['งานวิจัย','ตรวจตลาด'];
+let BOARD_ALL=[], SHOW_OTHER=false;
+const isMainTask=t=>MAIN_TYPES.includes(String(t.type||'').trim());
+const otherCount=()=>BOARD_ALL.filter(t=>!isMainTask(t)).length;
+function filterBoard(){BOARD=SHOW_OTHER?BOARD_ALL:BOARD_ALL.filter(isMainTask)}
+function splitBoard(all){const f=all.find(d=>d.id===FOLDER_DOC||d.kind==='folders');FOLDERS_SAVED=f&&Array.isArray(f.names)?f.names.map(x=>String(x).trim()).filter(Boolean):[];BOARD_ALL=all.filter(d=>d!==f&&d.kind!=='folders');filterBoard()}
+/* every folder: the two main types first, then (when other tasks are shown) saved folders and any type already used */
+function folderNames(){const out=[...MAIN_TYPES];if(!SHOW_OTHER)return out;[...FOLDERS_SAVED,...BOARD.map(t=>String(t.type||'').trim())].forEach(k=>{if(k&&!out.includes(k))out.push(k)});return out}
 const saveFolders=names=>DB.collection('board').doc(FOLDER_DOC).set({kind:'folders',names,updatedAt:new Date().toISOString()});
 let FOLDER_EDIT=null; /* null | '+new' | folder name being renamed */
 let ATTACH_OPEN=null;
@@ -1736,14 +1743,17 @@ function drawBoard(){
     if(g[NO_TYPE]&&!g[NO_TYPE].length)delete g[NO_TYPE];
     const order=folderNames();
     const nameForm=(v,key)=>`<form class="fname" data-fname="${esc(key)}"><input name="n" maxlength="40" value="${esc(v)}" placeholder="ชื่อโฟลเดอร์" aria-label="Folder name" required><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" data-fcancel="1">ยกเลิก</button></form>`;
-    body.innerHTML=(canW?(FOLDER_EDIT==='+new'?nameForm('','+new'):`<button class="fadd" type="button" data-fnew="1">+ เพิ่มโฟลเดอร์</button>`):'')+
+    body.innerHTML=(canW&&SHOW_OTHER?(FOLDER_EDIT==='+new'?nameForm('','+new'):`<button class="fadd" type="button" data-fnew="1">+ เพิ่มโฟลเดอร์</button>`):'')+
       Object.entries(g).sort((x,y)=>{const a=order.indexOf(x[0]),b=order.indexOf(y[0]);return (x[0]===NO_TYPE)-(y[0]===NO_TYPE)||(a<0?1e9:a)-(b<0?1e9:b)}).map(([k,list])=>
       FOLDER_EDIT===k?nameForm(k,k):
-      `<details class="nfold" data-fold="${esc(k)}"${DONE_OPEN.has(k)?' open':''}><summary><span class="fic" aria-hidden="true"></span><b>${esc(k)}</b><span class="fn">${list.length} งาน</span>${canW&&k!==NO_TYPE?`<span class="fact"><button type="button" data-fren="${esc(k)}" title="เปลี่ยนชื่อโฟลเดอร์" aria-label="Rename folder">✎</button><button type="button" data-fdel="${esc(k)}" title="ลบโฟลเดอร์" aria-label="Delete folder">×</button></span>`:''}</summary><div class="fbody">${list.length?list.map(card).join(''):'<p class="empty">ว่าง · ลากงานมาวางที่โฟลเดอร์นี้</p>'}</div></details>`).join('');
+      `<details class="nfold" data-fold="${esc(k)}"${DONE_OPEN.has(k)?' open':''}><summary><span class="fic" aria-hidden="true"></span><b>${esc(k)}</b><span class="fn">${list.length} งาน</span>${canW&&k!==NO_TYPE&&!MAIN_TYPES.includes(k)?`<span class="fact"><button type="button" data-fren="${esc(k)}" title="เปลี่ยนชื่อโฟลเดอร์" aria-label="Rename folder">✎</button><button type="button" data-fdel="${esc(k)}" title="ลบโฟลเดอร์" aria-label="Delete folder">×</button></span>`:''}</summary><div class="fbody">${list.length?list.map(card).join(''):'<p class="empty">ว่าง · ลากงานมาวางที่โฟลเดอร์นี้</p>'}</div></details>`).join('');
     body.querySelectorAll('.nfold').forEach(d=>d.addEventListener('toggle',()=>{d.open?DONE_OPEN.add(d.dataset.fold):DONE_OPEN.delete(d.dataset.fold)}));
     body.querySelector('.fname input')?.focus();
   }
   if(keep){const fresh=document.querySelector(`[data-edit-form="${CSS.escape(EDIT_OPEN)}"]`);if(fresh){fresh.replaceWith(keep);hadFocus?.focus({preventScroll:true})}}
+  const bo=$('#bother');if(bo){const n=otherCount();
+    bo.innerHTML=`${SHOW_OTHER?'Showing all work · แสดงงานทุกประเภท':'Showing research and market-check work only · แสดงเฉพาะงานวิจัยและงานตรวจตลาด'}${n&&canW?` · ${SHOW_OTHER?'กำลังแสดง':'ซ่อน'}งานประเภทอื่น ${n} งาน <button class="btn ghost sm" type="button" data-other="1">${SHOW_OTHER?'ซ่อนอีกครั้ง':'แสดง'}</button>`:''}`;
+    bo.onclick=e=>{if(e.target.closest('[data-other]')){SHOW_OTHER=!SHOW_OTHER;filterBoard();board()}}}
   fillNames($('#cols'));
   drawDash();
 }
