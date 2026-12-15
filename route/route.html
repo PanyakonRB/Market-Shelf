@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;min-height:1350px;font-family:'Noto Sans Thai',Loma,sans-serif;background:#f6f3ee;color:#1f2430}
+.wrap{padding:56px 60px}
+h1{font-size:50px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:24px;color:#6b6f7a;margin-top:6px}
+.map{margin-top:30px;background:#fff;border-radius:24px;box-shadow:0 2px 0 #e4ded3;position:relative;height:600px;overflow:hidden}
+.zone{position:absolute;font-size:18px;font-weight:600;color:#a8a294;letter-spacing:2px}
+.note{position:absolute;right:20px;bottom:14px;font-size:15px;color:#a8a294}
+.list{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:20px;background:#fff;border-radius:18px;padding:14px 22px}
+.n{width:46px;height:46px;border-radius:50%;color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.name{font-size:25px;font-weight:600;flex:1}
+.name small{display:block;font-size:17px;font-weight:400;color:#6b6f7a}
+.t{font-size:22px;font-weight:600;color:#1f2430;text-align:right}
+.t small{display:block;font-size:16px;font-weight:400;color:#6b6f7a}
+.leg{font-size:17px;color:#6b6f7a;padding-left:88px;margin:-4px 0}
+.mall{background:#2f5bd3}.lotus{background:#e0473c}.tops{background:#1d9a5b}
+</style></head><body><div class="wrap">
+<h1>รูทตรวจตลาด บางกะปิ → ลาดกระบัง</h1>
+<div class="sub">5 จุด · เริ่มโซนบางกะปิ แล้วลงใต้ไปจบที่ลาดกระบัง</div>
+<div class="map">
+<svg width="960" height="600" viewBox="0 20 960 600">
+ <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f0ece4" stroke-width="1"/></pattern></defs>
+ <rect width="960" height="640" fill="url(#g)"/>
+ <!-- roads (schematic) -->
+ <path d="M40 190 C250 175 380 120 560 75 L930 20" stroke="#e6e0d5" stroke-width="14" fill="none" stroke-linecap="round"/>
+ <path d="M190 30 L175 620" stroke="#e6e0d5" stroke-width="14" fill="none" stroke-linecap="round"/>
+ <path d="M175 470 C400 440 600 400 930 380" stroke="#e6e0d5" stroke-width="14" fill="none" stroke-linecap="round"/>
+ <text x="610" y="50" font-size="15" fill="#b5ae9f" transform="rotate(-8 610 50)">ถ.รามคำแหง</text>
+ <text x="150" y="300" font-size="15" fill="#b5ae9f" transform="rotate(88 150 300)">ถ.ศรีนครินทร์</text>
+ <text x="520" y="410" font-size="15" fill="#b5ae9f" transform="rotate(-4 520 410)">ถ.อ่อนนุช – ลาดกระบัง</text>
+ <!-- route -->
+ <g fill="none" stroke="#1f2430" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round">
+  <path d="M150 175 C300 150 420 110 560 95"/>
+  <path d="M560 95 C430 150 330 190 235 210"/>
+  <path d="M235 210 C215 300 200 400 185 500"/>
+  <path d="M185 500 C420 470 620 420 820 395"/>
+ </g>
+ <!-- arrows -->
+ <g fill="#1f2430">
+  <path d="M0 -9 L16 0 L0 9 Z" transform="translate(370 133) rotate(-12)"/>
+  <path d="M0 -9 L16 0 L0 9 Z" transform="translate(400 160) rotate(160)"/>
+  <path d="M0 -9 L16 0 L0 9 Z" transform="translate(206 360) rotate(98)"/>
+  <path d="M0 -9 L16 0 L0 9 Z" transform="translate(520 447) rotate(-8)"/>
+ </g>
+ <!-- distance chips -->
+ <g font-size="16" font-weight="600" fill="#6b6f7a">
+  <text x="330" y="112">~8 กม.</text>
+  <text x="400" y="200">~8 กม.</text>
+  <text x="232" y="380">~8 กม.</text>
+  <text x="560" y="485">~18 กม.</text>
+ </g>
+ <!-- pins -->
+ <g font-weight="800" font-size="22" text-anchor="middle" fill="#fff">
+  <circle cx="150" cy="175" r="24" fill="#2f5bd3" stroke="#fff" stroke-width="4"/><text x="150" y="183">1</text>
+  <circle cx="560" cy="95" r="24" fill="#e0473c" stroke="#fff" stroke-width="4"/><text x="560" y="103">2</text>
+  <circle cx="235" cy="210" r="24" fill="#e0473c" stroke="#fff" stroke-width="4"/><text x="235" y="218">3</text>
+  <circle cx="185" cy="500" r="24" fill="#1d9a5b" stroke="#fff" stroke-width="4"/><text x="185" y="508">4</text>
+  <circle cx="820" cy="395" r="30" fill="#1d9a5b" stroke="#fff" stroke-width="5"/><text x="820" y="404">5</text>
+ </g>
+ <g font-size="18" font-weight="600" fill="#1f2430">
+  <text x="40" y="130">The Mall Lifestore</text><text x="40" y="152" font-weight="400" fill="#6b6f7a">บางกะปิ · START</text>
+  <text x="600" y="100">Lotus's สุขาภิบาล 3</text>
+  <text x="270" y="250">Lotus's บางกะปิ</text>
+  <text x="225" y="545">Tops @ Robinson ศรีนครินทร์</text>
+  <text x="700" y="450">Tops @ Robinson Lifestyle</text><text x="700" y="474">ลาดกระบัง · FINISH</text>
+ </g>
+</svg>
+<div class="zone" style="left:40px;top:24px">โซนบางกะปิ</div>
+<div class="zone" style="right:40px;top:300px">โซนลาดกระบัง</div>
+<div class="note">แผนผังโดยประมาณ ไม่ตามมาตราส่วน</div>
+</div>
+<div class="list">
+ <div class="row"><div class="n mall">1</div><div class="name">The Mall Lifestore บางกะปิ<small>จุดเริ่ม · ห้างเปิด 10:00</small></div><div class="t">10:00–11:00</div></div>
+ <div class="leg">↓ ~20 นาที ไปตาม ถ.รามคำแหง</div>
+ <div class="row"><div class="n lotus">2</div><div class="name">Lotus's สุขาภิบาล 3<small>รามคำแหง ช่วงสะพานสูง</small></div><div class="t">11:20–12:20</div></div>
+ <div class="leg">↓ ~20 นาที ย้อนกลับมาทางบางกะปิ (แวะพักเที่ยงได้)</div>
+ <div class="row"><div class="n lotus">3</div><div class="name">Lotus's บางกะปิ<small>ย่านแยกบางกะปิ</small></div><div class="t">13:00–14:00</div></div>
+ <div class="leg">↓ ~25 นาที ลงใต้ไปตาม ถ.ศรีนครินทร์</div>
+ <div class="row"><div class="n tops">4</div><div class="name">Tops @ Robinson ศรีนครินทร์<small>Tops ในห้าง</small></div><div class="t">14:25–15:25</div></div>
+ <div class="leg">↓ ~35 นาที ไปทางตะวันออก ถ.อ่อนนุช – ลาดกระบัง</div>
+ <div class="row"><div class="n tops">5</div><div class="name">Tops @ Robinson Lifestyle ลาดกระบัง<small>จุดจบ · 71 ถ.ลาดกระบัง · เปิดถึง 21:00</small></div><div class="t">16:00–17:00</div></div>
+</div>
+</div></body></html>
