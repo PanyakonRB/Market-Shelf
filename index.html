@@ -433,6 +433,29 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
   .ed-photo{max-width:200px}
   .grid{gap:8px}.ph{height:120px}
 }
+/* ---------- motion: page headers slide in, tiles fade up on scroll, bars grow, sparklines draw; off for reduced motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+@keyframes msUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes msPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.phead .eyebrow,.phead h1,.phead p,.hero h1,.hero p,.hero .hsearch,.hero .hcta{animation:msUp .6s cubic-bezier(.2,.7,.2,1) both}
+.phead h1,.hero h1{animation-delay:.06s} .phead p,.hero p{animation-delay:.12s} .hero .hsearch{animation-delay:.18s} .hero .hcta{animation-delay:.24s}
+.phead .stats .stat{animation:msPop .55s cubic-bezier(.2,.7,.2,1) both}
+.phead .stats .stat:nth-child(1){animation-delay:.16s}.phead .stats .stat:nth-child(2){animation-delay:.22s}.phead .stats .stat:nth-child(3){animation-delay:.28s}.phead .stats .stat:nth-child(4){animation-delay:.34s}.phead .stats .stat:nth-child(n+5){animation-delay:.4s}
+.mo{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--md,0s)}
+.mo.in{opacity:1;transform:none}
+.mo .track i{transform-origin:left center;transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--md,0s) + .15s)}
+.mo:not(.in) .track i{transform:scaleX(0)}
+.mo .stock polyline,.mo.stock polyline{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s ease calc(var(--md,0s) + .2s)}
+.mo.in .stock polyline,.mo.in.stock polyline{stroke-dashoffset:0}
+.box,.card,.stock,.stats .stat,.titem,.hlcard{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .15s,opacity .6s cubic-bezier(.2,.7,.2,1)}
+.mo.in.box:hover,.mo.in.card:hover,.mo.in.stock:hover,.mo.in.hlcard:hover,.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px -18px rgba(23,23,31,.35)}
+.mo.in.box:hover,.mo.in.card:hover,.mo.in.stock:hover,.mo.in.hlcard:hover{transition-delay:0s}
+nav.tabs a{transition:background-color .25s,color .25s}
+.btn{transition:transform .15s,filter .15s} .btn:active{transform:scale(.96)}
+.themebtn svg{transition:transform .5s cubic-bezier(.2,.7,.2,1)} .themebtn.dark svg{transform:rotate(-180deg)}
+details.nlog[open]>:not(summary){animation:msUp .35s ease both}
+}
+@media print{.mo{opacity:1!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .docs{display:flex;flex-direction:column;gap:6px}
 .doc{display:flex;align-items:baseline;gap:6px;line-height:1.35}
@@ -1794,10 +1817,40 @@ function drawPacks(){
 }
 /* ---------- routing ---------- */
 const VIEWS={trends,catalog,market,board,admin,audit,packs,events};
+/* motion: tag tiles for fade-up on scroll, count up plain numbers in the page header */
+const MOTION=matchMedia('(prefers-reduced-motion: no-preference)');
+let MO_IO=null, MO_OBS=null, MO_RAF=0;
+const MO_SEL='.sh, .box, .stock, .card, .tablewrap, .titem, .hlcard, .content .stats .stat, .trow';
+function tagMotion(){
+  MO_RAF=0; const app=$('#app'); if(!app||!MO_IO)return;
+  app.querySelectorAll('.stock svg polyline:not([pathLength])').forEach(l=>l.setAttribute('pathLength','1'));
+  const groups=new Map();
+  app.querySelectorAll(MO_SEL).forEach(el=>{
+    if(el.dataset.mo||el.closest('.phead')||el.parentElement.closest('.mo'))return;
+    el.dataset.mo='1'; const k=el.parentElement; const i=groups.get(k)||0; groups.set(k,i+1);
+    el.style.setProperty('--md',Math.min(i,8)*0.05+'s'); el.classList.add('mo'); MO_IO.observe(el)});
+}
+function animateView(){
+  if(!MOTION.matches||!('IntersectionObserver' in window)||!('MutationObserver' in window))return;
+  const app=$('#app'); if(!app)return;
+  if(!MO_IO){
+    MO_IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');MO_IO.unobserve(e.target)}}),{rootMargin:'0px 0px -4% 0px',threshold:0});
+    /* pages that fill in later (board, event survey, catalog filters) get the same fade-up */
+    MO_OBS=new MutationObserver(()=>{if(!MO_RAF)MO_RAF=requestAnimationFrame(tagMotion)});
+    MO_OBS.observe(app,{childList:true,subtree:true});
+  }
+  tagMotion();
+  app.querySelectorAll('.phead .stat>b').forEach(b=>{
+    if(b.children.length)return; const t=b.textContent.trim(); if(!/^\d[\d,]*$/.test(t))return;
+    const end=+t.replace(/,/g,''); if(end<10)return; const comma=t.includes(','), t0=performance.now(), dur=900;
+    const f=n=>comma?n.toLocaleString('en-US'):String(n);
+    const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step)};
+    b.textContent=f(0); requestAnimationFrame(step)});
+}
 function route(){
   const v=view();
   document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'?'board':v==='packs'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  VIEWS[v](); window.scrollTo({top:0,behavior:'instant'});
+  VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d; BASE=d.products; d.categories.forEach(c=>{CAT[c.id]=c.label});
