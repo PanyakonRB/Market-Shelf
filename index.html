@@ -454,6 +454,10 @@ nav.tabs a{transition:background-color .25s,color .25s}
 .btn{transition:transform .15s,filter .15s} .btn:active{transform:scale(.96)}
 .themebtn svg{transition:transform .5s cubic-bezier(.2,.7,.2,1)} .themebtn.dark svg{transform:rotate(-180deg)}
 details.nlog[open]>:not(summary){animation:msUp .35s ease both}
+.phead h1.split,.hero h1.split{animation:none} h1.still .h1w>span{animation:none}
+.h1w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .14em;margin:0 -.04em -.14em}
+.h1w>span{display:inline-block;animation:msWord .85s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--wi,0) * 75ms + 40ms)}
+@keyframes msWord{from{transform:translateY(110%) rotate(5deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 }
 @media print{.mo{opacity:1!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -1819,7 +1823,7 @@ function drawPacks(){
 const VIEWS={trends,catalog,market,board,admin,audit,packs,events};
 /* motion: tag tiles for fade-up on scroll, count up plain numbers in the page header */
 const MOTION=matchMedia('(prefers-reduced-motion: no-preference)');
-let MO_IO=null, MO_OBS=null, MO_RAF=0;
+let MO_IO=null, MO_OBS=null, MO_RAF=0, MO_T=0;
 const MO_SEL='.sh, .box, .stock, .card, .tablewrap, .titem, .hlcard, .content .stats .stat, .trow';
 function tagMotion(){
   MO_RAF=0; const app=$('#app'); if(!app||!MO_IO)return;
@@ -1829,6 +1833,14 @@ function tagMotion(){
     if(el.dataset.mo||el.closest('.phead')||el.parentElement.closest('.mo'))return;
     el.dataset.mo='1'; const k=el.parentElement; const i=groups.get(k)||0; groups.set(k,i+1);
     el.style.setProperty('--md',Math.min(i,8)*0.05+'s'); el.classList.add('mo'); MO_IO.observe(el)});
+  /* big page titles: each word rises from behind a mask; a title redrawn long after the page opened just appears */
+  const late=performance.now()-MO_T>2000;
+  app.querySelectorAll('.phead h1, .hero h1').forEach(h=>{
+    if(h.classList.contains('split')||[...h.children].some(c=>c.tagName!=='BR'))return;
+    const lines=[[]];h.childNodes.forEach(n=>n.nodeName==='BR'?lines.push([]):lines.at(-1).push(n.textContent));
+    const ws=lines.map(l=>l.join('').trim().split(/\s+/).filter(Boolean)); if(!ws.flat().length)return;
+    h.setAttribute('aria-label',ws.map(l=>l.join(' ')).join(' ')); h.classList.add('split'); if(late)h.classList.add('still');
+    let i=0; h.innerHTML=ws.map(l=>l.map(w=>`<span class="h1w" aria-hidden="true"><span style="--wi:${i++}">${esc(w)}</span></span>`).join(' ')).join('<br>')});
 }
 function animateView(){
   if(!MOTION.matches||!('IntersectionObserver' in window)||!('MutationObserver' in window))return;
@@ -1839,7 +1851,7 @@ function animateView(){
     MO_OBS=new MutationObserver(()=>{if(!MO_RAF)MO_RAF=requestAnimationFrame(tagMotion)});
     MO_OBS.observe(app,{childList:true,subtree:true});
   }
-  tagMotion();
+  MO_T=performance.now(); tagMotion();
   app.querySelectorAll('.phead .stat>b').forEach(b=>{
     if(b.children.length)return; const t=b.textContent.trim(); if(!/^\d[\d,]*$/.test(t))return;
     const end=+t.replace(/,/g,''); if(end<10)return; const comma=t.includes(','), t0=performance.now(), dur=900;
