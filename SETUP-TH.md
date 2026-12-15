@@ -31,3 +31,12 @@
 
 ## เพิ่มคนแก้ไขทีหลัง
 Supabase › **Table Editor** › ตาราง `editors` › **Insert row** › ใส่อีเมล
+
+## หน้าตรวจตลาดสำหรับพาร์ทไทม์ (`check/`)
+ลิงก์ให้พาร์ทไทม์: `https://panyakonrb.github.io/Market-Shelf/check/` · ลิงก์ดูผลสำหรับหัวหน้า: `https://panyakonrb.github.io/Market-Shelf/check/?review`
+
+1. Supabase › **SQL Editor** › **New query** › วางไฟล์ `fieldcheck.sql` ทั้งหมด › **Run** (ทำครั้งเดียว หลัง setup.sql, roles.sql, private.sql)
+2. พาร์ทไทม์เข้าสู่ระบบด้วยอีเมลตัวเองที่หน้า “ส่งข้อมูล” ได้เลย ไม่ต้องรออนุมัติ ส่งได้เฉพาะงานของตัวเอง
+3. หน้า `?review` เปิดดูได้เฉพาะ Editor / Admin มีปุ่มดาวน์โหลดเลขจดแจ้งเป็น CSV
+4. ร้าน เวลา และ 10 สินค้า แก้ได้ที่ `BRIEF` ด้านบนของ `check/index.html`
+5. รายการสินค้าที่ยังขาดเลขจดแจ้งสร้างจาก `data.json`: หลังอัปเดตข้อมูลให้รัน `python3 check/build_targets.py`

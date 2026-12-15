@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a4a1c">
+<title>ตรวจตลาด · Market Shelf</title>
+<link rel="icon" type="image/png" href="../img/logo-snake.png">
+<link rel="apple-touch-icon" href="../img/logo-snake.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg:#f6f4ee;--surface:#fff;--fg:#1d2216;--muted:#6a705e;--line:#e3e6da;--line2:#d3d8c7;
+  --olive:#3a4a1c;--olive2:#55692c;--chip:#edf2e1;--chip-fg:#3f5a1c;
+  --ok-bg:#e4f1de;--ok:#2c6a28;--warn-bg:#fbefd8;--warn:#875700;--bad-bg:#fbe4e1;--bad:#b3261e;
+  --blue:#2b5cd6;--red:#d9412f;--green:#2f8f4e;
+  --r:16px;--sans:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(246,244,238,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.back{border:0;background:var(--surface);border:1px solid var(--line);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;cursor:pointer}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{color:var(--muted);font-size:13px}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;background:var(--olive);color:#fff;border-radius:10px;padding:6px 10px;flex:none}
+h1{font-size:24px;line-height:1.25;margin:20px 0 4px}
+h2{font-size:18px;margin:24px 0 10px}
+.muted{color:var(--muted)}
+.sm{font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--surface);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:500;text-decoration:none;color:inherit}
+.btn.pri{background:var(--olive);border-color:var(--olive);color:#fff}
+.btn.big{width:100%;min-height:56px;font-size:17px;font-weight:600;border-radius:14px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:#efc4bd}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.field{display:block;margin:10px 0}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.inp{width:100%;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px}
+.inp:focus{outline:2px solid var(--olive2);outline-offset:1px}
+.inp.bad{border-color:var(--bad)}
+textarea.inp{min-height:64px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500;background:var(--chip);color:var(--chip-fg);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.grey{background:#eeeee8;color:var(--muted)}
+.num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;background:var(--red)}
+.num.s1{background:var(--blue)}.num.s5{background:var(--green)}
+.num.done{background:var(--ok)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--olive2);border-radius:99px;transition:width .3s}
+.stores a.store{display:block;text-decoration:none;color:inherit}
+.leg{font-size:13px;color:var(--muted);padding:2px 0 2px 46px;position:relative}
+.leg:before{content:"";position:absolute;left:17px;top:-6px;bottom:-6px;border-left:2px dotted var(--line2)}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .dot{width:28px;height:28px;border-radius:50%;background:var(--chip);color:var(--chip-fg);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;margin-top:2px}
+.step.done .dot{background:var(--ok);color:#fff}
+.stamp{display:flex;gap:12px;align-items:center;margin-top:12px}
+.stamp img{width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}
+.prod{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff;overflow:hidden}
+.prod>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;min-height:56px}
+.prod>summary::-webkit-details-marker{display:none}
+.prod>summary .chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line2);display:grid;place-items:center;flex:none;color:#fff;font-size:15px}
+.prod.complete>summary .chk{background:var(--ok);border-color:var(--ok)}
+.prod .body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.seg button{border:1px solid var(--line2);background:#fff;border-radius:10px;padding:8px 4px;min-height:44px;font-size:14px;cursor:pointer;line-height:1.25}
+.seg button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.seg button.on.no{background:var(--bad);border-color:var(--bad)}
+.seg button.on.oos{background:var(--warn);border-color:var(--warn)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.thumb{position:relative;width:84px;height:84px}
+.thumb img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.thumb .x{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#1d2216;color:#fff;font-size:14px;cursor:pointer}
+.add{width:84px;height:84px;border-radius:10px;border:2px dashed var(--line2);background:#fafaf6;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--muted);cursor:pointer;line-height:1.2;padding:4px}
+.add b{display:block;font-size:22px;color:var(--olive)}
+.tgt{display:flex;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.tgt:first-child{border-top:0}
+.tgt .pic{width:56px;height:56px;border-radius:10px;background:#f1f1ea;object-fit:contain;flex:none;border:1px solid var(--line)}
+.tgt .pic.none{display:grid;place-items:center;font-size:11px;color:var(--muted);text-align:center}
+.fdaform{margin-top:8px;padding:10px;border-radius:12px;background:#f8f9f3;border:1px solid var(--line)}
+.sub{font-weight:600;font-size:15px;margin:14px 0 4px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dock .wrap{display:flex;gap:10px}
+.dock .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2216;color:#fff;border-radius:12px;padding:10px 16px;z-index:20;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(20,22,16,.6);display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%}
+.viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
+.busy{position:fixed;inset:0;z-index:35;background:rgba(255,255,255,.75);display:grid;place-items:center;font-weight:600}
+.lock{opacity:.5;pointer-events:none;filter:grayscale(.4)}
+ul.miss{margin:8px 0;padding-left:20px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+table.rep{border-collapse:collapse;width:100%;font-size:14px}
+table.rep td,table.rep th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+
+<script>
+/* ===================== Brief (แก้ตรงนี้ถ้าบรีฟเปลี่ยน) ===================== */
+const BRIEF={
+  title:'ตรวจตลาด บางกะปิ → ลาดกระบัง',
+  sub:'5 จุด · เริ่มโซนบางกะปิ แล้วลงใต้ไปจบที่ลาดกระบัง',
+  stores:[
+    {id:'s1',name:'The Mall Lifestore บางกะปิ',chain:'Gourmet Market',note:'จุดเริ่ม · ห้างเปิด 10:00',start:'10:00',end:'11:00',
+      go:'สายสีเหลือง สถานีบางกะปิ (สถานีติดห้าง)',q:'The Mall Lifestore Bangkapi'},
+    {id:'s2',name:"Lotus's สุขาภิบาล 3",chain:"Lotus's",note:'รามคำแหง ช่วงสะพานสูง',start:'11:20',end:'12:20',
+      go:'~20 นาที ไปตาม ถ.รามคำแหง · รถเมล์หรือ Grab/แท็กซี่ (ไม่มีรถไฟฟ้าตรง)',q:"Lotus's Sukhaphiban 3"},
+    {id:'s3',name:"Lotus's บางกะปิ",chain:"Lotus's",note:'ย่านแยกบางกะปิ',start:'13:00',end:'14:00',
+      go:'~20 นาที ย้อนกลับมาทางบางกะปิ (แวะพักเที่ยงได้) · รถเมล์ ถ.รามคำแหงขากลับ หรือ Grab',q:"Lotus's Bangkapi"},
+    {id:'s4',name:'Tops @ Robinson ศรีนครินทร์',chain:'Tops',note:'Tops ในห้าง',start:'14:25',end:'15:25',
+      go:'~25 นาที ลงใต้ไปตาม ถ.ศรีนครินทร์ · สายสีเหลือง 4–6 สถานี (เช็คสถานีที่ใกล้ห้างใน Google Maps)',q:'Robinson Srinakarin'},
+    {id:'s5',name:'Tops @ Robinson Lifestyle ลาดกระบัง',chain:'Tops',note:'จุดจบ · 71 ถ.ลาดกระบัง · เปิดถึง 21:00',start:'16:00',end:'17:00',
+      go:'~35 นาที ไปทางตะวันออก ถ.อ่อนนุช–ลาดกระบัง · สายสีเหลืองขึ้นหัวหมาก → แอร์พอร์ตลิงก์ไปลาดกระบัง แล้วต่อแท็กซี่/วิน (เช็คระยะก่อน)',q:'Robinson Lifestyle Ladkrabang'}
+  ],
+  // 10 สินค้าที่ต้องตรวจ · cat ต้องตรงกับหมวดใน data.json (ใช้ดึงรายการที่ยังขาดเลขจดแจ้ง)
+  products:[
+    {id:'p1',name:'แป้งเย็น',cat:'Cooling Powder'},
+    {id:'p2',name:'แป้งทาหน้า',cat:'Facial Powder'},
+    {id:'p3',name:'เจลอาบน้ำ',cat:'Liquid Wash'},
+    {id:'p4',name:'สบู่ก้อน',cat:'Bar Soap'},
+    {id:'p5',name:'บอดี้โลชั่น',cat:'Body Lotion'},
+    {id:'p6',name:'โลชั่นกันแดด',cat:'Body Sun'},
+    {id:'p7',name:'สเปรย์กันแดดบอดี้',cat:'Sun Spray'},
+    {id:'p8',name:'ยาสีฟัน',cat:'Toothpaste'},
+    {id:'p9',name:'เจลล้างมือ',cat:'Hand Wash'},
+    {id:'p10',name:'ผลิตภัณฑ์กันยุง',cat:'Mosquito Repellent'}
+  ],
+  onTimeMin:10,     // เข้าร้านช้ากว่าเวลาเริ่มไม่เกินกี่นาทีถือว่าตรงเวลา
+  staleMin:10       // รูปที่ไฟล์เก่ากว่ากี่นาทีถือว่าไม่ใช่รูปถ่ายสด
+};
+</script>
+
+<script>
+/* ===================== Helpers ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hms=ts=>{const d=new Date(ts);return hm(ts)+':'+pad(d.getSeconds())};
+const thDate=ts=>new Date(ts).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const thDateTime=ts=>new Date(ts).toLocaleString('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const minOf=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const minOfTs=ts=>{const d=new Date(ts);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const store=id=>BRIEF.stores.find(s=>s.id===id);
+const product=id=>BRIEF.products.find(p=>p.id===id);
+const REVIEW=new URLSearchParams(location.search).has('review');
+
+/* ---------- Photo store (IndexedDB) ---------- */
+const IDB={
+  db:null,
+  open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('market-check',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async tx(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('photos',mode);const st=t.objectStore('photos');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
+  put(id,blob){return this.tx('readwrite',s=>s.put(blob,id))},
+  get(id){return this.tx('readonly',s=>s.get(id))},
+  del(id){return this.tx('readwrite',s=>s.delete(id))},
+  clear(){return this.tx('readwrite',s=>s.clear())}
+};
+const URLS={};
+async function photoURL(id){if(URLS[id])return URLS[id];const b=await IDB.get(id);if(!b)return '';return URLS[id]=URL.createObjectURL(b)}
+async function hydrateImgs(root=document){
+  for(const img of root.querySelectorAll('img[data-pid]')){const u=await photoURL(img.dataset.pid);if(u)img.src=u}
+}
+
+/* ---------- State (localStorage) ---------- */
+const KEY='market-check-v1';
+let S=load();
+function blankRun(){
+  const stores={};for(const s of BRIEF.stores)stores[s.id]={in:null,out:null,items:{},fda:{},extra:[],note:''};
+  return {v:1,runId:ymd(new Date())+'-'+uid(),date:ymd(new Date()),created:Date.now(),worker:{name:'',phone:''},stores,photos:{},synced:0,changed:Date.now()};
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return blankRun()}
+function save(){S.changed=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}
+const item=(sid,pid)=>S.stores[sid].items[pid]||(S.stores[sid].items[pid]={st:'',photos:[],note:''});
+const itemDone=it=>!!it&&!!it.st&&(it.st!=='found'||it.photos.length>0);
+function storeProgress(sid){const st=S.stores[sid];const n=BRIEF.products.filter(p=>itemDone(st.items[p.id])).length;return n}
+function storeState(sid){const st=S.stores[sid];if(st.out)return 'done';if(st.in)return 'doing';return 'todo'}
+
+/* ---------- Registration-number targets (from data.json) ---------- */
+let TARGETS=[];
+async function loadTargets(){
+  try{const r=await fetch('targets.json',{cache:'no-cache'});const j=await r.json();TARGETS=j.targets||[];localStorage.setItem(KEY+'-targets',JSON.stringify(TARGETS))}
+  catch(e){try{TARGETS=JSON.parse(localStorage.getItem(KEY+'-targets'))||[]}catch(_){}}
+}
+const targetsFor=cat=>TARGETS.filter(t=>t.cat===cat);
+function foundElsewhere(tid,sid){const out=[];for(const s of BRIEF.stores){if(s.id===sid)continue;const f=S.stores[s.id].fda[tid];if(f&&f.no)out.push({s,f})}return out}
+function fdaFoundCount(){const ids=new Set();for(const s of BRIEF.stores)for(const [tid,f] of Object.entries(S.stores[s.id].fda))if(f.no)ids.add(tid);return ids.size}
+const FDA_RE=/^(\d{2}-\d-\d{7,10}|วอส\.\s?\d{1,5}\/\d{4})$/;
+function fmtFda(v){
+  v=String(v||'').trim();
+  if(/^วอส/.test(v)){const m=v.replace(/^วอส\.?\s*/,'');return 'วอส. '+m.replace(/\s+/g,'')}
+  const d=v.replace(/\D/g,'');
+  if(d.length>=10&&d.length<=13&&/^\d{2}-?\d-?\d+$/.test(v.replace(/\s/g,'')))return d.slice(0,2)+'-'+d.slice(2,3)+'-'+d.slice(3);
+  return v;
+}
+
+/* ---------- Camera + stamping ---------- */
+let geoLast=null;
+function askGeo(){
+  return new Promise(ok=>{
+    if(!navigator.geolocation)return ok(null);
+    let done=false;const fin=v=>{if(!done){done=true;ok(v)}};
+    setTimeout(()=>fin(geoLast&&Date.now()-geoLast.ts<5*60e3?geoLast:null),9000);
+    navigator.geolocation.getCurrentPosition(p=>{geoLast={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),ts:Date.now()};fin(geoLast)},()=>fin(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  });
+}
+function pickPhoto(){
+  return new Promise(ok=>{
+    const cam=$('#cam');cam.value='';
+    cam.onchange=()=>ok(cam.files&&cam.files[0]||null);
+    cam.oncancel=()=>ok(null);
+    cam.click();
+  });
+}
+async function decode(file){
+  if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}}
+  return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+}
+// Takes a photo, writes time, place and GPS onto it, keeps it on the phone.
+async function shoot(meta,lines){
+  const geoP=askGeo();
+  const file=await pickPhoto();
+  if(!file)return null;
+  busy('กำลังบันทึกรูป…');
+  try{
+    const now=Date.now();
+    const geo=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r(geoLast),2500))]);
+    const stale=file.lastModified&&now-file.lastModified>BRIEF.staleMin*60e3;
+    const img=await decode(file);
+    const W0=img.width,H0=img.height,k=Math.min(1,1600/Math.max(W0,H0));
+    const W=Math.round(W0*k),H=Math.round(H0*k);
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.drawImage(img,0,0,W,H);
+    const fs=Math.max(16,Math.round(Math.min(W,H)*0.034));
+    const text=[...lines,thDateTime(now),
+      (geo?`GPS ${geo.lat}, ${geo.lng} (±${geo.acc} ม.)`:'GPS ไม่พร้อม')+(S.worker.name?' · '+S.worker.name:'')];
+    if(stale)text.push('⚠ ไฟล์รูปเวลา '+thDateTime(file.lastModified));
+    const lh=fs*1.35,boxH=lh*text.length+fs*0.9;
+    const grd=g.createLinearGradient(0,H-boxH-fs,0,H);grd.addColorStop(0,'rgba(0,0,0,0)');grd.addColorStop(.25,'rgba(0,0,0,.62)');grd.addColorStop(1,'rgba(0,0,0,.78)');
+    g.fillStyle=grd;g.fillRect(0,H-boxH-fs,W,boxH+fs);
+    g.textBaseline='top';
+    text.forEach((t,i)=>{g.font=(i===0?'700 ':'500 ')+(i===0?fs*1.1:fs)+'px "IBM Plex Sans Thai",system-ui,sans-serif';g.fillStyle=i===text.length-1&&stale?'#ffcf7a':'#fff';g.fillText(t,fs*0.7,H-boxH+fs*0.35+i*lh,W-fs*1.4)});
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.72));
+    const id=uid();
+    await IDB.put(id,blob);
+    S.photos[id]={...meta,ts:now,taken:file.lastModified||0,stale:!!stale,lat:geo?geo.lat:null,lng:geo?geo.lng:null,acc:geo?geo.acc:null,w:W,h:H,path:''};
+    save();
+    if(stale)toast('รูปนี้ดูเหมือนไม่ได้ถ่ายตอนนี้ ระบบบันทึกเวลาไฟล์ไว้ด้วย',5000);
+    return id;
+  }catch(e){toast('บันทึกรูปไม่สำเร็จ: '+(e.message||e),5000);return null}
+  finally{busy(false)}
+}
+async function dropPhoto(id){delete S.photos[id];await IDB.del(id).catch(()=>{});if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}}
+
+/* ---------- Timing ---------- */
+function inVerdict(sid){
+  const s=store(sid),st=S.stores[sid];if(!st.in)return null;
+  const diff=Math.round(minOfTs(st.in.ts)-minOf(s.start));
+  if(diff>BRIEF.onTimeMin)return {cls:'bad',t:`สาย ${diff} นาที`};
+  if(diff<-15)return {cls:'warn',t:`ก่อนเวลา ${-diff} นาที`};
+  return {cls:'ok',t:'ตรงเวลา'};
+}
+function outVerdict(sid){
+  const s=store(sid),st=S.stores[sid];if(!st.out)return null;
+  const diff=Math.round(minOfTs(st.out.ts)-minOf(s.end));
+  const stay=Math.round((st.out.ts-st.in.ts)/60000);
+  if(diff>15)return {cls:'warn',t:`เกินเวลา ${diff} นาที · อยู่ ${stay} นาที`};
+  return {cls:'ok',t:`อยู่ในร้าน ${stay} นาที`};
+}
+
+/* ---------- UI bits ---------- */
+let toastT;
+function toast(msg,ms=2600){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)}
+function busy(msg){let b=$('.busy');if(!msg){if(b)b.remove();return}if(!b){b=document.createElement('div');b.className='busy';document.body.appendChild(b)}b.textContent=msg}
+function sheet(html,onMount){const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="sheet">'+html+'</div>';m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove()});document.body.appendChild(m);onMount&&onMount(m);return m}
+function confirmSheet(title,html,okText){return new Promise(ok=>{const m=sheet(`<h2 style="margin-top:0">${title}</h2>${html}<div class="row" style="margin-top:16px"><button class="btn grow" data-close>ยกเลิก</button><button class="btn pri grow" data-ok>${okText}</button></div>`);m.querySelector('[data-ok]').onclick=()=>{m.remove();ok(true)};m.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===m)ok(false)})})}
+function view(src){const v=document.createElement('div');v.className='viewer';v.innerHTML=`<img src="${src}" alt=""><button class="btn">ปิด</button>`;v.onclick=()=>v.remove();document.body.appendChild(v)}
+document.addEventListener('click',e=>{const i=e.target.closest('img[data-zoom]');if(i&&i.src)view(i.src)});
+const ICON={
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  cam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  pin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+};
+</script>
+
+<script>
+/* ===================== Screens ===================== */
+let clockT;
+function topbar(title,sub,backTo){
+  return `<header class="top"><div class="wrap">${backTo!=null?`<a class="back" href="${backTo}" aria-label="กลับ">${ICON.back}</a>`:''}<div class="ttl"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><span class="clock" id="clock">${hms(Date.now())}</span></div></header>`;
+}
+function tick(){clearInterval(clockT);clockT=setInterval(()=>{const c=$('#clock');if(c)c.textContent=hms(Date.now())},1000)}
+
+function render(){
+  if(REVIEW)return renderReview();
+  const h=location.hash.slice(1)||'/';
+  const m=h.match(/^\/store\/(\w+)/);
+  if(m&&store(m[1]))renderStore(m[1]);
+  else if(h==='/send')renderSend();
+  else renderHome();
+  tick();hydrateImgs();
+}
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+function renderHome(){
+  const done=BRIEF.stores.filter(s=>S.stores[s.id].out).length;
+  const totalItems=BRIEF.stores.length*BRIEF.products.length;
+  const doneItems=BRIEF.stores.reduce((a,s)=>a+storeProgress(s.id),0);
+  const photos=Object.keys(S.photos).length,unsent=Object.values(S.photos).filter(p=>!p.path).length;
+  const nameOk=!!S.worker.name.trim();
+  const now=Date.now();
+  let html=topbar('ตรวจตลาด',thDate(now));
+  html+=`<main class="wrap"><h1>${esc(BRIEF.title)}</h1><div class="muted">${esc(BRIEF.sub)}</div>`;
+  if(S.date!==ymd(new Date())&&S.created)html+=`<div class="card" style="border-color:#efc98a;background:var(--warn-bg)"><b>งานนี้เริ่มเมื่อ ${thDate(S.created)}</b><div class="sm">ถ้าเป็นงานรอบใหม่ ส่งข้อมูลรอบเก่าให้เรียบร้อยแล้วกด “เริ่มรอบใหม่” ด้านล่าง</div></div>`;
+  html+=`<section class="card"><div class="sub" style="margin-top:0">ผู้ตรวจ</div>
+    <label class="field"><span>ชื่อ-นามสกุล (จะพิมพ์ลงบนทุกรูป)</span><input class="inp ${nameOk?'':'bad'}" id="wname" value="${esc(S.worker.name)}" placeholder="เช่น สมหญิง ใจดี" autocomplete="name"></label>
+    <label class="field"><span>เบอร์โทร</span><input class="inp" id="wphone" value="${esc(S.worker.phone)}" inputmode="tel" placeholder="08x-xxx-xxxx" autocomplete="tel"></label></section>`;
+  html+=`<section class="card"><div class="row"><div class="grow"><b>ความคืบหน้า</b><div class="sm muted">${done}/${BRIEF.stores.length} ร้านเสร็จ · ${doneItems}/${totalItems} รายการ · ${photos} รูป · เลขจดแจ้งที่หาได้ ${fdaFoundCount()}/${TARGETS.length}</div></div></div>
+    <div class="bar" style="margin-top:10px"><i style="width:${Math.round(doneItems/totalItems*100)}%"></i></div></section>`;
+  html+=`<h2>เส้นทาง</h2><div class="stores">`;
+  BRIEF.stores.forEach((s,i)=>{
+    const st=S.stores[s.id],state=storeState(s.id),iv=inVerdict(s.id),ov=outVerdict(s.id);
+    const nowMin=minOfTs(now);const late=state==='todo'&&nowMin>minOf(s.start)+BRIEF.onTimeMin&&S.date===ymd(new Date());
+    const chip=state==='done'?`<span class="badge ok">เสร็จ ${hm(st.out.ts)}</span>`:state==='doing'?`<span class="badge warn">กำลังตรวจ ${storeProgress(s.id)}/${BRIEF.products.length}</span>`:late?`<span class="badge bad">ถึงเวลาแล้ว</span>`:`<span class="badge grey">ยังไม่เริ่ม</span>`;
+    if(i>0)html+=`<div class="leg">↓ ${esc(s.go)}</div>`;
+    html+=`<a class="store card" href="#/store/${s.id}" style="margin:8px 0"><div class="row"><span class="num s${i+1} ${state==='done'?'done':''}">${state==='done'?'✓':i+1}</span>
+      <div class="grow"><b>${esc(s.name)}</b><div class="sm muted">${esc(s.note)}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${chip}${iv?`<span class="badge ${iv.cls}">เข้า ${hm(st.in.ts)} · ${iv.t}</span>`:''}</div></div>
+      <div style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums">${s.start}–${s.end}</div></div></a>`;
+  });
+  html+=`</div>`;
+  html+=`<h2>สินค้าที่ต้องตรวจ (ทุกร้าน)</h2><div class="card"><ol style="margin:0;padding-left:22px;columns:2;column-gap:16px">${BRIEF.products.map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol>
+    <div class="sm muted" style="margin-top:10px">ทุกสินค้า: เลือกสถานะ + ถ่ายรูปเชลล์อย่างน้อย 1 รูป · ถ้าเจอสินค้าในรายการ “ยังขาดเลขจดแจ้ง” ให้ถ่ายฉลากด้านหลังและพิมพ์เลข</div></div>`;
+  html+=`<h2>วิธีทำงาน</h2><div class="card sm"><ol style="margin:0;padding-left:20px">
+    <li>ถึงร้าน กด <b>สแกนเริ่มงาน</b> ถ่ายรูปหน้าร้าน/ป้ายชื่อร้าน ระบบจะพิมพ์เวลาและ GPS ลงบนรูป</li>
+    <li>ไล่เช็คสินค้าทั้ง 10 หมวด ถ่ายรูปเชลล์ให้เห็นทั้งชั้นและป้ายราคา</li>
+    <li>เจอสินค้าที่ยังขาดเลขจดแจ้ง ถ่ายฉลากให้เห็นเลข แล้วพิมพ์เลขลงช่อง</li>
+    <li>ตรวจครบ กด <b>สแกนจบงาน</b> ถ่ายรูปอีกครั้งก่อนออกจากร้าน</li>
+    <li>เปิดเน็ตแล้วกด <b>ส่งข้อมูล</b> (ส่งได้ทุกร้าน ไม่ต้องรอจบวัน) ข้อมูลกับรูปเก็บในเครื่องจนกว่าจะส่ง ห้ามล้างประวัติเบราว์เซอร์</li></ol></div>`;
+  html+=`<div style="margin:28px 0 8px"><button class="btn danger ghost sm" id="reset">เริ่มรอบใหม่ (ลบข้อมูลในเครื่อง)</button></div></main>`;
+  html+=`<div class="dock"><div class="wrap"><a class="btn pri big" href="#/send">ส่งข้อมูล${unsent?` · ค้าง ${unsent} รูป`:S.synced?' ✓':''}</a></div></div>`;
+  $('#app').innerHTML=html;
+  $('#wname').oninput=e=>{S.worker.name=e.target.value;e.target.classList.toggle('bad',!e.target.value.trim());save()};
+  $('#wphone').oninput=e=>{S.worker.phone=e.target.value;save()};
+  $('#reset').onclick=async()=>{
+    const un=Object.values(S.photos).filter(p=>!p.path).length;
+    if(!await confirmSheet('เริ่มรอบใหม่?',`<p>ข้อมูลและรูปทั้งหมดในเครื่องนี้จะถูกลบ${un?` <b style="color:var(--bad)">มี ${un} รูปที่ยังไม่ได้ส่ง</b>`:''}</p>`,'ลบและเริ่มใหม่'))return;
+    await IDB.clear();const w=S.worker;S=blankRun();S.worker=w;save();render();
+  };
+}
+
+let OPEN={};
+function renderStore(sid){
+  const s=store(sid),st=S.stores[sid],idx=BRIEF.stores.indexOf(s);
+  const iv=inVerdict(sid),ov=outVerdict(sid),prog=storeProgress(sid);
+  if(st.in&&!st.out)askGeo();
+  let html=topbar(`${idx+1}. ${s.name}`,`${s.start}–${s.end} · ${s.chain}`,'#/');
+  html+=`<main class="wrap">`;
+  html+=`<div class="card sm"><div class="row" style="align-items:flex-start"><span class="muted">${ICON.pin}</span><div class="grow">${esc(s.note)}${idx>0?`<div class="muted">เดินทาง: ${esc(s.go)}</div>`:`<div class="muted">${esc(s.go)}</div>`}</div>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}">แผนที่</a></div></div>`;
+  // Step 1
+  html+=`<section class="card"><div class="step ${st.in?'done':''}"><span class="dot">${st.in?'✓':1}</span><div class="grow"><b>สแกนเริ่มงาน</b>
+    <div class="sm muted">ถ่ายรูปหน้าร้าน/ป้ายชื่อร้าน (หรือเซลฟี่คู่ป้าย) ตอนมาถึง</div>
+    ${st.in?`<div class="stamp"><img data-pid="${st.in.photo}" data-zoom alt="รูปเริ่มงาน"><div><div style="font-size:22px;font-weight:700">${hms(st.in.ts)}</div><span class="badge ${iv.cls}">${iv.t}</span>${gpsLine(st.in.photo)}</div></div>`
+      :`<button class="btn pri big" style="margin-top:12px" id="cin" ${S.worker.name.trim()?'':'disabled'}>${ICON.cam} สแกนเริ่มงาน</button>${S.worker.name.trim()?'':'<div class="sm" style="color:var(--bad);margin-top:6px">ใส่ชื่อผู้ตรวจที่หน้าแรกก่อน</div>'}`}
+    </div></div></section>`;
+  // Step 2
+  html+=`<section class="card ${st.in&&!st.out?'':st.out?'':'lock'}"><div class="step ${prog===BRIEF.products.length?'done':''}"><span class="dot">${prog===BRIEF.products.length?'✓':2}</span><div class="grow"><b>ตรวจสินค้า ${prog}/${BRIEF.products.length}</b>
+    <div class="sm muted">เลือกสถานะและถ่ายรูปเชลล์ทุกหมวด</div></div></div>
+    <div class="bar" style="margin:10px 0 4px"><i style="width:${prog/BRIEF.products.length*100}%"></i></div>
+    ${BRIEF.products.map(p=>prodCard(sid,p)).join('')}</section>`;
+  // Step 3
+  html+=`<section class="card ${st.in?'':'lock'}"><div class="step ${st.out?'done':''}"><span class="dot">${st.out?'✓':3}</span><div class="grow"><b>สแกนจบงาน</b>
+    <div class="sm muted">ถ่ายรูปอีกครั้งก่อนออกจากร้าน</div>
+    <label class="field"><span>หมายเหตุของร้านนี้ (ถ้ามี)</span><textarea class="inp" id="snote" placeholder="เช่น ชั้นวางกำลังจัดใหม่ พนักงานไม่ให้ถ่ายบางโซน">${esc(st.note)}</textarea></label>
+    ${st.out?`<div class="stamp"><img data-pid="${st.out.photo}" data-zoom alt="รูปจบงาน"><div><div style="font-size:22px;font-weight:700">${hms(st.out.ts)}</div><span class="badge ${ov.cls}">${ov.t}</span>${gpsLine(st.out.photo)}</div></div>
+      <button class="btn sm ghost" style="margin-top:10px" id="reopen">แก้ไขร้านนี้อีกครั้ง</button>`
+      :`<button class="btn pri big" style="margin-top:4px" id="cout">${ICON.cam} สแกนจบงาน</button>`}
+    </div></div></section>`;
+  const next=BRIEF.stores[idx+1];
+  html+=`</main><div class="dock"><div class="wrap"><a class="btn" href="#/">ทุกร้าน</a>${next?`<a class="btn ${st.out?'pri':''}" href="#/store/${next.id}">ร้านถัดไป →</a>`:`<a class="btn ${st.out?'pri':''}" href="#/send">ส่งข้อมูล</a>`}</div></div>`;
+  $('#app').innerHTML=html;
+  bindStore(sid);
+}
+function gpsLine(pid){const p=S.photos[pid];if(!p)return '';return `<div class="sm muted" style="margin-top:4px">${p.lat!=null?`GPS ±${p.acc} ม.`:'ไม่มี GPS'}${p.stale?' · <span style="color:var(--bad)">ไฟล์รูปเก่า</span>':''}</div>`}
+
+function prodCard(sid,p){
+  const it=S.stores[sid].items[p.id]||{st:'',photos:[],note:''};
+  const tg=targetsFor(p.cat);const st=S.stores[sid];
+  const foundHere=tg.filter(t=>st.fda[t.id]&&st.fda[t.id].no).length+st.extra.filter(x=>x.pid===p.id).length;
+  const open=OPEN[sid+p.id];
+  const stLabel={found:'มีวางขาย',none:'ไม่มีสินค้า',oos:'ของหมด'}[it.st];
+  return `<details class="prod ${itemDone(it)?'complete':''}" data-p="${p.id}" ${open?'open':''}><summary><span class="chk">${itemDone(it)?'✓':''}</span>
+    <div class="grow"><b>${esc(p.name)}</b><div class="sm muted">${stLabel?stLabel+' · ':''}${it.photos.length} รูปเชลล์${tg.length?` · ขาดเลขจดแจ้ง ${tg.length}${foundHere?` (เจอ ${foundHere})`:''}`:''}</div></div><span class="muted">▾</span></summary>
+    <div class="body">
+      <div class="seg" role="group" aria-label="สถานะ">
+        <button data-st="found" class="${it.st==='found'?'on':''}">มีวางขาย</button>
+        <button data-st="oos" class="oos ${it.st==='oos'?'on':''}">ป้ายมีแต่<br>ของหมด</button>
+        <button data-st="none" class="no ${it.st==='none'?'on':''}">ไม่มี<br>สินค้านี้</button>
+      </div>
+      <div class="sub">รูปเชลล์${it.st==='found'?' <span style="color:var(--bad)">*</span>':''}</div>
+      <div class="sm muted">ถ่ายให้เห็นทั้งชั้นและป้ายราคา ถ้าชั้นยาวถ่ายหลายรูปได้</div>
+      <div class="thumbs">${it.photos.map(id=>`<div class="thumb"><img data-pid="${id}" data-zoom alt=""><button class="x" data-del="${id}" aria-label="ลบรูป">✕</button></div>`).join('')}
+        <button class="add" data-shelf><b>+</b>ถ่ายเชลล์</button></div>
+      <label class="field"><span>หมายเหตุ (โปรโมชั่น, จัดโชว์พิเศษ ฯลฯ)</span><input class="inp" data-note value="${esc(it.note)}"></label>
+      ${fdaBlock(sid,p,tg)}
+    </div></details>`;
+}
+function fdaBlock(sid,p,tg){
+  const st=S.stores[sid];
+  let h=`<div class="sub">เลขจดแจ้งที่ยังขาด (${tg.length})</div><div class="sm muted">ถ้าเจอสินค้าเหล่านี้บนชั้น ถ่ายฉลากด้านหลังให้เห็นเลข แล้วพิมพ์เลข${p.cat==='Mosquito Repellent'?' (กันยุงเป็นเลข วอส. เช่น วอส. 548/2563)':' (เช่น 10-1-6010054609)'}</div>`;
+  if(!tg.length)h+=`<div class="sm muted" style="margin:6px 0">หมวดนี้มีเลขครบแล้ว</div>`;
+  for(const t of tg){
+    const f=st.fda[t.id],el=foundElsewhere(t.id,sid);
+    const img=t.image?`<img class="pic" src="../${esc(t.image)}" alt="" loading="lazy" data-zoom>`:`<div class="pic none">ไม่มีรูป</div>`;
+    h+=`<div class="tgt" data-t="${t.id}">${img}<div class="grow"><b style="font-size:15px">${esc(t.brand)}</b> <span>${esc(t.name)}</span><div class="sm muted">${esc(t.sizes.join(', '))}</div>
+      ${el.length&&!f?`<div class="sm" style="color:var(--ok)">✓ เจอแล้วที่ ${esc(el.map(x=>x.s.name).join(', '))} (${esc(el[0].f.no)})</div>`:''}
+      ${f?`<div class="fdaform"><label class="field" style="margin-top:0"><span>เลขจดแจ้ง</span><input class="inp ${f.no&&!FDA_RE.test(f.no)?'bad':''}" data-fno value="${esc(f.no)}" placeholder="${p.cat==='Mosquito Repellent'?'วอส. ___/____':'__-_-__________'}" autocomplete="off"></label>
+        <div class="thumbs">${f.photo?`<div class="thumb"><img data-pid="${f.photo}" data-zoom alt=""><button class="x" data-fdel aria-label="ลบรูป">✕</button></div>`:`<button class="add" data-fshot><b>+</b>ถ่ายฉลาก</button>`}</div>
+        <button class="btn sm ghost danger" data-funset>ไม่ใช่ตัวนี้ / ลบ</button></div>`
+       :`<button class="btn sm" style="margin-top:6px" data-fset>เจอที่ร้านนี้</button>`}
+    </div></div>`;
+  }
+  const ex=st.extra.filter(x=>x.pid===p.id);
+  for(const x of ex){
+    h+=`<div class="fdaform" data-x="${x.id}"><div class="sm muted">สินค้าอื่นที่ยังไม่มีในฐานข้อมูล</div>
+      <div class="row"><input class="inp" data-xf="brand" value="${esc(x.brand)}" placeholder="แบรนด์"><input class="inp" data-xf="name" value="${esc(x.name)}" placeholder="ชื่อสินค้า/สูตร/ขนาด"></div>
+      <input class="inp" style="margin-top:6px" data-xf="no" value="${esc(x.no)}" placeholder="เลขจดแจ้ง" autocomplete="off">
+      <div class="thumbs">${x.photo?`<div class="thumb"><img data-pid="${x.photo}" data-zoom alt=""><button class="x" data-xdel aria-label="ลบรูป">✕</button></div>`:`<button class="add" data-xshot><b>+</b>ถ่ายฉลาก</button>`}</div>
+      <button class="btn sm ghost danger" data-xrm>ลบรายการนี้</button></div>`;
+  }
+  h+=`<button class="btn sm ghost" style="margin-top:8px" data-xadd>+ เจอสินค้าใหม่ที่ไม่อยู่ในรายการ</button>`;
+  return h;
+}
+
+function bindStore(sid){
+  const s=store(sid),st=S.stores[sid];
+  const rerender=()=>{const y=scrollY;renderStore(sid);hydrateImgs();scrollTo(0,y)};
+  const cin=$('#cin');if(cin)cin.onclick=async()=>{
+    const other=BRIEF.stores.find(x=>x.id!==sid&&S.stores[x.id].in&&!S.stores[x.id].out);
+    if(other&&!await confirmSheet('ยังไม่จบงานอีกร้าน',`<p>${esc(other.name)} ยังไม่ได้สแกนจบงาน จะเริ่มร้านนี้เลยไหม?</p>`,'เริ่มร้านนี้'))return;
+    const id=await shoot({kind:'in',store:sid},['เริ่มงาน · '+s.name]);
+    if(!id)return;st.in={photo:id,ts:S.photos[id].ts};save();OPEN={};toast('บันทึกเวลาเริ่มงาน '+hm(st.in.ts));rerender();
+  };
+  const cout=$('#cout');if(cout)cout.onclick=async()=>{
+    const miss=BRIEF.products.filter(p=>!itemDone(st.items[p.id]));
+    const badNo=Object.values(st.fda).filter(f=>!f.no||!FDA_RE.test(f.no)||!f.photo).length;
+    if(miss.length||badNo){
+      const ok=await confirmSheet('ยังตรวจไม่ครบ',`${miss.length?`<p>ยังขาด ${miss.length} หมวด:</p><ul class="miss">${miss.map(p=>`<li>${esc(p.name)}${(st.items[p.id]||{}).st==='found'?' (ยังไม่มีรูปเชลล์)':''}</li>`).join('')}</ul>`:''}${badNo?`<p>มีเลขจดแจ้ง ${badNo} รายการที่เลขไม่ครบหรือยังไม่มีรูปฉลาก</p>`:''}<p class="sm muted">ถ้าจบงานตอนนี้ ให้เขียนเหตุผลในหมายเหตุของร้าน</p>`,'จบงานเลย');
+      if(!ok)return;
+    }
+    const id=await shoot({kind:'out',store:sid},['จบงาน · '+s.name]);
+    if(!id)return;st.out={photo:id,ts:S.photos[id].ts};save();toast('บันทึกเวลาจบงาน '+hm(st.out.ts));rerender();
+    autoSync();
+  };
+  const ro=$('#reopen');if(ro)ro.onclick=async()=>{if(await confirmSheet('แก้ไขร้านนี้?','<p>เวลาจบงานเดิมจะถูกลบ ต้องสแกนจบงานใหม่ เวลาใหม่จะเป็นเวลาที่สแกน</p>','แก้ไข')){await dropPhoto(st.out.photo);st.out=null;save();rerender()}};
+  $('#snote').oninput=e=>{st.note=e.target.value;save()};
+  document.querySelectorAll('details.prod').forEach(d=>{
+    const pid=d.dataset.p,p=product(pid);
+    d.addEventListener('toggle',()=>{OPEN[sid+pid]=d.open});
+    d.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const it=item(sid,pid);it.st=it.st===b.dataset.st?'':b.dataset.st;save();rerender()});
+    d.querySelector('[data-shelf]').onclick=async()=>{const id=await shoot({kind:'shelf',store:sid,pid},['เชลล์ '+p.name+' · '+s.name]);if(id){const it=item(sid,pid);it.photos.push(id);if(!it.st)it.st='found';save();rerender()}};
+    d.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await confirmSheet('ลบรูปนี้?','','ลบ'))return;const it=item(sid,pid);it.photos=it.photos.filter(x=>x!==b.dataset.del);await dropPhoto(b.dataset.del);save();rerender()});
+    d.querySelector('[data-note]').oninput=e=>{item(sid,pid).note=e.target.value;save()};
+    d.querySelectorAll('.tgt').forEach(row=>{
+      const tid=row.dataset.t,t=TARGETS.find(x=>x.id===tid);
+      const q=sel=>row.querySelector(sel);
+      if(q('[data-fset]'))q('[data-fset]').onclick=async()=>{st.fda[tid]={no:'',photo:'',at:Date.now(),brand:t.brand,name:t.name,cat:t.cat,ids:t.ids};save();rerender();
+        const id=await shoot({kind:'label',store:sid,pid,target:tid},['ฉลาก '+t.brand+' '+t.name,s.name]);if(id){st.fda[tid].photo=id;save();rerender()}
+        const inp=document.querySelector(`.tgt[data-t="${tid}"] [data-fno]`);if(inp)inp.focus()};
+      if(q('[data-fno]')){const i=q('[data-fno]');i.oninput=()=>{st.fda[tid].no=i.value.trim();save()};i.onblur=()=>{const v=fmtFda(i.value);i.value=v;st.fda[tid].no=v;i.classList.toggle('bad',!!v&&!FDA_RE.test(v));save();if(v&&!FDA_RE.test(v))toast('รูปแบบเลขดูไม่ปกติ ตรวจอีกครั้ง (บันทึกไว้แล้ว)')}}
+      if(q('[data-fshot]'))q('[data-fshot]').onclick=async()=>{const id=await shoot({kind:'label',store:sid,pid,target:tid},['ฉลาก '+t.brand+' '+t.name,s.name]);if(id){st.fda[tid].photo=id;save();rerender()}};
+      if(q('[data-fdel]'))q('[data-fdel]').onclick=async()=>{await dropPhoto(st.fda[tid].photo);st.fda[tid].photo='';save();rerender()};
+      if(q('[data-funset]'))q('[data-funset]').onclick=async()=>{if(!await confirmSheet('ลบรายการนี้?','<p>เลขและรูปฉลากของรายการนี้จะถูกลบ</p>','ลบ'))return;if(st.fda[tid].photo)await dropPhoto(st.fda[tid].photo);delete st.fda[tid];save();rerender()};
+    });
+    d.querySelectorAll('[data-x]').forEach(box=>{
+      const x=st.extra.find(e=>e.id===box.dataset.x);
+      box.querySelectorAll('[data-xf]').forEach(i=>{i.oninput=()=>{x[i.dataset.xf]=i.value.trim();save()};if(i.dataset.xf==='no')i.onblur=()=>{i.value=x.no=fmtFda(i.value);save()}});
+      const sh=box.querySelector('[data-xshot]');if(sh)sh.onclick=async()=>{const id=await shoot({kind:'label',store:sid,pid,extra:x.id},['ฉลาก '+(x.brand||'')+' '+(x.name||p.name),s.name]);if(id){x.photo=id;save();rerender()}};
+      const xd=box.querySelector('[data-xdel]');if(xd)xd.onclick=async()=>{await dropPhoto(x.photo);x.photo='';save();rerender()};
+      box.querySelector('[data-xrm]').onclick=async()=>{if(!await confirmSheet('ลบรายการนี้?','','ลบ'))return;if(x.photo)await dropPhoto(x.photo);st.extra=st.extra.filter(e=>e.id!==x.id);save();rerender()};
+    });
+    d.querySelector('[data-xadd]').onclick=()=>{st.extra.push({id:uid(),pid,cat:p.cat,brand:'',name:'',no:'',photo:'',at:Date.now()});save();rerender()};
+  });
+}
+</script>
+
+<script>
+/* ===================== Sending (Supabase) ===================== */
+let SB=null;
+function sb(){if(SB)return SB;const c=window.MS_SUPABASE;if(!c||!c.url||!c.anonKey||!window.supabase)return null;SB=window.supabase.createClient(c.url,c.anonKey);return SB}
+async function session(){const c=sb();if(!c)return null;const {data:{session:se}}=await c.auth.getSession();return se}
+async function ensureRow(email){try{const {data}=await SB.from('editors').select('email').eq('email',email).maybeSingle();if(!data)await SB.from('editors').insert({email,role:'pending'})}catch(e){}}
+function docData(email){
+  const d=JSON.parse(JSON.stringify(S));d.by=email;d.brief={title:BRIEF.title,stores:BRIEF.stores,products:BRIEF.products};d.sentAt=Date.now();return d;
+}
+let syncing=false;
+async function sync(progress){
+  if(syncing)return;syncing=true;
+  try{
+    const se=await session();if(!se)throw new Error('ยังไม่ได้เข้าสู่ระบบ');
+    const email=(se.user.email||'').toLowerCase();await ensureRow(email);
+    const todo=Object.entries(S.photos).filter(([,m])=>!m.path);
+    let n=0;
+    for(const [id,m] of todo){
+      const blob=await IDB.get(id);if(!blob){m.path='missing';continue}
+      const path=`fieldcheck/${S.runId}/${m.store}-${m.kind}-${id}.jpg`;
+      const {error}=await SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      if(error&&!/exist|duplicate/i.test(error.message||''))throw error;
+      m.path=path;save();n++;progress&&progress(n,todo.length);
+    }
+    const {error}=await SB.from('docs').upsert({collection:'fieldcheck',id:S.runId,data:docData(email),updated_at:new Date().toISOString()});
+    if(error)throw error;
+    S.synced=Date.now();save();return true;
+  }finally{syncing=false}
+}
+async function autoSync(){if(!navigator.onLine)return;try{if(await session()){await sync();toast('ส่งข้อมูลอัตโนมัติแล้ว ✓')}}catch(e){}}
+function errText(e){const m=String(e&&e.message||e);if(/row-level security|policy|permission|403|Unauthorized/i.test(m))return 'ระบบยังไม่เปิดสิทธิ์ส่งงาน ให้หัวหน้ารันไฟล์ fieldcheck.sql ใน Supabase ก่อน ('+m+')';if(/fetch|network|Failed/i.test(m))return 'ไม่มีอินเทอร์เน็ต ลองใหม่เมื่อมีสัญญาณ';return m}
+
+async function renderSend(){
+  const photos=Object.values(S.photos),unsent=photos.filter(p=>!p.path).length;
+  const done=BRIEF.stores.filter(s=>S.stores[s.id].out).length;
+  let html=topbar('ส่งข้อมูล',`${done}/${BRIEF.stores.length} ร้านเสร็จ · ${photos.length} รูป`,'#/');
+  html+=`<main class="wrap"><h1>ส่งข้อมูลให้หัวหน้างาน</h1>`;
+  const c=sb();
+  if(!c)html+=`<div class="card">ตอนนี้เชื่อมระบบส่งข้อมูลไม่ได้ (เช็คอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่) หรือใช้ปุ่ม “บันทึกรายงานเป็นไฟล์” ด้านล่างแล้วส่งไฟล์ทาง LINE แทน</div>`;
+  else html+=`<section class="card" id="acct"><span class="muted">กำลังตรวจสอบ…</span></section>`;
+  html+=`<section class="card"><div class="kv"><dt>ผู้ตรวจ</dt><dd>${esc(S.worker.name||'—')} ${esc(S.worker.phone)}</dd><dt>รูปทั้งหมด</dt><dd>${photos.length} (ยังไม่ส่ง ${unsent})</dd><dt>ส่งล่าสุด</dt><dd>${S.synced?thDateTime(S.synced):'ยังไม่เคยส่ง'}</dd><dt>รหัสงาน</dt><dd class="sm">${esc(S.runId)}</dd></div></section>`;
+  html+=`<h2>สำรอง: ไฟล์รายงาน</h2><div class="card"><div class="sm muted">ได้ไฟล์ .html ที่มีรูปทั้งหมดอยู่ในไฟล์เดียว เปิดดูได้โดยไม่ต้องใช้เน็ต ส่งทาง LINE/อีเมลได้ (ไฟล์อาจใหญ่ 5–20 MB)</div>
+    <button class="btn big" style="margin-top:10px" id="exp">บันทึกรายงานเป็นไฟล์</button></div>`;
+  html+=`<h2>ตัวอย่างรายงาน</h2><style>${REPORT_CSS.replace(/body\{[^}]*\}/,'')}</style><div id="prev"></div></main>`;
+  $('#app').innerHTML=html;tick();
+  $('#exp').onclick=exportReport;
+  $('#prev').innerHTML=reportBody(S,id=>'',true);
+  for(const img of $('#prev').querySelectorAll('img[data-src]')){img.dataset.pid=img.dataset.src}
+  hydrateImgs($('#prev'));
+  if(c)paintAcct();
+}
+async function paintAcct(){
+  const box=$('#acct');if(!box)return;
+  const se=await session();
+  if(!se){
+    box.innerHTML=`<b>เข้าสู่ระบบด้วยอีเมล</b><div class="sm muted">ครั้งแรกครั้งเดียว ระบบจะส่งลิงก์ไปที่อีเมล กดลิงก์บนมือถือเครื่องนี้ (เปิดด้วยเบราว์เซอร์เดียวกัน) ข้อมูลที่ทำไว้ไม่หาย</div>
+      <label class="field"><span>อีเมล</span><input class="inp" id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></label>
+      <button class="btn pri big" id="otp">ส่งลิงก์เข้าสู่ระบบ</button>`;
+    $('#otp').onclick=async()=>{const em=$('#em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast('ใส่อีเมลให้ถูกต้อง');
+      busy('กำลังส่งลิงก์…');const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname+'#/send'}});busy(false);
+      if(error)return toast(errText(error),6000);box.innerHTML=`<b>ส่งลิงก์ไปที่ ${esc(em)} แล้ว</b><div class="sm muted">เปิดอีเมลบนมือถือเครื่องนี้แล้วกดลิงก์ (ดูในโฟลเดอร์ Spam ด้วย)</div>`};
+    return;
+  }
+  const unsent=Object.values(S.photos).filter(p=>!p.path).length;
+  box.innerHTML=`<div class="row"><div class="grow"><b>${esc(se.user.email)}</b><div class="sm muted">${S.synced&&!unsent&&S.changed<=S.synced+50?'ส่งครบแล้ว ✓':'มีข้อมูลที่ยังไม่ส่ง'}</div></div><button class="btn sm ghost" id="out">ออกจากระบบ</button></div>
+    <div class="bar" style="margin:12px 0" hidden id="pb"><i style="width:0"></i></div>
+    <button class="btn pri big" id="go">ส่งข้อมูล${unsent?` (${unsent} รูป)`:''}</button>`;
+  $('#out').onclick=async()=>{await SB.auth.signOut();paintAcct()};
+  $('#go').onclick=async()=>{
+    const b=$('#go');b.disabled=true;b.textContent='กำลังส่ง…';$('#pb').hidden=false;
+    try{await sync((n,t)=>{$('#pb i').style.width=(n/t*100)+'%';b.textContent=`กำลังส่งรูป ${n}/${t}`});toast('ส่งข้อมูลเรียบร้อย ✓');renderSend()}
+    catch(e){toast(errText(e),8000);b.disabled=false;b.textContent='ลองส่งอีกครั้ง'}
+  };
+}
+window.addEventListener('online',()=>{if(location.hash==='#/send')paintAcct()});
+
+/* ===================== Report (shared by preview, file export and review page) ===================== */
+const REPORT_CSS=`body{font:15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;color:#1d2216;max-width:960px;margin:0 auto;padding:16px;background:#f6f4ee}
+.rs{background:#fff;border:1px solid #e3e6da;border-radius:14px;padding:14px;margin:12px 0}.rs h3{margin:0 0 4px;font-size:18px}
+.rg{display:flex;flex-wrap:wrap;gap:6px}.rg img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid #e3e6da}
+.badge{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;background:#edf2e1;color:#3f5a1c}.badge.ok{background:#e4f1de;color:#2c6a28}.badge.warn{background:#fbefd8;color:#875700}.badge.bad{background:#fbe4e1;color:#b3261e}.badge.grey{background:#eeeee8;color:#6a705e}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e6da;padding:6px 4px;text-align:left;vertical-align:top}.m{color:#6a705e;font-size:13px}`;
+function reportBody(R,src,live){
+  const stores=(R.brief&&R.brief.stores)||BRIEF.stores,prods=(R.brief&&R.brief.products)||BRIEF.products;
+  const im=id=>{if(!id||!R.photos[id])return '';const m=R.photos[id];return `<img ${live?`data-src="${id}"`:`src="${src(id)}"`} data-zoom loading="lazy" alt="" title="${esc(thDateTime(m.ts))}">`};
+  const gps=id=>{const m=R.photos[id];return m&&m.lat!=null?`<a class="m" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${m.lat},${m.lng}">GPS ±${m.acc} ม.</a>`:'<span class="m">ไม่มี GPS</span>'};
+  const vd=(s,st)=>{if(!st.in)return '';const d=Math.round(minOfTs(st.in.ts)-minOf(s.start));return d>BRIEF.onTimeMin?`<span class="badge bad">สาย ${d} นาที</span>`:d<-15?`<span class="badge warn">ก่อนเวลา ${-d} นาที</span>`:'<span class="badge ok">ตรงเวลา</span>'};
+  let h=`<div><b style="font-size:20px">${esc((R.brief&&R.brief.title)||BRIEF.title)}</b><div class="m">${esc(R.worker.name)} ${esc(R.worker.phone)} · ${thDate(R.created)} · รหัส ${esc(R.runId)}${R.by?' · '+esc(R.by):''}</div></div>`;
+  h+=`<div class="rs"><table><tr><th>ร้าน</th><th>เวลาบรีฟ</th><th>เข้า</th><th>ออก</th><th>ครบ</th></tr>${stores.map(s=>{const st=R.stores[s.id];const n=prods.filter(p=>itemDone(st.items[p.id])).length;
+    return `<tr><td>${esc(s.name)}</td><td>${s.start}–${s.end}</td><td>${st.in?hm(st.in.ts)+' '+vd(s,st):'—'}</td><td>${st.out?hm(st.out.ts):'—'}</td><td>${n}/${prods.length}</td></tr>`}).join('')}</table></div>`;
+  for(const s of stores){
+    const st=R.stores[s.id];
+    h+=`<div class="rs"><h3>${esc(s.name)}</h3><div class="m">${s.start}–${s.end}${st.note?' · หมายเหตุ: '+esc(st.note):''}</div>`;
+    h+=`<table style="margin-top:8px"><tr><td style="width:50%"><b>เริ่มงาน</b> ${st.in?hms(st.in.ts)+' '+vd(s,st)+'<br>'+gps(st.in.photo)+(R.photos[st.in.photo]&&R.photos[st.in.photo].stale?' <span class="badge bad">ไฟล์รูปเก่า</span>':'')+'<div class="rg">'+im(st.in.photo)+'</div>':'<span class="badge grey">ยังไม่สแกน</span>'}</td>
+      <td><b>จบงาน</b> ${st.out?hms(st.out.ts)+` <span class="m">(อยู่ ${Math.round((st.out.ts-st.in.ts)/60000)} นาที)</span><br>`+gps(st.out.photo)+'<div class="rg">'+im(st.out.photo)+'</div>':'<span class="badge grey">ยังไม่สแกน</span>'}</td></tr></table>`;
+    h+=`<table style="margin-top:8px"><tr><th style="width:28%">สินค้า</th><th>สถานะ / รูปเชลล์</th></tr>`;
+    for(const p of prods){const it=st.items[p.id]||{st:'',photos:[],note:''};
+      const lab={found:'<span class="badge ok">มีวางขาย</span>',oos:'<span class="badge warn">ป้ายมีแต่ของหมด</span>',none:'<span class="badge bad">ไม่มีสินค้า</span>'}[it.st]||'<span class="badge grey">ยังไม่ตรวจ</span>';
+      h+=`<tr><td>${esc(p.name)}</td><td>${lab} <span class="m">${it.photos.length} รูป${it.note?' · '+esc(it.note):''}</span><div class="rg" style="margin-top:4px">${it.photos.map(im).join('')}</div></td></tr>`}
+    h+=`</table></div>`;
+  }
+  const rows=fdaRows(R);
+  h+=`<div class="rs"><h3>เลขจดแจ้งที่หาได้ (${rows.length})</h3>${rows.length?`<table><tr><th>แบรนด์ / สินค้า</th><th>เลข</th><th>ร้าน</th><th>ฉลาก</th></tr>${rows.map(r=>`<tr><td>${esc(r.brand)} ${esc(r.name)}${r.isNew?' <span class="badge warn">ใหม่</span>':''}<div class="m">${esc(r.catName)}${r.ids?' · id '+esc(r.ids):''}</div></td><td><b>${esc(r.no||'—')}</b>${r.no&&!FDA_RE.test(r.no)?' <span class="badge bad">ตรวจรูปแบบ</span>':''}</td><td>${esc(r.store)}</td><td><div class="rg">${im(r.photo)}</div></td></tr>`).join('')}</table>`:'<div class="m">ยังไม่มี</div>'}</div>`;
+  return h;
+}
+function fdaRows(R){
+  const stores=(R.brief&&R.brief.stores)||BRIEF.stores,prods=(R.brief&&R.brief.products)||BRIEF.products;
+  const catName=c=>(prods.find(p=>p.cat===c)||{}).name||c;
+  const rows=[];
+  for(const s of stores){const st=R.stores[s.id];
+    for(const [tid,f] of Object.entries(st.fda))rows.push({brand:f.brand,name:f.name,catName:catName(f.cat),ids:(f.ids||[tid]).join(' '),no:f.no,photo:f.photo,store:s.name,isNew:false});
+    for(const x of st.extra)rows.push({brand:x.brand,name:x.name,catName:catName(x.cat),ids:'',no:x.no,photo:x.photo,store:s.name,isNew:true});
+  }
+  return rows;
+}
+function csvOf(R){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  return '﻿'+[['หมวด','แบรนด์','สินค้า','เลขจดแจ้ง','ร้าน','product ids','สินค้าใหม่'].map(q).join(','),...fdaRows(R).map(r=>[r.catName,r.brand,r.name,r.no,r.store,r.ids,r.isNew?'ใช่':''].map(q).join(','))].join('\n');
+}
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)});
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function exportReport(){
+  busy('กำลังรวมรูป…');
+  try{
+    const map={};for(const id of Object.keys(S.photos)){const b=await IDB.get(id);if(b)map[id]=await b64(b)}
+    const html=`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานตรวจตลาด ${esc(S.worker.name)} ${S.date}</title><style>${REPORT_CSS}</style></head><body>${reportBody(S,id=>map[id]||'')}<script>document.addEventListener('click',function(e){var i=e.target.closest('img');if(i)window.open(i.src)})<\/script></body></html>`;
+    const name=`market-check-${S.date}-${(S.worker.name||'staff').replace(/\s+/g,'_')}.html`;
+    const file=new File([html],name,{type:'text/html'});
+    busy(false);
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'รายงานตรวจตลาด'});return}catch(e){if(e.name==='AbortError')return}}
+    download(name,file);
+  }catch(e){toast('สร้างไฟล์ไม่สำเร็จ: '+e.message,6000)}finally{busy(false)}
+}
+
+/* ===================== Review page (?review) for the person who hired ===================== */
+async function renderReview(){
+  const c=sb();
+  let html=`<header class="top"><div class="wrap"><div class="ttl"><b>ผลตรวจตลาด</b><small>สำหรับหัวหน้างาน</small></div><a class="btn sm" href="./">หน้าผู้ตรวจ</a></div></header><main class="wrap" id="rv"><div class="card muted">กำลังโหลด…</div></main>`;
+  $('#app').innerHTML=html;
+  if(!c){$('#rv').innerHTML='<div class="card">ยังไม่ได้ตั้งค่า Supabase ใน config.js</div>';return}
+  const se=await session();
+  if(!se){$('#rv').innerHTML=`<div class="card"><b>เข้าสู่ระบบ</b><div class="sm muted">ใช้อีเมลเดียวกับหน้า Market Shelf (สิทธิ์ Editor หรือ Admin)</div><label class="field"><span>อีเมล</span><input class="inp" id="em" type="email"></label><button class="btn pri big" id="otp">ส่งลิงก์เข้าสู่ระบบ</button></div>`;
+    $('#otp').onclick=async()=>{const {error}=await SB.auth.signInWithOtp({email:$('#em').value.trim(),options:{emailRedirectTo:location.href}});toast(error?errText(error):'ส่งลิงก์แล้ว เช็คอีเมล',6000)};return}
+  const {data,error}=await SB.from('docs').select('id,data,updated_at').eq('collection','fieldcheck').order('updated_at',{ascending:false});
+  if(error){$('#rv').innerHTML=`<div class="card">${esc(errText(error))}</div>`;return}
+  if(!data.length){$('#rv').innerHTML=`<div class="card">ยังไม่มีงานที่ส่งเข้ามา หรือบัญชี ${esc(se.user.email)} ยังไม่มีสิทธิ์ดู (ต้องเป็น Editor/Admin)</div>`;return}
+  const pick=new URLSearchParams(location.search).get('run')||data[0].id;
+  const R=(data.find(d=>d.id===pick)||data[0]).data;
+  const pub=id=>{const m=R.photos[id];return m&&m.path&&m.path!=='missing'?SB.storage.from('photos').getPublicUrl(m.path).data.publicUrl:''};
+  $('#rv').innerHTML=`<div class="card"><label class="field" style="margin:0"><span>งาน</span><select class="inp" id="run">${data.map(d=>`<option value="${esc(d.id)}" ${d.id===R.runId?'selected':''}>${esc(d.data.worker&&d.data.worker.name||d.data.by)} · ${esc(d.data.date)} · ส่ง ${esc(thDateTime(d.updated_at))}</option>`).join('')}</select></label>
+    <div class="row" style="margin-top:10px"><button class="btn grow" id="csv">ดาวน์โหลดเลขจดแจ้ง (CSV)</button></div></div><style>${REPORT_CSS.replace(/body\{[^}]*\}/,'')}</style><div>${reportBody(R,pub)}</div>`;
+  $('#run').onchange=e=>{const u=new URL(location.href);u.searchParams.set('run',e.target.value);location.href=u};
+  $('#csv').onclick=()=>download(`registration-numbers-${R.date}-${(R.worker.name||'').replace(/\s+/g,'_')}.csv`,new Blob([csvOf(R)],{type:'text/csv'}));
+}
+
+/* ===================== Start ===================== */
+(async()=>{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  await loadTargets();
+  render();
+  if(sb())SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&location.hash==='#/send')paintAcct()});
+})();
+</script>
+</body>
+</html>
