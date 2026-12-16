@@ -1,4 +1,4 @@
--- Market Shelf: roles and access requests.
+-- Research & Market Information: roles and access requests.
 -- Run once in Supabase > SQL Editor > New query, after setup.sql. Safe to run again.
 --
 -- Whoever signs in is added here as 'pending'. An Admin picks their role on the Admin page.

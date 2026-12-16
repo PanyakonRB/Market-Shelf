@@ -1,4 +1,4 @@
-# ทำให้เว็บ Market Shelf แก้ไขได้ (ใช้ Supabase ฟรี)
+# ทำให้เว็บ Research & Market Information แก้ไขได้ (ใช้ Supabase ฟรี)
 
 ทำครั้งเดียว ประมาณ 10 นาที
 

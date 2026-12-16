@@ -1,4 +1,4 @@
--- Market Shelf: lock the Event survey results page to Editors and Admins.
+-- Research & Market Information: lock the Event survey results page to Editors and Admins.
 -- Run once in Supabase > SQL Editor > New query, after setup.sql and roles.sql. Safe to run again.
 -- If setup.sql is ever run again, run this file again afterwards.
 --
