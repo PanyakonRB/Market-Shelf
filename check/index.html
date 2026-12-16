@@ -336,6 +336,9 @@ function renderHome(){
   let html=topbar('ตรวจตลาด',thDate(now));
   html+=`<main class="wrap"><h1>${esc(BRIEF.title)}</h1><div class="muted">${esc(BRIEF.sub)}</div>`;
   if(S.date!==ymd(new Date())&&S.created)html+=`<div class="card" style="border-color:#efc98a;background:var(--warn-bg)"><b>งานนี้เริ่มเมื่อ ${thDate(S.created)}</b><div class="sm">ถ้าเป็นงานรอบใหม่ ส่งข้อมูลรอบเก่าให้เรียบร้อยแล้วกด “เริ่มรอบใหม่” ด้านล่าง</div></div>`;
+  let J={};try{J=JSON.parse(localStorage.getItem('market-join-v1'))||{}}catch(e){}
+  if(J.f&&J.f.name&&!S.worker.name){S.worker.name=J.f.name;S.worker.phone=S.worker.phone||J.f.phone||'';save()}
+  html+=`<a class="card" href="join.html" style="display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none;${J.sentAt?'':'border-color:#efc98a;background:var(--warn-bg)'}"><div class="grow"><b>เอกสารสมัครงาน</b><div class="sm muted">ใบสมัคร · บัญชีรับเงิน · บัตรประชาชน · NDA · ลงชื่อ</div></div>${J.sentAt?'<span class="badge ok">ส่งแล้ว</span>':J.sig?'<span class="badge warn">เซ็นแล้ว ยังไม่ส่ง</span>':'<span class="badge bad">ทำก่อนเริ่มงาน</span>'}</a>`;
   html+=`<section class="card"><div class="sub" style="margin-top:0">ผู้ตรวจ</div>
     <label class="field"><span>ชื่อ-นามสกุล (จะพิมพ์ลงบนทุกรูป)</span><input class="inp ${nameOk?'':'bad'}" id="wname" value="${esc(S.worker.name)}" placeholder="เช่น สมหญิง ใจดี" autocomplete="name"></label>
     <label class="field"><span>เบอร์โทร</span><input class="inp" id="wphone" value="${esc(S.worker.phone)}" inputmode="tel" placeholder="08x-xxx-xxxx" autocomplete="tel"></label></section>`;

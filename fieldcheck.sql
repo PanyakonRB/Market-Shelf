@@ -13,10 +13,12 @@
 drop policy if exists "anyone can read" on public.docs;
 create policy "anyone can read" on public.docs for select
   using (
-    collection not in ('private','fieldcheck')
-    or public.my_role() in ('editor','admin')
-    or (collection = 'fieldcheck' and data->>'by' = lower(coalesce(auth.jwt()->>'email','')))
+    collection not in ('private','fieldcheck','staff')
+    or (collection in ('private','fieldcheck') and public.my_role() in ('editor','admin'))
+    or (collection = 'staff' and public.my_role() = 'admin')
+    or (collection in ('fieldcheck','staff') and data->>'by' = lower(coalesce(auth.jwt()->>'email','')))
   );
+-- (same rule as staff.sql, so running either file last keeps the hiring papers closed)
 
 -- 2. Writing: a checker writes only the records that carry their own email.
 drop policy if exists "checkers write own field checks" on public.docs;

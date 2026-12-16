@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a4a1c">
+<meta name="robots" content="noindex">
+<title>เอกสารสมัครงานตรวจตลาด</title>
+<link rel="icon" type="image/png" href="../img/logo-snake.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f6f4ee;--surface:#fff;--fg:#1d2216;--muted:#6a705e;--line:#e3e6da;--line2:#d3d8c7;--olive:#3a4a1c;--olive2:#55692c;
+  --ok-bg:#e4f1de;--ok:#2c6a28;--warn-bg:#fbefd8;--warn:#875700;--bad-bg:#fbe4e1;--bad:#b3261e;--sans:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(246,244,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.back{background:var(--surface);border:1px solid var(--line);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:inherit;text-decoration:none}
+.ttl{flex:1;min-width:0}.ttl b{display:block;font-size:17px;line-height:1.25}.ttl small{color:var(--muted);font-size:13px}
+h1{font-size:24px;line-height:1.25;margin:20px 0 4px}
+h2{font-size:18px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+h2 .n{width:28px;height:28px;border-radius:50%;background:#edf2e1;color:#3f5a1c;display:grid;place-items:center;font-size:14px;flex:none}
+section.done h2 .n{background:var(--ok);color:#fff}
+.muted{color:var(--muted)}.sm{font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid .full{grid-column:1/-1}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.field{display:block;margin:10px 0}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.field>span i{color:var(--bad);font-style:normal}
+.inp{width:100%;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px}
+.inp:focus{outline:2px solid var(--olive2);outline-offset:1px}
+.inp.bad{border-color:var(--bad);background:#fffafa}
+.hint{font-size:12px;color:var(--bad);margin-top:2px}
+textarea.inp{min-height:72px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--surface);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:500;text-decoration:none;color:inherit}
+.btn.pri{background:var(--olive);border-color:var(--olive);color:#fff}
+.btn.big{width:100%;min-height:56px;font-size:17px;font-weight:600;border-radius:14px}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.terms{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 14px;background:#fafaf6;font-size:14px}
+.terms h4{margin:12px 0 4px;font-size:15px}.terms ol,.terms ul{padding-left:20px;margin:4px 0}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:12px;background:#f8f9f3;border:1px solid var(--line);cursor:pointer}
+.agree input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--olive)}
+.photo{display:flex;gap:12px;align-items:center;margin-top:8px}
+.photo img{width:150px;border-radius:10px;border:1px solid var(--line)}
+.sigbox{position:relative;border:2px dashed var(--line2);border-radius:14px;background:#fff;touch-action:none;margin-top:8px}
+.sigbox canvas{display:block;width:100%;height:190px;border-radius:12px}
+.sigbox .ph{position:absolute;inset:0;display:grid;place-items:center;color:#b9bdae;pointer-events:none}
+.sigbox .line{position:absolute;left:24px;right:24px;bottom:44px;border-bottom:1px solid #d3d8c7;pointer-events:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.dock .wrap{display:flex;gap:10px}.dock .btn{flex:1}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:500}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2216;color:#fff;border-radius:12px;padding:10px 16px;z-index:20;max-width:calc(100% - 32px)}
+.busy{position:fixed;inset:0;z-index:35;background:rgba(255,255,255,.75);display:grid;place-items:center;font-weight:600}
+ul.todo{margin:6px 0;padding-left:20px;font-size:14px;color:var(--bad)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--olive2)}
+
+/* ---------- Printable document (A4) ---------- */
+.doc{background:#fff;color:#111;font-size:14px;line-height:1.6}
+.page{background:#fff;max-width:794px;margin:16px auto;padding:48px 56px;box-shadow:0 2px 16px rgba(0,0,0,.08);border-radius:4px}
+.page h3{text-align:center;font-size:19px;margin:0 0 2px}
+.page .c{text-align:center}.page .r{text-align:right}
+.page table.f{width:100%;border-collapse:collapse;margin:8px 0}
+.page table.f td{border:1px solid #bbb;padding:5px 8px;vertical-align:top}
+.page table.f td.k{width:32%;background:#f6f6f2;color:#444}
+.page ol,.page ul{padding-left:22px;margin:4px 0}
+.page .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;text-align:center}
+.page .sig img{height:64px;display:block;margin:0 auto -6px}
+.page .sig .ln{border-top:1px dotted #555;margin:0 12px;padding-top:4px}
+.page .blank{height:58px}
+.page .idimg{max-width:100%;max-height:420px;display:block;margin:12px auto;border:1px solid #ccc}
+.page .foot{font-size:11px;color:#777;margin-top:16px;border-top:1px solid #eee;padding-top:6px}
+@media(max-width:700px){.page{padding:24px 18px;margin:10px 0;box-shadow:none;border:1px solid var(--line)}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;padding:0}
+  .noprint,header.top,.dock{display:none!important}
+  .page{box-shadow:none;margin:0;padding:0;max-width:none;border:0;page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="file" type="file" accept="image/*" hidden>
+
+<script>
+/* ===================== ตั้งค่า (แก้ตรงนี้ก่อนส่งลิงก์ให้พาร์ทไทม์) ===================== */
+const JOB={
+  company:'',              // ชื่อผู้ว่าจ้าง (บริษัท/ร้าน/ชื่อบุคคล) เช่น 'บริษัท ตัวอย่าง จำกัด'
+  companyAddr:'',          // ที่อยู่ผู้ว่าจ้าง
+  contactName:'',          // ชื่อผู้ประสานงาน
+  contactPhone:'',         // เบอร์ผู้ประสานงาน
+  position:'พนักงานตรวจตลาด (พาร์ทไทม์ จ้างรายงาน)',
+  pay:'ตามอัตราที่ตกลงในบรีฟแต่ละงาน',                  // เช่น 'วันละ 800 บาท (5 ร้าน) รวมค่าเดินทาง'
+  payTerm:'โอนเข้าบัญชีที่ระบุภายใน 7 วัน หลังส่งงานครบและผ่านการตรวจ',
+  tax:'หักภาษี ณ ที่จ่ายตามที่กฎหมายกำหนด (ถ้ามี) และออกหนังสือรับรองการหักภาษีให้',
+  ndaYears:2,             // ห้ามเปิดเผยข้อมูลต่อไปอีกกี่ปีหลังจบงาน
+  keepYears:5             // เก็บข้อมูลส่วนบุคคลกี่ปี (เพื่อภาษี/บัญชี)
+};
+const BANKS=['กสิกรไทย','ไทยพาณิชย์','กรุงเทพ','กรุงไทย','กรุงศรีอยุธยา','ทหารไทยธนชาต (ttb)','ออมสิน','ธ.ก.ส.','อาคารสงเคราะห์','ซีไอเอ็มบี ไทย','ยูโอบี','เกียรตินาคินภัทร','แลนด์ แอนด์ เฮ้าส์','อื่นๆ'];
+</script>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=(v,w=180)=>v?esc(v):`<span style="display:inline-block;min-width:${w}px;border-bottom:1px dotted #555">&nbsp;</span>`;
+const thDate=ts=>new Date(ts).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+const thDT=ts=>new Date(ts).toLocaleString('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const REVIEW=new URLSearchParams(location.search).has('review');
+const CO=()=>JOB.company||'ผู้ว่าจ้าง';
+function toast(m,ms=3000){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,ms)}
+function busy(m){let b=$('.busy');if(!m){b&&b.remove();return}if(!b){b=document.createElement('div');b.className='busy';document.body.appendChild(b)}b.textContent=m}
+
+/* ---------- Saved on this phone until sent ---------- */
+const KEY='market-join-v1';
+const FIELDS=['name','nick','birth','idno','addrId','sameAddr','addrNow','phone','line','email','emName','emRel','emPhone','area','bank','bankOther','acctNo','acctName'];
+let D=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+D.v=1;D.f=D.f||{};D.ok=D.ok||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('เครื่องเต็ม บันทึกไม่ได้: '+e.message,6000)}}
+
+/* ---------- Checks ---------- */
+function thaiIdOk(v){const d=String(v).replace(/\D/g,'');if(d.length!==13)return false;let s=0;for(let i=0;i<12;i++)s+=+d[i]*(13-i);return (11-s%11)%10===+d[12]}
+const fmtId=v=>{const d=String(v).replace(/\D/g,'').slice(0,13);return [d.slice(0,1),d.slice(1,5),d.slice(5,10),d.slice(10,12),d.slice(12)].filter(Boolean).join('-')};
+const phoneOk=v=>/^0\d{8,9}$/.test(String(v).replace(/\D/g,''));
+const acctOk=v=>/^\d{10,15}$/.test(String(v).replace(/\D/g,''));
+const norm=s=>String(s||'').replace(/^(นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.|mr\.?|mrs\.?|ms\.?|miss)\s*/i,'').replace(/\s+/g,'').toLowerCase();
+function problems(){
+  const f=D.f,p=[];
+  if(!f.name||f.name.trim().split(/\s+/).length<2)p.push(['name','ชื่อ-นามสกุล']);
+  if(!f.birth)p.push(['birth','วันเกิด']);
+  if(!thaiIdOk(f.idno))p.push(['idno','เลขบัตรประชาชน (13 หลัก)']);
+  if(!f.addrId||f.addrId.length<15)p.push(['addrId','ที่อยู่ตามบัตรประชาชน']);
+  if(!f.sameAddr&&(!f.addrNow||f.addrNow.length<15))p.push(['addrNow','ที่อยู่ปัจจุบัน']);
+  if(!phoneOk(f.phone))p.push(['phone','เบอร์โทร']);
+  if(!f.emName||!phoneOk(f.emPhone))p.push(['emName','ผู้ติดต่อกรณีฉุกเฉิน']);
+  if(!f.bank||(f.bank==='อื่นๆ'&&!f.bankOther))p.push(['bank','ธนาคาร']);
+  if(!acctOk(f.acctNo))p.push(['acctNo','เลขบัญชี']);
+  if(!f.acctName)p.push(['acctName','ชื่อบัญชี']);
+  else if(f.name&&norm(f.acctName)!==norm(f.name))p.push(['acctName','ชื่อบัญชีต้องเป็นชื่อเดียวกับผู้สมัคร']);
+  if(!D.idImg)p.push(['idImg','รูปบัตรประชาชน']);
+  if(!D.ok.rules)p.push(['rules','ยอมรับรายละเอียดงานและข้อปฏิบัติ']);
+  if(!D.ok.nda)p.push(['nda','ยอมรับข้อตกลงรักษาความลับ (NDA)']);
+  if(!D.ok.pdpa)p.push(['pdpa','ยินยอมการใช้ข้อมูลส่วนบุคคล']);
+  return p;
+}
+</script>
+
+<script>
+/* ===================== Document text ===================== */
+function rulesHTML(){return `
+<h4>1. ลักษณะงาน</h4>
+<ol><li>ไปตรวจสินค้าที่ห้าง/ซูเปอร์มาร์เก็ตตามเส้นทางและเวลาที่${esc(CO())}กำหนด</li>
+<li>ถ่ายรูปชั้นวางสินค้า บันทึกว่าสินค้ามีวางขายหรือไม่ และถ่ายรูปฉลาก/จดเลขจดแจ้งของสินค้าที่ระบุ ผ่านหน้าเว็บตรวจตลาด</li>
+<li>รายการสินค้า ร้าน เวลา และวิธีถ่ายรูป จะ<b>บรีฟหลังเซ็นเอกสารนี้แล้ว</b> และอาจเปลี่ยนในแต่ละรอบงาน</li></ol>
+<h4>2. ค่าตอบแทน</h4>
+<ul><li>ค่าจ้าง: ${esc(JOB.pay)}</li><li>การจ่าย: ${esc(JOB.payTerm)}</li><li>ภาษี: ${esc(JOB.tax)}</li>
+<li>เป็นการจ้างทำงานรายครั้ง ผู้รับจ้างจัดเวลาและการเดินทางเองให้ทันตามบรีฟ</li></ul>
+<h4>3. ข้อปฏิบัติระหว่างทำงาน</h4>
+<ol><li>สแกนเริ่มงานและจบงานที่หน้าร้านจริงตามเวลาในบรีฟ ถ้าจะสายหรือไปไม่ได้ ให้แจ้งผู้ประสานงานทันที</li>
+<li>ใช้รูปที่ถ่ายสดในวันนั้นเท่านั้น ห้ามใช้รูปเก่า รูปจากอินเทอร์เน็ต หรือแก้ไขเวลา/ตำแหน่ง GPS</li>
+<li>ปฏิบัติตามกฎของห้าง ถ้าพนักงานร้านห้ามถ่าย ให้หยุดและบันทึกในหมายเหตุ ห้ามโต้เถียง</li>
+<li>ไม่ถ่ายใบหน้าลูกค้าหรือพนักงานโดยตั้งใจ ไม่กีดขวางทางเดิน</li>
+<li>ห้ามย้าย จัด เปิด หรือทำให้สินค้าเสียหาย และห้ามแนะนำตัวว่าเป็นพนักงานของห้างหรือของแบรนด์ใด</li>
+<li>แต่งกายสุภาพ ไม่สวมเสื้อที่มีโลโก้แบรนด์สินค้า</li>
+<li>ส่งข้อมูลให้ครบภายในวันทำงาน ข้อมูลต้องเป็นความจริง</li>
+<li>ถ้าพบว่าข้อมูลหรือรูปไม่เป็นความจริง ${esc(CO())}มีสิทธิ์ไม่จ่ายค่าจ้างของงานส่วนนั้นและยกเลิกการจ้างครั้งต่อไป</li></ol>`}
+function ndaHTML(){return `
+<p>ผู้รับจ้างจะได้รับหรือได้เห็นข้อมูลของ${esc(CO())}ระหว่างทำงาน จึงตกลงดังนี้</p>
+<h4>1. ข้อมูลลับ หมายถึง</h4>
+<ul><li>บรีฟงาน รายชื่อสินค้า ร้าน เส้นทาง และเหตุผลที่ตรวจ</li><li>รูปถ่าย ผลตรวจ เลขจดแจ้ง ราคา และข้อมูลทุกอย่างที่บันทึกในงาน</li>
+<li>ข้อมูลในเว็บ Market Shelf แผนการตลาด ข้อมูลคู่แข่ง และข้อมูลอื่นที่${esc(CO())}แจ้งว่าเป็นความลับ</li></ul>
+<h4>2. ผู้รับจ้างจะ</h4>
+<ol><li>ไม่เปิดเผย ไม่ส่งต่อ ไม่โพสต์ลงโซเชียลมีเดีย และไม่เล่าข้อมูลลับให้บุคคลอื่น รวมถึงเพื่อนหรือคนในครอบครัว</li>
+<li>ใช้ข้อมูลลับเพื่องานนี้เท่านั้น ไม่นำไปใช้รับงานให้บุคคลอื่นหรือแบรนด์อื่น</li>
+<li>ลบรูปและไฟล์งานออกจากมือถือ (รวมถึงอัลบั้มที่ถูกลบล่าสุดและคลาวด์) เมื่อส่งงานและ${esc(CO())}ยืนยันว่าได้รับครบแล้ว</li>
+<li>แจ้ง${esc(CO())}ทันทีถ้ารู้ว่าข้อมูลรั่วไหล หรือมีคนสอบถามเรื่องงานนี้</li></ol>
+<h4>3. ข้อยกเว้น</h4>
+<p>ไม่รวมข้อมูลที่เป็นสาธารณะอยู่แล้วโดยไม่ใช่ความผิดของผู้รับจ้าง หรือข้อมูลที่ต้องเปิดเผยตามคำสั่งศาลหรือกฎหมาย (ให้แจ้ง${esc(CO())}ก่อนถ้าทำได้)</p>
+<h4>4. ระยะเวลาและผล</h4>
+<p>ข้อตกลงนี้มีผลตั้งแต่วันที่ลงนาม ตลอดช่วงที่รับงาน และต่อไปอีก ${JOB.ndaYears} ปีหลังงานสุดท้าย ถ้าผู้รับจ้างผิดข้อตกลง ${esc(CO())}มีสิทธิ์ยกเลิกการจ้าง และเรียกร้องค่าเสียหายที่เกิดขึ้นจริงตามกฎหมาย</p>`}
+function pdpaHTML(){return `
+<p>${esc(CO())}เก็บข้อมูลส่วนบุคคลในเอกสารนี้ ได้แก่ ชื่อ วันเกิด เลขบัตรประชาชน ที่อยู่ เบอร์โทร ผู้ติดต่อฉุกเฉิน บัญชีธนาคาร สำเนาบัตรประชาชน ลายมือชื่อ และเวลา/ตำแหน่ง GPS ในรูปถ่ายระหว่างทำงาน</p>
+<ul><li><b>เพื่อ</b> ยืนยันตัวตน ทำสัญญาจ้าง ติดต่อ ตรวจสอบการทำงาน จ่ายค่าจ้าง และทำภาษี/บัญชี</li>
+<li><b>ไม่</b>ขายหรือส่งต่อให้บุคคลอื่น ยกเว้นธนาคาร (เพื่อโอนเงิน) และหน่วยงานรัฐตามที่กฎหมายกำหนด</li>
+<li>เก็บไว้ไม่เกิน ${JOB.keepYears} ปีหลังงานสุดท้าย แล้วลบหรือทำลาย</li>
+<li>ผู้รับจ้างขอดู ขอแก้ ขอให้ลบ หรือถอนความยินยอมได้ โดยติดต่อ ${esc(JOB.contactName||CO())}${JOB.contactPhone?' โทร '+esc(JOB.contactPhone):''} (ถ้าถอนความยินยอม อาจรับงานต่อไม่ได้)</li></ul>`}
+</script>
+
+<script>
+/* ===================== Form ===================== */
+function inp(k,label,o={}){
+  const v=D.f[k]??'';const req=o.req!==false;
+  return `<label class="field ${o.full?'full':''}"><span>${label}${req?' <i>*</i>':''}</span>${o.area?`<textarea class="inp" data-k="${k}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`:
+    `<input class="inp" data-k="${k}" value="${esc(v)}" type="${o.type||'text'}" ${o.im?`inputmode="${o.im}"`:''} ${o.ac?`autocomplete="${o.ac}"`:''} placeholder="${esc(o.ph||'')}">`}<div class="hint" data-h="${k}"></div></label>`;
+}
+function renderForm(){
+  const f=D.f,sent=D.sentAt;
+  let h=`<header class="top"><div class="wrap"><a class="back" href="./" aria-label="กลับ">‹</a><div class="ttl"><b>เอกสารสมัครงานตรวจตลาด</b><small>${esc(JOB.company||'กรอกและเซ็นบนมือถือได้เลย')}</small></div></div></header><main class="wrap">`;
+  h+=`<h1>สมัครงานตรวจตลาด</h1><div class="muted">กรอกข้อมูล แนบบัตรประชาชน อ่านข้อตกลง แล้วเซ็นชื่อท้ายหน้า ใช้เวลาประมาณ 5–10 นาที ข้อมูลเก็บในเครื่องนี้จนกว่าจะกดส่ง</div>`;
+  if(sent)h+=`<div class="card" style="background:var(--ok-bg);border-color:#bcdcb3"><b>ส่งเอกสารแล้ว ${thDT(sent)}</b><div class="sm">ถ้าแก้ข้อมูล ต้องเซ็นและส่งใหม่อีกครั้ง</div></div>`;
+  h+=`<section class="card" data-sec="1"><h2><span class="n">1</span>ข้อมูลผู้สมัคร</h2><div class="grid">
+    ${inp('name','ชื่อ-นามสกุล (ตามบัตรประชาชน)',{full:1,ph:'นางสาว สมหญิง ใจดี',ac:'name'})}
+    ${inp('nick','ชื่อเล่น',{req:false})}${inp('birth','วันเกิด',{type:'date'})}
+    ${inp('idno','เลขบัตรประชาชน 13 หลัก',{full:1,im:'numeric',ph:'x-xxxx-xxxxx-xx-x'})}
+    ${inp('addrId','ที่อยู่ตามบัตรประชาชน',{full:1,area:1,ph:'บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์'})}
+    <label class="agree full" style="margin-top:0"><input type="checkbox" data-k="sameAddr" ${f.sameAddr?'checked':''}><span>ที่อยู่ปัจจุบันเหมือนที่อยู่ตามบัตร</span></label>
+    ${f.sameAddr?'':inp('addrNow','ที่อยู่ปัจจุบัน (ที่ติดต่อได้)',{full:1,area:1})}
+    ${inp('phone','เบอร์โทร',{im:'tel',ac:'tel',ph:'08x-xxx-xxxx'})}${inp('line','LINE ID',{req:false})}
+    ${inp('email','อีเมล',{type:'email',im:'email',ac:'email',req:false,full:1})}
+    ${inp('emName','ผู้ติดต่อกรณีฉุกเฉิน (ชื่อ)')}${inp('emRel','ความสัมพันธ์',{req:false,ph:'เช่น แม่ พี่สาว'})}
+    ${inp('emPhone','เบอร์ผู้ติดต่อฉุกเฉิน',{im:'tel'})}${inp('area','ย่าน/วันที่สะดวกรับงาน',{req:false,ph:'เช่น บางกะปิ ลาดกระบัง · เสาร์-อาทิตย์'})}
+  </div></section>`;
+  h+=`<section class="card" data-sec="2"><h2><span class="n">2</span>บัญชีรับค่าจ้าง</h2><div class="sm muted">ต้องเป็นบัญชีชื่อเดียวกับผู้สมัคร</div><div class="grid">
+    <label class="field"><span>ธนาคาร <i>*</i></span><select class="inp" data-k="bank"><option value="">เลือกธนาคาร</option>${BANKS.map(b=>`<option ${f.bank===b?'selected':''}>${b}</option>`).join('')}</select><div class="hint" data-h="bank"></div></label>
+    ${f.bank==='อื่นๆ'?inp('bankOther','ชื่อธนาคาร'):'<div></div>'}
+    ${inp('acctNo','เลขที่บัญชี',{im:'numeric',ph:'xxx-x-xxxxx-x'})}${inp('acctName','ชื่อบัญชี',{ph:'ตามหน้าสมุดบัญชี'})}
+  </div>
+  <div class="sub sm muted" style="margin-top:6px">รูปหน้าสมุดบัญชี (ไม่บังคับ ช่วยให้โอนไม่ผิด)</div>
+  ${photoBlock('bookImg','ถ่ายหน้าสมุดบัญชี')}</section>`;
+  h+=`<section class="card" data-sec="3"><h2><span class="n">3</span>แนบสำเนาบัตรประชาชน</h2>
+    <div class="sm muted">ถ่ายด้านหน้าบัตรให้ชัด เห็นครบทั้งใบ ระบบจะพิมพ์ข้อความ “ใช้สมัครงานตรวจตลาดกับ${esc(CO())}เท่านั้น” คาดบนรูปให้อัตโนมัติ เพื่อกันการนำไปใช้อย่างอื่น</div>
+    ${photoBlock('idImg','ถ่ายบัตรประชาชน',true)}</section>`;
+  h+=`<section class="card" data-sec="4"><h2><span class="n">4</span>รายละเอียดงานและข้อปฏิบัติ</h2><div class="terms">${rulesHTML()}</div>
+    <label class="agree"><input type="checkbox" data-ok="rules" ${D.ok.rules?'checked':''}><span>ข้าพเจ้าอ่านและเข้าใจรายละเอียดงานและข้อปฏิบัติ และจะปฏิบัติตาม</span></label></section>`;
+  h+=`<section class="card" data-sec="5"><h2><span class="n">5</span>ข้อตกลงรักษาความลับ (NDA)</h2><div class="terms">${ndaHTML()}</div>
+    <label class="agree"><input type="checkbox" data-ok="nda" ${D.ok.nda?'checked':''}><span>ข้าพเจ้ายอมรับว่าจะไม่นำข้อมูลลับของ${esc(CO())}ไปเผยแพร่หรือใช้เพื่อประโยชน์อื่น</span></label></section>`;
+  h+=`<section class="card" data-sec="6"><h2><span class="n">6</span>ความยินยอมใช้ข้อมูลส่วนบุคคล (PDPA)</h2><div class="terms">${pdpaHTML()}</div>
+    <label class="agree"><input type="checkbox" data-ok="pdpa" ${D.ok.pdpa?'checked':''}><span>ข้าพเจ้ายินยอมให้${esc(CO())}เก็บและใช้ข้อมูลส่วนบุคคลและสำเนาบัตรประชาชนตามวัตถุประสงค์ข้างต้น</span></label></section>`;
+  h+=`<section class="card" data-sec="7"><h2><span class="n">7</span>ลงลายมือชื่อ</h2><div id="sigarea"></div></section>`;
+  h+=`<section class="card"><b>ส่งเอกสาร</b><div id="send"></div></section></main>`;
+  h+=`<div class="dock"><div class="wrap"><a class="btn" href="#doc">ดูเอกสาร / PDF</a><button class="btn pri" id="gosend">ส่งเอกสาร</button></div></div>`;
+  $('#app').innerHTML=h;
+  bindForm();paintSig();paintSend();validate(false);
+}
+function photoBlock(k,label,req){
+  return `<div class="photo" data-ph="${k}">${D[k]?`<img src="${D[k]}" alt=""><div><button class="btn sm" data-shot="${k}">ถ่ายใหม่</button>${req?'':` <button class="btn sm" data-rm="${k}">ลบ</button>`}</div>`:`<button class="btn" data-shot="${k}">📷 ${label}</button>`}</div>${req?'<div class="hint" data-h="'+k+'"></div>':''}`;
+}
+function changed(){if(D.sig){D.sig=null;D.signedAt=0;paintSig();toast('แก้ข้อมูลหลังเซ็น กรุณาเซ็นชื่อใหม่')}D.sentAt=0;save()}
+function bindForm(){
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    const ev=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
+    el.addEventListener(ev,()=>{
+      D.f[k]=el.type==='checkbox'?el.checked:el.value;changed();
+      if(k==='sameAddr'||k==='bank'){const y=scrollY;renderForm();scrollTo(0,y);return}
+      validate(false,k);
+    });
+    el.addEventListener('blur',()=>{
+      if(k==='idno'){el.value=D.f.idno=fmtId(el.value);save()}
+      validate(true,k);
+    });
+  });
+  document.querySelectorAll('[data-ok]').forEach(el=>el.onchange=()=>{D.ok[el.dataset.ok]=el.checked;changed();validate(false)});
+  document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>takePhoto(b.dataset.shot));
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{delete D[b.dataset.rm];changed();const y=scrollY;renderForm();scrollTo(0,y)});
+  $('#gosend').onclick=()=>{$('#send').scrollIntoView({behavior:'smooth',block:'center'})};
+}
+function validate(show,only){
+  // show=true: point out problems (all, or just `only`). show=false: only clear hints that are now fixed.
+  const p=problems(),bad=new Set(p.map(x=>x[0]));
+  document.querySelectorAll('[data-h]').forEach(hn=>{
+    const k=hn.dataset.h;if(only&&k!==only)return;
+    const it=p.find(x=>x[0]===k),el=document.querySelector(`[data-k="${k}"]`);
+    if(!it){hn.textContent='';el&&el.classList.remove('bad')}
+    else if(show){hn.textContent=it[1];el&&el.classList.add('bad')}
+  });
+  const secs={1:['name','birth','idno','addrId','addrNow','phone','emName'],2:['bank','bankOther','acctNo','acctName'],3:['idImg'],4:['rules'],5:['nda'],6:['pdpa'],7:['sig']};
+  if(!D.sig)bad.add('sig');
+  // The signature pad appears as soon as everything is filled in (and the to-do list shrinks as you go).
+  const key=p.map(x=>x[0]).join();if(!D.sig&&key!==validate.last){validate.last=key;paintSig()}
+  for(const [n,ks] of Object.entries(secs)){const sec=document.querySelector(`[data-sec="${n}"]`);if(sec)sec.classList.toggle('done',!ks.some(k=>bad.has(k)))}
+  return p;
+}
+
+/* ---------- Photos (ID card gets a "for this purpose only" overlay burned in) ---------- */
+function takePhoto(k){
+  const inpEl=$('#file');inpEl.value='';
+  inpEl.onchange=async()=>{const file=inpEl.files[0];if(!file)return;busy('กำลังเตรียมรูป…');
+    try{D[k]=await prepImage(file,k==='idImg'?`ใช้สมัครงานตรวจตลาดกับ${CO()}เท่านั้น · ${thDate(Date.now())}`:'');changed();const y=scrollY;renderForm();scrollTo(0,y)}
+    catch(e){toast('ใช้รูปนี้ไม่ได้: '+e.message,5000)}finally{busy(false)}};
+  inpEl.click();
+}
+async function prepImage(file,mark){
+  let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('เปิดรูปไม่ได้'));i.src=URL.createObjectURL(file)})}
+  const k=Math.min(1,1400/Math.max(img.width,img.height)),W=Math.round(img.width*k),H=Math.round(img.height*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0,W,H);
+  if(mark){
+    const fs=Math.round(Math.max(W,H)*0.03);g.save();g.translate(W/2,H/2);g.rotate(-Math.atan2(H,W));
+    g.font=`600 ${fs}px "IBM Plex Sans Thai",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    const diag=Math.hypot(W,H);
+    for(let y=-diag/2;y<diag/2;y+=fs*3.2){g.fillStyle='rgba(200,20,20,.38)';g.fillText(mark,0,y,diag*0.95)}
+    g.restore();
+  }
+  return c.toDataURL('image/jpeg',0.8);
+}
+
+/* ---------- Signature pad ---------- */
+function paintSig(){
+  const a=$('#sigarea');if(!a)return;
+  if(D.sig){a.innerHTML=`<div class="sm muted">เซ็นเมื่อ ${thDT(D.signedAt)} · ลายเซ็นนี้ใช้กับใบสมัคร ข้อปฏิบัติ NDA และความยินยอม PDPA</div><img src="${D.sig}" alt="ลายเซ็น" style="height:110px;margin:8px 0;border-bottom:1px dotted #999"><div><button class="btn sm" id="resign">เซ็นใหม่</button></div>`;
+    $('#resign').onclick=()=>{D.sig=null;D.signedAt=0;D.sentAt=0;save();paintSig();validate(false)};return}
+  const p=problems();
+  if(p.length){a.innerHTML=`<div class="sm muted">กรอกให้ครบก่อนเซ็น ยังขาด:</div><ul class="todo">${p.map(x=>`<li>${esc(x[1])}</li>`).join('')}</ul><button class="btn sm" id="chk">ตรวจอีกครั้ง</button>`;
+    $('#chk').onclick=()=>{validate(true);paintSig();const first=document.querySelector('.inp.bad');if(first)first.scrollIntoView({behavior:'smooth',block:'center'})};return}
+  a.innerHTML=`<div class="sm muted">เซ็นชื่อด้วยนิ้วในกรอบด้านล่าง การเซ็นถือว่าข้าพเจ้า <b>${esc(D.f.name)}</b> ยืนยันว่าข้อมูลเป็นความจริง และยอมรับข้อ 4–6</div>
+    <div class="sigbox"><canvas id="pad"></canvas><div class="line"></div><div class="ph" id="ph">เซ็นชื่อตรงนี้</div></div>
+    <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="clr">ล้าง</button><button class="btn pri" style="flex:1" id="okSig">ยืนยันลายเซ็น</button></div>`;
+  const cv=$('#pad'),r=cv.getBoundingClientRect(),dpr=Math.max(2,devicePixelRatio||1);
+  cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';g.strokeStyle='#14306e';
+  let drawing=false,last=null,ink=0;
+  const pt=e=>{const b=cv.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top,p:e.pressure||0.5}};
+  cv.onpointerdown=e=>{drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId);$('#ph').hidden=true};
+  cv.onpointermove=e=>{if(!drawing)return;const q=pt(e);g.lineWidth=1.6+q.p*2.4;g.beginPath();g.moveTo(last.x,last.y);g.lineTo(q.x,q.y);g.stroke();ink+=Math.hypot(q.x-last.x,q.y-last.y);last=q};
+  cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
+  $('#clr').onclick=()=>{g.clearRect(0,0,cv.width,cv.height);ink=0;$('#ph').hidden=false};
+  $('#okSig').onclick=()=>{if(ink<80)return toast('ลายเซ็นสั้นเกินไป เซ็นใหม่อีกครั้ง');
+    D.sig=trim(cv);D.signedAt=Date.now();D.sentAt=0;save();paintSig();validate(false);paintSend();toast('บันทึกลายเซ็นแล้ว')};
+}
+function trim(cv){const g=cv.getContext('2d'),{width:w,height:h}=cv,d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const m=12,o=document.createElement('canvas');o.width=x1-x0+m*2;o.height=y1-y0+m*2;o.getContext('2d').drawImage(cv,x0-m,y0-m,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
+</script>
+
+<script>
+/* ===================== Printable document ===================== */
+function docHTML(R){
+  const f=R.f,date=R.signedAt?thDate(R.signedAt):thDate(Date.now());
+  const sig=R.sig?`<img src="${R.sig}" alt="">`:'<div class="blank"></div>';
+  const signBlock=title=>`<div class="sig"><div>${sig}<div class="ln">(${esc(f.name||'')})<br>${title}<br>วันที่ ${date}</div></div><div><div class="blank"></div><div class="ln">(${blank(JOB.contactName,140)})<br>ผู้แทน${esc(CO())}<br>วันที่ ${blank('',120)}</div></div></div>`;
+  const foot=`<div class="foot">ลงนามอิเล็กทรอนิกส์ผ่านหน้าเว็บ ${R.signedAt?thDT(R.signedAt):'(ยังไม่เซ็น)'}${R.by?' · บัญชี '+esc(R.by):''} · เลขอ้างอิง ${esc(R.ref||'-')}</div>`;
+  const row=(k,v)=>`<tr><td class="k">${k}</td><td>${v?esc(v):'-'}</td></tr>`;
+  const bank=f.bank==='อื่นๆ'?f.bankOther:f.bank;
+  const head=`<div class="r sm">${esc(JOB.company||'')}${JOB.companyAddr?'<br>'+esc(JOB.companyAddr):''}</div>`;
+  return `<div class="doc">
+  <div class="page">${head}<h3>ใบสมัครงาน</h3><div class="c">ตำแหน่ง ${esc(JOB.position)}</div>
+    <table class="f">${row('ชื่อ-นามสกุล',f.name)}${row('ชื่อเล่น',f.nick)}${row('วันเกิด',f.birth?thDate(f.birth):'')}${row('เลขบัตรประชาชน',f.idno)}
+    ${row('ที่อยู่ตามบัตรประชาชน',f.addrId)}${row('ที่อยู่ปัจจุบัน',f.sameAddr?'ตามบัตรประชาชน':f.addrNow)}${row('เบอร์โทร',f.phone)}${row('LINE ID',f.line)}${row('อีเมล',f.email)}
+    ${row('ผู้ติดต่อฉุกเฉิน',[f.emName,f.emRel&&'('+f.emRel+')',f.emPhone].filter(Boolean).join(' '))}${row('ย่าน/วันที่สะดวก',f.area)}</table>
+    <b>บัญชีรับค่าจ้าง</b><table class="f">${row('ธนาคาร',bank)}${row('เลขที่บัญชี',f.acctNo)}${row('ชื่อบัญชี',f.acctName)}</table>
+    <p>ข้าพเจ้าขอรับรองว่าข้อมูลข้างต้นเป็นความจริง และยินยอมให้โอนค่าจ้างเข้าบัญชีนี้ หากบัญชีผิดเพราะข้อมูลที่ข้าพเจ้าให้ ข้าพเจ้าจะแจ้งแก้ไขเอง</p>
+    ${signBlock('ผู้สมัคร')}${foot}</div>
+  <div class="page">${head}<h3>รายละเอียดงานและข้อปฏิบัติ</h3>${rulesHTML()}<p>ข้าพเจ้าอ่านและเข้าใจรายละเอียดงานและข้อปฏิบัติข้างต้น และจะปฏิบัติตาม</p>${signBlock('ผู้รับจ้าง')}${foot}</div>
+  <div class="page">${head}<h3>ข้อตกลงรักษาความลับ</h3><div class="c">(Non-Disclosure Agreement)</div>
+    <p>ทำขึ้นระหว่าง ${blank(JOB.company,200)} (“${esc(CO())}”) กับ ${esc(f.name||'')} เลขบัตรประชาชน ${esc(f.idno||'')} (“ผู้รับจ้าง”) เมื่อวันที่ ${date}</p>${ndaHTML()}${signBlock('ผู้รับจ้าง')}${foot}</div>
+  <div class="page">${head}<h3>หนังสือให้ความยินยอมเก็บและใช้ข้อมูลส่วนบุคคล</h3>${pdpaHTML()}<p>ข้าพเจ้า ${esc(f.name||'')} ยินยอมตามข้างต้น</p>${signBlock('ผู้ให้ความยินยอม')}${foot}</div>
+  <div class="page">${head}<h3>สำเนาบัตรประจำตัวประชาชน</h3>
+    ${R.idImg?`<img class="idimg" src="${R.idImg}" alt="บัตรประชาชน">`:'<p class="c">(ยังไม่ได้แนบ)</p>'}
+    <p class="c">รับรองสำเนาถูกต้อง ใช้สมัครงานตรวจตลาดกับ${esc(CO())}เท่านั้น</p>
+    <div class="sig" style="grid-template-columns:1fr"><div>${sig}<div class="ln" style="max-width:300px;margin:0 auto">(${esc(f.name||'')})</div></div></div>
+    ${R.bookImg?`<h3 style="margin-top:24px">หน้าสมุดบัญชี</h3><img class="idimg" src="${R.bookImg}" alt="สมุดบัญชี">`:''}${foot}</div>
+  </div>`;
+}
+function renderDoc(R,back){
+  $('#app').innerHTML=`<header class="top noprint"><div class="wrap"><a class="back" href="${back||'#'}" aria-label="กลับ">‹</a><div class="ttl"><b>เอกสาร ${esc(R.f.name||'')}</b><small>${R.sig?'เซ็นแล้ว '+thDT(R.signedAt):'ยังไม่เซ็น (ฉบับร่าง)'}</small></div><button class="btn sm pri" onclick="print()">พิมพ์ / บันทึก PDF</button></div></header>
+    <div class="noprint wrap sm muted" style="padding-top:10px">บนมือถือ กด “พิมพ์ / บันทึก PDF” แล้วเลือก “บันทึกเป็น PDF” (iPhone: แชร์ → บันทึกไปยังไฟล์)</div>${docHTML(R)}`;
+  scrollTo(0,0);
+}
+</script>
+
+<script>
+/* ===================== Sending (private bucket, Admins only) ===================== */
+let SB=null;
+function sb(){if(SB)return SB;const c=window.MS_SUPABASE;if(!c||!c.url||!c.anonKey||!window.supabase)return null;SB=window.supabase.createClient(c.url,c.anonKey);return SB}
+async function session(){const c=sb();if(!c)return null;return (await c.auth.getSession()).data.session}
+const toBlob=u=>fetch(u).then(r=>r.blob());
+function errText(e){const m=String(e&&e.message||e);if(/row-level security|policy|permission|403|bucket/i.test(m))return 'ระบบยังไม่เปิดรับเอกสาร ให้หัวหน้างานรันไฟล์ staff.sql ใน Supabase ก่อน ('+m+')';if(/fetch|network|Failed/i.test(m))return 'ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง';return m}
+async function paintSend(){
+  const box=$('#send');if(!box)return;
+  if(!D.sig){box.innerHTML='<div class="sm muted">เซ็นชื่อในข้อ 7 ก่อน แล้วปุ่มส่งจะขึ้นตรงนี้</div>';return}
+  if(!sb()){box.innerHTML=`<div class="sm muted">ตอนนี้ต่อระบบส่งไม่ได้ (เช็คอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่) หรือกด “ดูเอกสาร / PDF” บันทึกเป็น PDF แล้วส่งให้ผู้ประสานงานทาง LINE</div>`;return}
+  const se=await session();
+  if(!se){box.innerHTML=`<div class="sm muted">ยืนยันอีเมลก่อนส่ง (ใช้อีเมลเดียวกับที่จะใช้ส่งงานตรวจตลาด) ระบบจะส่งลิงก์ไปที่อีเมล กดลิงก์บนมือถือเครื่องนี้ ข้อมูลที่กรอกไม่หาย</div>
+    <label class="field"><span>อีเมล</span><input class="inp" id="em" type="email" inputmode="email" value="${esc(D.f.email||'')}"></label><button class="btn pri big" id="otp">ส่งลิงก์ยืนยันอีเมล</button>`;
+    $('#otp').onclick=async()=>{const em=$('#em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast('ใส่อีเมลให้ถูกต้อง');
+      busy('กำลังส่งลิงก์…');const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname+'#send'}});busy(false);
+      if(error)return toast(errText(error),6000);box.innerHTML=`<b>ส่งลิงก์ไปที่ ${esc(em)} แล้ว</b><div class="sm muted">เปิดอีเมลบนเครื่องนี้แล้วกดลิงก์ (ดูโฟลเดอร์ Spam ด้วย)</div>`};return}
+  box.innerHTML=`<div class="sm muted">ส่งในชื่อ ${esc(se.user.email)} · เอกสารและรูปบัตรเก็บในที่เก็บส่วนตัว เปิดดูได้เฉพาะ Admin</div>
+    <button class="btn pri big" style="margin-top:10px" id="go">${D.sentAt?'ส่งอีกครั้ง':'ส่งเอกสาร'}</button>`;
+  $('#go').onclick=async()=>{
+    if(problems().length)return toast('ข้อมูลยังไม่ครบ');
+    busy('กำลังส่งเอกสาร…');
+    try{
+      const email=se.user.email.toLowerCase();
+      try{const {data}=await SB.from('editors').select('email').eq('email',email).maybeSingle();if(!data)await SB.from('editors').insert({email,role:'pending'})}catch(e){}
+      const stamp=Date.now(),files={};
+      for(const k of ['idImg','bookImg','sig']){if(!D[k])continue;const path=`${email}/${stamp}-${k}.${k==='sig'?'png':'jpg'}`;
+        const {error}=await SB.storage.from('staff-docs').upload(path,await toBlob(D[k]),{contentType:k==='sig'?'image/png':'image/jpeg'});if(error)throw error;files[k]=path}
+      D.ref=D.ref||('J'+stamp.toString(36).toUpperCase());
+      const rec={by:email,f:D.f,ok:D.ok,signedAt:D.signedAt,ref:D.ref,files,job:JOB,sentAt:stamp,ua:navigator.userAgent};
+      const {error}=await SB.from('docs').upsert({collection:'staff',id:email,data:rec,updated_at:new Date().toISOString()});if(error)throw error;
+      D.sentAt=stamp;save();toast('ส่งเอกสารเรียบร้อย ✓ รอผู้ประสานงานบรีฟงาน',5000);renderForm();
+    }catch(e){toast(errText(e),8000)}finally{busy(false)}
+  };
+}
+
+/* ===================== Admin review (?review) ===================== */
+async function renderReview(){
+  $('#app').innerHTML=`<header class="top"><div class="wrap"><div class="ttl"><b>เอกสารพนักงาน</b><small>เฉพาะ Admin</small></div><a class="btn sm" href="./?review">ผลตรวจตลาด</a></div></header><main class="wrap" id="rv"><div class="card muted">กำลังโหลด…</div></main>`;
+  if(!sb())return $('#rv').innerHTML='<div class="card">เชื่อม Supabase ไม่ได้</div>';
+  const se=await session();
+  if(!se){$('#rv').innerHTML=`<div class="card"><b>เข้าสู่ระบบ</b><label class="field"><span>อีเมล (Admin)</span><input class="inp" id="em" type="email"></label><button class="btn pri big" id="otp">ส่งลิงก์เข้าสู่ระบบ</button></div>`;
+    $('#otp').onclick=async()=>{const {error}=await SB.auth.signInWithOtp({email:$('#em').value.trim(),options:{emailRedirectTo:location.href}});toast(error?errText(error):'ส่งลิงก์แล้ว เช็คอีเมล',6000)};return}
+  const {data,error}=await SB.from('docs').select('id,data,updated_at').eq('collection','staff').order('updated_at',{ascending:false});
+  if(error)return $('#rv').innerHTML=`<div class="card">${esc(errText(error))}</div>`;
+  const list=data||[];
+  if(!list.length)return $('#rv').innerHTML=`<div class="card">ยังไม่มีเอกสาร หรือบัญชี ${esc(se.user.email)} ไม่ใช่ Admin</div>`;
+  const pick=new URLSearchParams(location.search).get('who');
+  if(pick){const d=list.find(x=>x.id===pick);if(d){busy('กำลังโหลดรูป…');const R={...d.data};
+      for(const [k,p] of Object.entries(R.files||{})){const {data:s}=await SB.storage.from('staff-docs').createSignedUrl(p,600);if(s)R[k]=s.signedUrl}
+      busy(false);const back=new URL(location.href);back.searchParams.delete('who');renderDoc(R,back.pathname+back.search);return}}
+  $('#rv').innerHTML=list.map(d=>{const r=d.data,f=r.f||{};const u=new URL(location.href);u.searchParams.set('who',d.id);
+    return `<a class="card" style="display:block;color:inherit;text-decoration:none" href="${u.pathname+u.search}"><b>${esc(f.name)}</b> ${f.nick?'('+esc(f.nick)+')':''}
+      <div class="sm muted">${esc(f.phone)} · ${esc(r.by)} · ส่ง ${thDT(r.sentAt)}</div>
+      <div class="sm">${esc(f.bank==='อื่นๆ'?f.bankOther:f.bank)} ${esc(f.acctNo)} · ${r.ok&&r.ok.nda&&r.ok.rules&&r.ok.pdpa?'<span class="badge ok">ยอมรับครบ</span>':'<span class="badge bad">ยอมรับไม่ครบ</span>'}</div></a>`}).join('');
+}
+
+/* ===================== Start ===================== */
+function route(){
+  if(REVIEW)return renderReview();
+  if(location.hash==='#doc')return renderDoc({...D,f:D.f},'#');
+  renderForm();
+  if(location.hash==='#send')setTimeout(()=>$('#send')&&$('#send').scrollIntoView({block:'center'}),200);
+}
+window.addEventListener('hashchange',route);
+route();
+if(sb())SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!REVIEW)paintSend()});
+</script>
+</body>
+</html>
