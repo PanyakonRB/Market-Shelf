@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Research &amp; Market Information · Shelf Survey 2026</title>
-<meta name="description" content="Personal-care shelf survey 2026: catalog of 722 products, competitor trends, project board and event survey results.">
+<meta name="description" content="Personal-care shelf survey 2026: catalog of about 300 products, competitor trends, project board and event survey results.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Research &amp; Market Information">
 <meta property="og:title" content="Research &amp; Market Information · Shelf Survey 2026">
-<meta property="og:description" content="Personal-care shelf survey 2026: catalog of 722 products, competitor trends, project board and event survey results.">
+<meta property="og:description" content="Personal-care shelf survey 2026: catalog of about 300 products, competitor trends, project board and event survey results.">
 <meta property="og:url" content="https://panyakonrb.github.io/Market-Shelf/">
 <meta property="og:image" content="https://panyakonrb.github.io/Market-Shelf/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -605,6 +605,15 @@ header nav.tabs{flex-shrink:1}
 }
 @media (max-width:430px){html header .logo b{display:none}}
 .trend-stage{margin-top:28px}
+/* the brand films sit after the data, a little smaller */
+.film .stage{max-width:760px;margin-top:8px;margin-bottom:48px}
+html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#audit"]{display:none}
+.hlpend{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.hlpend summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}
+.hlpend p{margin:8px 0}
+.hlpend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 20px}
+.hlpend li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line)}
+.hlpend li .links a{font-size:12px;margin-right:8px}
 </style>
 
 <header>
@@ -719,17 +728,15 @@ function catalog(){
   $('#app').innerHTML=`
   <section class="hero wrap">
     <h1>Explore products and<br>competitor trends</h1>
-    <p>Browse ${fmt(PR.length)} surveyed items by brand or category, with sizes, packs, reference prices and sources.</p>
+    <p>Browse ${fmt(GROUPS.length)} products (${fmt(PR.length)} sizes and packs) by brand or category, with reference prices and sources.</p>
     <form class="hsearch" id="hs" role="search">${ICON_SEARCH}<input id="hq" type="search" placeholder="Search for a product, brand or size" aria-label="Search the catalog" value="${esc(st.q)}"><button class="btn" type="submit">Search</button></form>
     <div class="hcta"><button class="btn" type="button" id="cta-cool">Browse cooling powder</button><a class="btn ghost" href="#market">Open market overview</a></div>
-    <div class="stage"><div class="device"><video id="hv" muted loop playsinline controls preload="metadata" poster="media/ad-cover.webp" aria-label="Snake Brand cooling powder film"><source src="media/snake-brand-ad.mp4" type="video/mp4"></video></div>
-      <div class="stage-cap">The cooling powder collection</div></div>
   </section>
   <div class="wrap" id="catalog-top">
     <div class="catbar" id="catbar" role="group" aria-label="Categories"></div>
     <div class="catalog">
       <aside class="side"><h4>Categories</h4><div class="cats" id="side"></div>
-        <div class="src"><b>Data source</b>2026 personal care shelf survey, Thailand · ${fmt(BASE.length)} rows · reviewed November 2026</div></aside>
+        <div class="src"><b>Data source</b>2026 personal care shelf survey, Thailand · ${fmt(GROUPS.length)} products in ${fmt(PR.length)} sizes and packs, from ${fmt(BASE.length)} survey rows · reviewed November 2026</div></aside>
       <div>
         <div class="tool"><div class="seg" id="types" role="group" aria-label="Packaging">${[['all','All packaging'],['single','Single item'],['pack','Pack'],['refill','Refill']].map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('')}</div>
           <a class="btn ghost sm" id="tosum" href="#packs" title="Every size and pack on one page, with photo and FDA no. status"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>Pack summary</a>
@@ -742,7 +749,10 @@ function catalog(){
         <nav class="pager" id="pager" aria-label="Pages"></nav>
       </div>
     </div>
-  </div>`;
+  </div>
+  <div class="wrap film">
+    <div class="stage"><div class="device"><video id="hv" muted loop playsinline controls preload="metadata" poster="media/ad-cover.webp" aria-label="Snake Brand cooling powder film"><source src="media/snake-brand-ad.mp4" type="video/mp4"></video></div>
+      <div class="stage-cap">The cooling powder collection</div></div></div>`;
   $('#info').value=st.info; $('#sort').value=st.sort;
   const v=$('#hv');
   if(matchMedia('(prefers-reduced-motion: no-preference)').matches){v.autoplay=true;v.play().catch(()=>{})}
@@ -826,7 +836,7 @@ function draw(){
   list.sort(S[st.sort]||S.featured);
   const pages=Math.max(1,Math.ceil(list.length/PER)); st.page=Math.min(Math.max(1,st.page),pages);
   const from=(st.page-1)*PER, shown=list.slice(from,from+PER);
-  {const qq=st.q.trim();const P=qq?parseQ(qq):null;const lab=P&&(P.brands.size||P.cats.size)?(Q_LOOSE?' · No exact match for “'+P.rest+'”, showing all '+qLabel({...P,rest:''}):' · Searching for: '+qLabel(P)):'';$('#count').textContent=(list.length?`Showing ${from+1}–${from+shown.length} of ${fmt(list.length)} items`:'No items')+lab;}
+  {const qq=st.q.trim();const P=qq?parseQ(qq):null;const lab=P&&(P.brands.size||P.cats.size)?(Q_LOOSE?' · No exact match for “'+P.rest+'”, showing all '+qLabel({...P,rest:''}):' · Searching for: '+qLabel(P)):'';$('#count').textContent=(list.length?`Showing ${from+1}–${from+shown.length} of ${fmt(list.length)} products`:'No products')+lab;}
   $('#grid').innerHTML=shown.length?shown.map(g=>{
     const chips=g.rows.slice(0,6).map(r=>`<span class="chip">${esc(sizeLabel(r))}</span>`).join('')+(g.rows.length>6?`<span class="chip">+${g.rows.length-6}</span>`:'');
     return`<button class="card" data-k="${esc(g.key)}">
@@ -920,22 +930,25 @@ function trends(){
   if(!years.includes(lYear))lYear=years[0]||'2026';
   const H=D.highlights, y26=LR.filter(p=>p.date.startsWith('2026'));
   $('#app').innerHTML=shell('Trends','Launches and shelf changes','New products, listings and redesigns as recorded in the launch column of the survey sheet, plus shelf highlights and related market news.',
-    stat(y26.length,'Launch rows in 2026')+stat(new Set(y26.map(p=>bkey(p.brand))).size,'Brands launching in 2026')+stat(new Set(y26.map(p=>p.cat)).size,'Categories with 2026 launches')+stat(H.length,'Survey highlights'))+
-  `<div class="wrap"><div class="stage trend-stage"><div class="device"><video id="tv" muted loop playsinline controls preload="metadata" poster="media/new-2026-cover.webp" aria-label="Film of 2026 product launches: Parrot, Shokubutsu, Protex, Asepso, Tros, NIVEA, Jergens and Vaseline"><source src="media/new-2026.mp4" type="video/mp4"></video></div>
-    <div class="stage-cap">New on the shelf in 2026</div></div></div>
-  <div class="wrap content">
+    stat(y26.length,'New products in 2026')+stat(new Set(y26.map(p=>bkey(p.brand))).size,'Brands launching in 2026')+stat(new Set(y26.map(p=>p.cat)).size,'Categories with 2026 launches')+stat(H.filter(h=>h.kind!=='pending').length,'Confirmed highlights'))+
+  `<div class="wrap content">
   <section><div class="sh"><div><div class="eyebrow">From the survey sheet</div><h2>Launches by year</h2></div>
     <div class="seg" id="lyear">${years.map(y=>`<button data-y="${y}">${y}</button>`).join('')}<button data-y="all">All</button></div></div>
     <div id="lsum" class="stats" style="margin:0 0 14px"></div>
     <div class="timeline" id="tl"></div></section>
   <section><div class="sh"><div><div class="eyebrow">Shelf highlights</div><h2>Highlights</h2></div></div>
-    <div class="hlgrid">${H.map(h=>`<article class="hlcard">
+    <div class="hlgrid">${H.filter(h=>h.kind!=='pending').map(h=>`<article class="hlcard">
       <div class="ph">${hlImg(h)?`<img src="${esc(hlImg(h))}" alt="${esc(h.brand+' '+h.name)}" loading="lazy">`:'<span class="none">No photo yet</span>'}</div>
       <div class="hlbody"><div class="pills" style="gap:4px"><span class="tag ${h.kind==='pending'?'warn':'dark'}">${esc(KIND[h.kind]||h.kind)}</span>${h.date?`<span class="tag plain">${esc(month(h.date))}</span>`:''}</div>
       <h3>${esc(h.brand)} ${esc(h.name)}</h3><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span>
-      ${h.note?`<p>${esc(h.note)}</p>`:''}<div class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</div></div></article>`).join('')}</div></section>
+      ${h.note?`<p>${esc(h.note)}</p>`:''}<div class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</div></div></article>`).join('')}</div>
+    ${(()=>{const P=H.filter(h=>h.kind==='pending');return P.length?`<details class="hlpend"><summary>Still to confirm · รอยืนยัน <span class="tag warn">${P.length}</span></summary>
+      <p class="small muted">Not yet confirmed by the team. Each one moves up to Highlights once it is confirmed.</p>
+      <ul>${P.map(h=>`<li><b>${esc(h.brand)} ${esc(h.name)}</b><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span><span class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</span></li>`).join('')}</ul></details>`:''})()}</section>
   <section><div class="sh"><div><div class="eyebrow">Market news</div><h2>Related news</h2></div></div>
-    <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>`;
+    <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>
+  <div class="wrap film"><div class="stage trend-stage"><div class="device"><video id="tv" muted loop playsinline controls preload="metadata" poster="media/new-2026-cover.webp" aria-label="Film of 2026 product launches: Parrot, Shokubutsu, Protex, Asepso, Tros, NIVEA, Jergens and Vaseline"><source src="media/new-2026.mp4" type="video/mp4"></video></div>
+    <div class="stage-cap">New on the shelf in 2026</div></div></div>`;
   const drawL=()=>{
     document.querySelectorAll('#lyear button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===lYear));
     const rows=LR.filter(p=>lYear==='all'||p.date.startsWith(lYear)).sort((a,b)=>{const k=x=>x.date.length===4?x.date+'-00':x.date;return k(b).localeCompare(k(a))||a.cat.localeCompare(b.cat)});
@@ -1261,14 +1274,14 @@ async function initRuntime(){
     if(!(cfg&&cfg.url&&cfg.anonKey&&window.supabase)){DB_STATE='none';ACCESS_READY=true;await loadSnapshot();refresh('state');return}
     [DB,USER,ASSETS]=sbBackend(cfg);
     try{[CAN.edit,CAN.write,ME,ROLE]=await Promise.all([USER.canEdit(),USER.can('data.write'),USER.id(),USER.role()])}catch(e){}
-    ACCESS_READY=true;
+    ACCESS_READY=true; staffNav(view());
     if(!CAN.edit)ASSETS=null;
     drawAuth();
   }else{
   const get=n=>claude.use(n).catch(()=>null);
   [DB,USER,ASSETS]=await Promise.all([get('db'),get('user'),get('assets')]);
   if(USER){try{[CAN.edit,CAN.write,ME]=await Promise.all([USER.canEdit(),USER.can('data.write'),USER.id()])}catch(e){}}
-  ACCESS_READY=true;
+  ACCESS_READY=true; staffNav(view());
   }
   if(!DB){DB_STATE='none';await loadSnapshot();refresh('state');return}
   const timer=setTimeout(()=>{if(DB_STATE==='loading'){DB_STATE='slow';refresh('state')}},10000);
@@ -1859,8 +1872,10 @@ function animateView(){
     const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step)};
     b.textContent=f(0); requestAnimationFrame(step)});
 }
+/* Admin and Audit log stay out of the menu for viewers; the Sign in button stays in the header */
+const staffNav=v=>document.documentElement.classList.toggle('staff',!!(CAN.edit||CAN.write||['contributor','editor','admin'].includes(ROLE)||v==='admin'||v==='audit'));
 function route(){
-  const v=view();
+  const v=view(); staffNav(v);
   document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'?'board':v==='packs'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView();
 }
