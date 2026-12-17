@@ -1,4 +1,4 @@
--- Market Shelf: one-time database setup for Supabase.
+-- Research & Market Information: one-time database setup for Supabase.
 -- Paste all of this into Supabase > SQL Editor > New query, change the email on the last line, then press Run.
 
 -- 1. One table holds every saved record (board tasks, Admin edits, share prices).

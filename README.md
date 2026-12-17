@@ -1,4 +1,4 @@
-# Market Shelf
+# Research & Market Information
 
 Thai personal care shelf survey database (2026): product catalog, market overview, project board and event survey results.
 

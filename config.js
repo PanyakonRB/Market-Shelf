@@ -1,4 +1,4 @@
-// Supabase connection for the editable copy of Market Shelf.
+// Supabase connection for the editable copy of Research & Market Information.
 // The URL and publishable key are safe to publish: who may change data is decided by the rules in setup.sql.
 // Leave them empty and the site stays a read-only copy.
 window.MS_SUPABASE = {

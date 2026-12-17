@@ -8,17 +8,17 @@ head = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Market Shelf · Shelf Survey 2026</title>
-<meta name="description" content="Personal-care shelf survey 2026: catalog of 722 products, competitor trends, project board and event survey results.">
+<title>Research &amp; Market Information · Shelf Survey 2026</title>
+<meta name="description" content="Personal-care shelf survey 2026: catalog of about 300 products, competitor trends, project board and event survey results.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Market Shelf">
-<meta property="og:title" content="Market Shelf · Shelf Survey 2026">
-<meta property="og:description" content="Personal-care shelf survey 2026: catalog of 722 products, competitor trends, project board and event survey results.">
+<meta property="og:site_name" content="Research &amp; Market Information">
+<meta property="og:title" content="Research &amp; Market Information · Shelf Survey 2026">
+<meta property="og:description" content="Personal-care shelf survey 2026: catalog of about 300 products, competitor trends, project board and event survey results.">
 <meta property="og:url" content="https://panyakonrb.github.io/Market-Shelf/">
 <meta property="og:image" content="https://panyakonrb.github.io/Market-Shelf/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Market Shelf home: Explore products and competitor trends, search bar, and the Snake Brand Choose Your Cool film">
+<meta property="og:image:alt" content="Research &amp; Market Information home: Explore products and competitor trends, search bar, and the Snake Brand Choose Your Cool film">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://panyakonrb.github.io/Market-Shelf/og-image.png">
 <link rel="icon" type="image/png" href="img/logo-snake.png">
