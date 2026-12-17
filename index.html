@@ -606,6 +606,66 @@ header nav.tabs{flex-shrink:1}
 @media (max-width:430px){html header .logo b{display:none}}
 .trend-stage{margin-top:28px}
 
+/* ---------- hover and press (Dec 2026): pointer light, lifting photos, ghost hover pill, ripples ---------- */
+.card,.hlcard,.stat,.box,.titem,.stock{position:relative;isolation:isolate}
+.has-ind>i.hov{position:absolute;left:0;top:0;border-radius:999px;background:var(--line);opacity:0;pointer-events:none;z-index:0}
+#catbar.has-ind>.pill{background:transparent}
+#side.has-ind>.ind{background:var(--sage-soft);border-radius:7px}
+#side.has-ind>i.hov{border-radius:7px;background:var(--soft)}
+#side.has-ind>button:hover{background:transparent}
+#catbar.has-ind>i.hov{display:none}
+nav.tabs.has-ind>a:hover{background:transparent}
+.rp{position:relative;overflow:hidden;isolation:isolate}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:translate(-50%,-50%) scale(0);z-index:-1}
+@media (prefers-reduced-motion:no-preference){
+ .has-ind>i.hov{transition:transform .3s cubic-bezier(.3,.8,.25,1),width .3s cubic-bezier(.3,.8,.25,1),height .3s cubic-bezier(.3,.8,.25,1),opacity .2s}
+ .has-ind>i.hov.no-tr{transition:opacity .2s}
+ .rip{animation:rip .55s cubic-bezier(.2,.7,.2,1) forwards}
+ @keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+ @media (hover:hover){
+  /* a soft light follows the pointer across cards and tiles */
+  .card::after,.hlcard::after,.stat::after,.box::after,.titem::after,.stock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;z-index:-1;
+   background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--olive) 13%,transparent),transparent 65%)}
+  .stat::after{background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),transparent 65%)}
+  .card:hover::after,.hlcard:hover::after,.stat:hover::after,.box:hover::after,.titem:hover::after,.stock:hover::after{opacity:1}
+  /* product photos lift out of the card and lean toward the pointer */
+  .card .ph,.hlcard .ph{perspective:700px}
+  .card .ph img,.hlcard .ph img{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .45s}
+  .card:hover .ph img,.hlcard:hover .ph img{transform:translateY(-8px) scale(1.07) rotateY(calc(var(--tx,0) * 14deg)) rotateX(calc(var(--ty,0) * -12deg))}
+  .titem .th img{transition:transform .4s cubic-bezier(.2,.8,.2,1)} .titem:hover .th img{transform:scale(1.14) rotate(-4deg)}
+  .titem:hover{transform:translateY(-2px);box-shadow:0 10px 22px -16px rgba(23,23,31,.4)}
+  .stats .stat:hover{transform:translateY(-4px) rotate(-.6deg)}
+  .stats .stat b{display:inline-block;transition:transform .35s cubic-bezier(.3,1.4,.5,1)} .stats .stat:hover b{transform:scale(1.08);transform-origin:left bottom}
+  /* the 'New launch' tag catches the light */
+  .tag.dark{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;background-repeat:no-repeat}
+  .titem:hover .tag.dark,.hlcard:hover .tag.dark,.card:hover .tag.dark{transition:background-position .8s ease;background-position:-20% 0}
+  /* buttons and pills */
+  .btn:not(.ghost):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 8px 18px -10px var(--olive)}
+  .btn.ghost:hover{transform:translateY(-1px)}
+  .pill{transition:transform .2s,border-color .2s,background-color .25s,color .25s} .pill:hover{transform:translateY(-1px);border-color:var(--olive)}
+  .pager button{transition:transform .2s,border-color .2s} .pager button:not(:disabled):hover{transform:translateY(-2px);border-color:var(--olive)}
+  .gal-i{transition:transform .25s cubic-bezier(.2,.8,.2,1)} .gal-i:hover{transform:translateY(-3px)}
+  .themebtn:hover svg{transform:rotate(-25deg) scale(1.1)} .themebtn.dark:hover svg{transform:rotate(-205deg) scale(1.1)}
+  /* links: the underline thickens and slides colour */
+  .links a,.box a{text-decoration-thickness:1px;transition:text-decoration-thickness .2s,text-underline-offset .2s,color .2s}
+  .links a:hover,.box a:hover{text-decoration-thickness:2px;text-underline-offset:4px}
+ }
+ /* press: things give a little under the finger */
+ .card:active,.hlcard:active,.titem:active{transform:scale(.985)!important;transition-duration:.1s}
+ .stats .stat:active{transform:scale(.97)}
+ .pill:active,.seg button:active,.side button:active,.pager button:active{transform:scale(.94)}
+ /* search box: a ring opens on focus and the glass nudges */
+ .hsearch,.searchbox{transition:box-shadow .3s,border-color .3s}
+ .hsearch:focus-within,.searchbox:focus-within{border-color:var(--olive);box-shadow:0 0 0 4px var(--sage-soft),0 10px 24px -16px var(--olive)}
+ .hsearch svg,.searchbox svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1),color .3s}
+ .hsearch:focus-within svg,.searchbox:focus-within svg{transform:scale(1.15) rotate(-12deg);color:var(--olive)}
+ /* counts that change give a small hop */
+ .side button span.bump{display:inline-block;animation:bump .45s cubic-bezier(.3,1.5,.5,1)}
+ @keyframes bump{40%{transform:translateY(-4px) scale(1.2);color:var(--olive)}}
+ #count{transition:opacity .2s}
+ .themebtn:active svg{transform:scale(.8)}
+}
+
 /* ---------- interaction motion (Dec 2026): sliding pills, page cross-fade, dialog from card, image fade-in ---------- */
 nav.tabs.has-ind,.seg.has-ind{position:relative}
 .has-ind>.ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--olive);pointer-events:none;z-index:0}
@@ -756,7 +816,7 @@ function catalog(){
   $('#app').innerHTML=`
   <section class="hero wrap">
     <h1>Explore products and<br>competitor trends</h1>
-    <p>Browse ${fmt(GROUPS.length)} products (${fmt(PR.length)} sizes and packs) by brand or category, with reference prices and sources.</p>
+    <p id="hcount">Browse ${fmt(GROUPS.length)} products (${fmt(PR.length)} sizes and packs) by brand or category, with reference prices and sources.</p>
     <form class="hsearch" id="hs" role="search">${ICON_SEARCH}<input id="hq" type="search" placeholder="Search for a product, brand or size" aria-label="Search the catalog" value="${esc(st.q)}"><button class="btn" type="submit">Search</button></form>
     <div class="hcta"><button class="btn" type="button" id="cta-cool">Browse cooling powder</button><a class="btn ghost" href="#market">Open market overview</a></div>
   </section>
@@ -764,7 +824,7 @@ function catalog(){
     <div class="catbar" id="catbar" role="group" aria-label="Categories"></div>
     <div class="catalog">
       <aside class="side"><h4>Categories</h4><div class="cats" id="side"></div>
-        <div class="src"><b>Data source</b>2026 personal care shelf survey, Thailand · ${fmt(GROUPS.length)} products in ${fmt(PR.length)} sizes and packs, from ${fmt(BASE.length)} survey rows · reviewed November 2026</div></aside>
+        <div class="src"><b>Data source</b>2026 personal care shelf survey, Thailand · <span id="srcn">${fmt(GROUPS.length)} products in ${fmt(PR.length)} sizes and packs, from ${fmt(BASE.length)} survey rows</span> · reviewed November 2026</div></aside>
       <div>
         <div class="tool"><div class="seg" id="types" role="group" aria-label="Packaging">${[['all','All packaging'],['single','Single item'],['pack','Pack'],['refill','Refill']].map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('')}</div>
           <a class="btn ghost sm" id="tosum" href="#packs" title="Every size and pack on one page, with photo and FDA no. status"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>Pack summary</a>
@@ -854,7 +914,8 @@ function draw(){
   const base=groupsFiltered(true), counts={};base.forEach(g=>counts[g.cat]=(counts[g.cat]||0)+1);
   const cats=[['all','All categories',base.length],...D.categories.map(c=>[c.id,CAT_EN[c.id]||c.label,counts[c.id]||0])];
   $('#catbar').innerHTML=cats.map(([id,l])=>`<button class="pill" data-c="${esc(id)}" aria-pressed="${st.cat===id}">${esc(l)}</button>`).join('');
-  $('#side').innerHTML=cats.map(([id,l,n])=>`<button data-c="${esc(id)}" aria-pressed="${st.cat===id}">${esc(l)}<span>${n}</span></button>`).join('');
+  const prevN=draw.n||{}; draw.n={};
+  $('#side').innerHTML=cats.map(([id,l,n])=>{draw.n[id]=n;return`<button data-c="${esc(id)}" aria-pressed="${st.cat===id}">${esc(l)}<span${id in prevN&&prevN[id]!==n?' class="bump"':''}>${n}</span></button>`}).join('');
   document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.type));
   const list=groupsFiltered();
   const ci=c=>D.categories.findIndex(x=>x.id===c);
@@ -884,6 +945,9 @@ function draw(){
     pg.push(`<button data-p="${st.page+1}" ${st.page===pages?'disabled':''} aria-label="Next page">›</button>`);
   }
   $('#pager').innerHTML=pg.join('');
+  placePill($('#side'));placePill($('#catbar'));
+  {const sn=$('#srcn');if(sn)sn.textContent=`${fmt(GROUPS.length)} products in ${fmt(PR.length)} sizes and packs, from ${fmt(BASE.length)} survey rows`}
+  {const hc=$('#hcount');if(hc)hc.firstChild.textContent=`Browse ${fmt(GROUPS.length)} products (${fmt(PR.length)} sizes and packs) by brand or category, with reference prices and sources.`}
 }
 function detail(keyOrId){
   let g=GROUPS.find(x=>x.key===keyOrId), focus=null;
@@ -1875,6 +1939,7 @@ function tagMotion(){
     el.dataset.mo='1'; const k=el.parentElement; const i=groups.get(k)||0; groups.set(k,i+1);
     el.style.setProperty('--md',Math.min(i,8)*0.05+'s'); el.classList.add('mo'); MO_IO.observe(el)});
   app.querySelectorAll('.content .stats .stat>b').forEach(countUp); fadeImgs(app);
+  document.querySelectorAll(PILL_SEL).forEach(b=>{if(!b.querySelector(':scope>.ind'))placePill(b)});
   /* big page titles: each word rises from behind a mask; a title redrawn long after the page opened just appears */
   const late=performance.now()-MO_T>2000;
   app.querySelectorAll('.phead h1, .hero h1').forEach(h=>{
@@ -1904,18 +1969,40 @@ function countUp(b){
   const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step)};
   b.textContent=f(0); requestAnimationFrame(step);
 }
+
+/* ---------- hover and press ---------- */
+/* a ghost pill follows the pointer over menu tabs, segmented options and sidebar categories */
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const it=e.target.closest&&e.target.closest('nav.tabs>a, .seg>button, .seg>a, #side>button');if(!it)return;const box=it.parentElement;if(!box.classList.contains('has-ind'))return;
+  let h=box.querySelector(':scope>.hov');const fresh=!h;if(!h){h=document.createElement('i');h.className='hov';h.setAttribute('aria-hidden','true');box.prepend(h)}
+  const showing=h.style.opacity==='1';h.classList.toggle('no-tr',fresh||!showing);
+  h.style.width=it.offsetWidth+'px';h.style.height=it.offsetHeight+'px';h.style.transform=`translate(${it.offsetLeft}px,${it.offsetTop}px)`;
+  h.style.opacity=it.matches('[aria-pressed="true"],[aria-current="page"]')?'0':'1';if(fresh||!showing){h.offsetWidth;requestAnimationFrame(()=>h.classList.remove('no-tr'))}});
+document.addEventListener('pointerout',e=>{const box=e.target.closest&&e.target.closest('nav.tabs, .seg, #side');if(!box||box.contains(e.relatedTarget))return;const h=box.querySelector(':scope>.hov');if(h)h.style.opacity='0'});
+/* the light under the pointer, and photos that lean toward it */
+{let pend=null,raf=0;
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!MOTION.matches)return;pend=e;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const ev=pend,t=ev.target.closest&&ev.target.closest('.card,.hlcard,.stat,.box,.titem,.stock');if(!t)return;
+   const r=t.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;t.style.setProperty('--mx',x+'px');t.style.setProperty('--my',y+'px');
+   t.style.setProperty('--tx',((x/r.width)-.5).toFixed(3));t.style.setProperty('--ty',((y/r.height)-.5).toFixed(3))})},{passive:true});}
+/* a ripple spreads from where a button or pill is pressed */
+document.addEventListener('pointerdown',e=>{if(!MOTION.matches||e.button)return;const b=e.target.closest&&e.target.closest('.btn,.pill,.seg>button,.seg>a,nav.tabs>a,.pager button,#side>button,.dsw,.themebtn');if(!b||b.disabled)return;
+  b.classList.add('rp');const r=b.getBoundingClientRect(),d=Math.hypot(Math.max(e.clientX-r.left,r.right-e.clientX),Math.max(e.clientY-r.top,r.bottom-e.clientY))*2;
+  const s=document.createElement('span');s.className='rip';s.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${d}px;height:${d}px`;b.appendChild(s);s.addEventListener('animationend',()=>s.remove(),{once:true});setTimeout(()=>s.remove(),900)});
 /* the chosen tab or option sits on one pill that slides to the new choice */
-const PILL_SEL='nav.tabs, .seg';
+const PILL_SEL='nav.tabs, .seg, #side, #catbar';
 function placePill(box,instant){
   const on=box.querySelector(':scope>[aria-current="page"],:scope>[aria-pressed="true"]');
   let ind=box.querySelector(':scope>.ind');
   if(!on||!on.offsetWidth){if(ind)ind.style.opacity='0';return}
-  if(!ind){ind=document.createElement('i');ind.className='ind';ind.setAttribute('aria-hidden','true');box.prepend(ind);box.classList.add('has-ind');instant=true}
+  const set=(w,h,x,y)=>{ind.style.width=w+'px';ind.style.height=h+'px';ind.style.transform=`translate(${x}px,${y}px)`};
+  if(!ind){ind=document.createElement('i');ind.className='ind';ind.setAttribute('aria-hidden','true');box.prepend(ind);box.classList.add('has-ind');
+    const L=PILL_LAST.get(box.id||box);box.classList.remove('ind-ready');
+    if(L&&!instant){set(...L);ind.offsetWidth;box.classList.add('ind-ready')}else instant=true}
   if(instant)box.classList.remove('ind-ready');
-  ind.style.opacity='';ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+  ind.style.opacity='';const now=[on.offsetWidth,on.offsetHeight,on.offsetLeft,on.offsetTop];set(...now);if(box.id)PILL_LAST.set(box.id,now);
   box.classList.add('ind-on');
   if(instant){ind.offsetWidth;box.classList.add('ind-ready')}
 }
+const PILL_LAST=new Map();
 function slidePills(instant){document.querySelectorAll(PILL_SEL).forEach(b=>placePill(b,instant))}
 new MutationObserver(ms=>{const seen=new Set();ms.forEach(m=>{const b=m.target.parentElement;if(b&&b.matches(PILL_SEL)&&!seen.has(b)){seen.add(b);placePill(b)}})})
   .observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-current']});
