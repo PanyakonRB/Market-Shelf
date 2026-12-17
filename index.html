@@ -824,6 +824,8 @@ function catalog(){
     <p id="hcount">Browse ${fmt(GROUPS.length)} products (${fmt(PR.length)} sizes and packs) by brand or category, with reference prices and sources.</p>
     <form class="hsearch" id="hs" role="search">${ICON_SEARCH}<input id="hq" type="search" placeholder="Search for a product, brand or size" aria-label="Search the catalog" value="${esc(st.q)}"><button class="btn" type="submit">Search</button></form>
     <div class="hcta"><button class="btn" type="button" id="cta-cool">Browse cooling powder</button><a class="btn ghost" href="#market">Open market overview</a></div>
+    <div class="stage"><div class="device"><video id="hv" muted loop playsinline controls preload="metadata" poster="media/ad-cover.webp" aria-label="Snake Brand cooling powder film"><source src="media/snake-brand-ad.mp4" type="video/mp4"></video></div>
+      <div class="stage-cap">The cooling powder collection</div></div>
   </section>
   <div class="wrap" id="catalog-top">
     <div class="catbar" id="catbar" role="group" aria-label="Categories"></div>
@@ -842,10 +844,7 @@ function catalog(){
         <nav class="pager" id="pager" aria-label="Pages"></nav>
       </div>
     </div>
-  </div>
-  <div class="wrap film">
-    <div class="stage"><div class="device"><video id="hv" muted loop playsinline controls preload="metadata" poster="media/ad-cover.webp" aria-label="Snake Brand cooling powder film"><source src="media/snake-brand-ad.mp4" type="video/mp4"></video></div>
-      <div class="stage-cap">The cooling powder collection</div></div></div>`;
+  </div>`;
   $('#info').value=st.info; $('#sort').value=st.sort;
   const v=$('#hv');
   if(matchMedia('(prefers-reduced-motion: no-preference)').matches){v.autoplay=true;v.play().catch(()=>{})}
@@ -1028,7 +1027,9 @@ function trends(){
   const H=D.highlights, y26=LR.filter(p=>p.date.startsWith('2026'));
   $('#app').innerHTML=shell('Trends','Launches and shelf changes','New products, listings and redesigns as recorded in the launch column of the survey sheet, plus shelf highlights and related market news.',
     stat(y26.length,'New products in 2026')+stat(new Set(y26.map(p=>bkey(p.brand))).size,'Brands launching in 2026')+stat(new Set(y26.map(p=>p.cat)).size,'Categories with 2026 launches')+stat(H.filter(h=>h.kind!=='pending').length,'Confirmed highlights'))+
-  `<div class="wrap content">
+  `<div class="wrap"><div class="stage trend-stage"><div class="device"><video id="tv" muted loop playsinline controls preload="metadata" poster="media/new-2026-cover.webp" aria-label="Film of 2026 product launches: Parrot, Shokubutsu, Protex, Asepso, Tros, NIVEA, Jergens and Vaseline"><source src="media/new-2026.mp4" type="video/mp4"></video></div>
+    <div class="stage-cap">New on the shelf in 2026</div></div></div>
+  <div class="wrap content">
   <section><div class="sh"><div><div class="eyebrow">From the survey sheet</div><h2>Launches by year</h2></div>
     <div class="seg" id="lyear">${years.map(y=>`<button data-y="${y}">${y}</button>`).join('')}<button data-y="all">All</button></div></div>
     <div id="lsum" class="stats" style="margin:0 0 14px"></div>
@@ -1043,9 +1044,7 @@ function trends(){
       <p class="small muted">Not yet confirmed by the team. Each one moves up to Highlights once it is confirmed.</p>
       <ul>${P.map((h,i)=>`<li style="--i:${Math.min(i,20)}"><b>${esc(h.brand)} ${esc(h.name)}</b><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span><span class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</span></li>`).join('')}</ul></details>`:''})()}</section>
   <section><div class="sh"><div><div class="eyebrow">Market news</div><h2>Related news</h2></div></div>
-    <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>
-  <div class="wrap film"><div class="stage trend-stage"><div class="device"><video id="tv" muted loop playsinline controls preload="metadata" poster="media/new-2026-cover.webp" aria-label="Film of 2026 product launches: Parrot, Shokubutsu, Protex, Asepso, Tros, NIVEA, Jergens and Vaseline"><source src="media/new-2026.mp4" type="video/mp4"></video></div>
-    <div class="stage-cap">New on the shelf in 2026</div></div></div>`;
+    <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>`;
   const drawL=()=>{
     document.querySelectorAll('#lyear button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===lYear));
     const rows=LR.filter(p=>lYear==='all'||p.date.startsWith(lYear)).sort((a,b)=>{const k=x=>x.date.length===4?x.date+'-00':x.date;return k(b).localeCompare(k(a))||a.cat.localeCompare(b.cat)});
