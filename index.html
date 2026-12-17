@@ -605,6 +605,34 @@ header nav.tabs{flex-shrink:1}
 }
 @media (max-width:430px){html header .logo b{display:none}}
 .trend-stage{margin-top:28px}
+
+/* ---------- interaction motion (Dec 2026): sliding pills, page cross-fade, dialog from card, image fade-in ---------- */
+nav.tabs.has-ind,.seg.has-ind{position:relative}
+.has-ind>.ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--olive);pointer-events:none;z-index:0}
+.has-ind>:not(.ind){position:relative;z-index:1}
+.has-ind.ind-on>[aria-pressed="true"],.has-ind.ind-on>[aria-current="page"]{background:transparent!important}
+[data-design="bento"] nav.tabs>.ind{background:var(--fg)}
+@media (max-width:760px){html[data-design] header nav.tabs>.ind,html:not([data-design]) header nav.tabs>.ind{border-radius:10px;background:var(--sage-soft)}}
+header{view-transition-name:hdr}
+dialog::backdrop{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media (prefers-reduced-motion:no-preference){
+ .has-ind.ind-ready>.ind{transition:transform .38s cubic-bezier(.3,.8,.25,1),width .38s cubic-bezier(.3,.8,.25,1),height .38s cubic-bezier(.3,.8,.25,1)}
+ .has-ind>:not(.ind){transition:color .25s}
+ ::view-transition-old(root){animation:vtOut .18s ease both}
+ ::view-transition-new(root){animation:vtIn .34s cubic-bezier(.2,.7,.2,1) both}
+ ::view-transition-old(hdr){display:none} ::view-transition-new(hdr){animation:none}
+ @keyframes vtOut{to{opacity:0;transform:translateY(-6px)}}
+ @keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+ dialog[open]::backdrop{animation:bdIn .3s ease both}
+ dialog.closing::backdrop{animation:bdOut .2s ease both}
+ @keyframes bdIn{from{opacity:0}} @keyframes bdOut{to{opacity:0}}
+ img.ld{opacity:0;transition:opacity .45s ease} img.ld.ok{opacity:1}
+ .hlpend[open] li{animation:msUp .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 30ms)}
+ .hlpend[open] p{animation:msUp .35s ease both}
+ .hlpend{interpolate-size:allow-keywords}
+ .hlpend::details-content{block-size:0;overflow:hidden;transition:block-size .4s cubic-bezier(.2,.7,.2,1),content-visibility .4s allow-discrete}
+ .hlpend[open]::details-content{block-size:auto}
+}
 /* the brand films sit after the data, a little smaller */
 .film .stage{max-width:760px;margin-top:8px;margin-bottom:48px}
 html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#audit"]{display:none}
@@ -944,7 +972,7 @@ function trends(){
       ${h.note?`<p>${esc(h.note)}</p>`:''}<div class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</div></div></article>`).join('')}</div>
     ${(()=>{const P=H.filter(h=>h.kind==='pending');return P.length?`<details class="hlpend"><summary>Still to confirm · รอยืนยัน <span class="tag warn">${P.length}</span></summary>
       <p class="small muted">Not yet confirmed by the team. Each one moves up to Highlights once it is confirmed.</p>
-      <ul>${P.map(h=>`<li><b>${esc(h.brand)} ${esc(h.name)}</b><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span><span class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</span></li>`).join('')}</ul></details>`:''})()}</section>
+      <ul>${P.map((h,i)=>`<li style="--i:${Math.min(i,20)}"><b>${esc(h.brand)} ${esc(h.name)}</b><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span><span class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</span></li>`).join('')}</ul></details>`:''})()}</section>
   <section><div class="sh"><div><div class="eyebrow">Market news</div><h2>Related news</h2></div></div>
     <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>
   <div class="wrap film"><div class="stage trend-stage"><div class="device"><video id="tv" muted loop playsinline controls preload="metadata" poster="media/new-2026-cover.webp" aria-label="Film of 2026 product launches: Parrot, Shokubutsu, Protex, Asepso, Tros, NIVEA, Jergens and Vaseline"><source src="media/new-2026.mp4" type="video/mp4"></video></div>
@@ -1846,6 +1874,7 @@ function tagMotion(){
     if(el.dataset.mo||el.closest('.phead')||el.parentElement.closest('.mo'))return;
     el.dataset.mo='1'; const k=el.parentElement; const i=groups.get(k)||0; groups.set(k,i+1);
     el.style.setProperty('--md',Math.min(i,8)*0.05+'s'); el.classList.add('mo'); MO_IO.observe(el)});
+  app.querySelectorAll('.content .stats .stat>b').forEach(countUp); fadeImgs(app);
   /* big page titles: each word rises from behind a mask; a title redrawn long after the page opened just appears */
   const late=performance.now()-MO_T>2000;
   app.querySelectorAll('.phead h1, .hero h1').forEach(h=>{
@@ -1865,19 +1894,58 @@ function animateView(){
     MO_OBS.observe(app,{childList:true,subtree:true});
   }
   MO_T=performance.now(); tagMotion();
-  app.querySelectorAll('.phead .stat>b').forEach(b=>{
-    if(b.children.length)return; const t=b.textContent.trim(); if(!/^\d[\d,]*$/.test(t))return;
-    const end=+t.replace(/,/g,''); if(end<10)return; const comma=t.includes(','), t0=performance.now(), dur=900;
-    const f=n=>comma?n.toLocaleString('en-US'):String(n);
-    const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step)};
-    b.textContent=f(0); requestAnimationFrame(step)});
+  app.querySelectorAll('.phead .stat>b').forEach(countUp);
 }
+/* a stat number counts up from 0 once; small numbers just appear */
+function countUp(b){
+  if(b.dataset.cu||b.children.length)return; b.dataset.cu='1'; const t=b.textContent.trim(); if(!/^\d[\d,]*$/.test(t))return;
+  const end=+t.replace(/,/g,''); if(end<10)return; const comma=t.includes(','), t0=performance.now(), dur=900;
+  const f=n=>comma?n.toLocaleString('en-US'):String(n);
+  const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step)};
+  b.textContent=f(0); requestAnimationFrame(step);
+}
+/* the chosen tab or option sits on one pill that slides to the new choice */
+const PILL_SEL='nav.tabs, .seg';
+function placePill(box,instant){
+  const on=box.querySelector(':scope>[aria-current="page"],:scope>[aria-pressed="true"]');
+  let ind=box.querySelector(':scope>.ind');
+  if(!on||!on.offsetWidth){if(ind)ind.style.opacity='0';return}
+  if(!ind){ind=document.createElement('i');ind.className='ind';ind.setAttribute('aria-hidden','true');box.prepend(ind);box.classList.add('has-ind');instant=true}
+  if(instant)box.classList.remove('ind-ready');
+  ind.style.opacity='';ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+  box.classList.add('ind-on');
+  if(instant){ind.offsetWidth;box.classList.add('ind-ready')}
+}
+function slidePills(instant){document.querySelectorAll(PILL_SEL).forEach(b=>placePill(b,instant))}
+new MutationObserver(ms=>{const seen=new Set();ms.forEach(m=>{const b=m.target.parentElement;if(b&&b.matches(PILL_SEL)&&!seen.has(b)){seen.add(b);placePill(b)}})})
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-current']});
+addEventListener('resize',()=>{clearTimeout(slidePills.t);slidePills.t=setTimeout(()=>slidePills(true),120)});
+/* images fade in once loaded; one that fails shows at once */
+const fadeImgs=root=>{if(!MOTION.matches||!root)return;root.querySelectorAll('img:not(.ld)').forEach(i=>{if(!i.complete){i.classList.add('ld');const ok=()=>i.classList.add('ok');i.addEventListener('load',ok,{once:true});i.addEventListener('error',ok,{once:true})}})};
+/* the product window grows out of the card that was clicked and shrinks back into it */
+let LAST_HIT=null;
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.card,.titem,.hlcard,[data-k],[data-id]');if(c&&!c.closest('dialog'))LAST_HIT={el:c,t:performance.now()}},true);
+(()=>{const d=document.getElementById('dlg');if(!d)return;
+  const show=d.showModal.bind(d), shut=d.close.bind(d); let anim=null;
+  const from=()=>{const h=LAST_HIT;if(!h||!h.el.isConnected||performance.now()-h.t>1500)return null;const r=h.el.getBoundingClientRect();return r.width?r:null};
+  const shape=r=>{const b=d.getBoundingClientRect();const s=Math.max(.25,Math.min(1,r.width/b.width));return`translate(${r.left+r.width/2-(b.left+b.width/2)}px,${r.top+r.height/2-(b.top+b.height/2)}px) scale(${s})`};
+  d.showModal=function(){if(anim){anim.cancel();anim=null}d.classList.remove('closing');if(!d.open)show();fadeImgs(d);
+    if(!MOTION.matches||!d.animate)return;const r=from();
+    anim=d.animate(r?[{transform:shape(r),opacity:0},{transform:'none',opacity:1}]:[{transform:'translateY(14px) scale(.97)',opacity:0},{transform:'none',opacity:1}],{duration:r?360:260,easing:'cubic-bezier(.2,.75,.2,1)'});anim.onfinish=()=>anim=null};
+  d.close=function(v){if(!d.open)return;if(!MOTION.matches||!d.animate||d.classList.contains('closing')){if(anim)anim.cancel();anim=null;d.classList.remove('closing');return shut(v)}
+    if(anim)anim.cancel();const r=from()||(LAST_HIT&&LAST_HIT.el.isConnected?LAST_HIT.el.getBoundingClientRect():null);d.classList.add('closing');
+    anim=d.animate([{transform:'none',opacity:1},{transform:r&&r.width?shape(r):'translateY(10px) scale(.97)',opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,.8,.4)'});
+    anim.onfinish=()=>{anim=null;d.classList.remove('closing');shut(v)}};
+  d.addEventListener('cancel',e=>{if(MOTION.matches&&d.animate){e.preventDefault();d.close()}});
+})();
 /* Admin and Audit log stay out of the menu for viewers; the Sign in button stays in the header */
 const staffNav=v=>document.documentElement.classList.toggle('staff',!!(CAN.edit||CAN.write||['contributor','editor','admin'].includes(ROLE)||v==='admin'||v==='audit'));
 function route(){
   const v=view(); staffNav(v);
   document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'?'board':v==='packs'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView();
+  const draw=()=>{VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView(); slidePills(!route.done)};
+  if(route.done&&document.startViewTransition&&MOTION.matches&&!document.querySelector('dialog[open]')){try{route.vt&&route.vt.skipTransition()}catch(e){}route.vt=document.startViewTransition(draw)}else draw();
+  route.done=true;
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d; BASE=d.products; d.categories.forEach(c=>{CAT[c.id]=c.label});
