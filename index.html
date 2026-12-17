@@ -606,6 +606,10 @@ header nav.tabs{flex-shrink:1}
 @media (max-width:430px){html header .logo b{display:none}}
 .trend-stage{margin-top:28px}
 
+/* ---------- moving background (Dec 2026): pastel haze, pointer dot grid or drifting product outlines ---------- */
+#bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+html[data-bg]:not([data-bg="off"]) header{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
 /* ---------- hover and press (Dec 2026): pointer light, lifting photos, ghost hover pill, ripples ---------- */
 .card,.hlcard,.stat,.box,.titem,.stock{position:relative;isolation:isolate}
 .has-ind>i.hov{position:absolute;left:0;top:0;border-radius:999px;background:var(--line);opacity:0;pointer-events:none;z-index:0}
@@ -723,6 +727,7 @@ html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#au
   </div>
 </header>
 
+<canvas id="bgfx" aria-hidden="true"></canvas>
 <main id="app"><div class="wrap"><p class="muted" style="padding:40px 0">Loading the catalog…</p></div></main>
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body" style="position:relative"></div></dialog>
@@ -1928,6 +1933,7 @@ function drawPacks(){
 const VIEWS={trends,catalog,market,board,admin,audit,packs,events};
 /* motion: tag tiles for fade-up on scroll, count up plain numbers in the page header */
 const MOTION=matchMedia('(prefers-reduced-motion: no-preference)');
+const BG_DEFAULT='off';
 let MO_IO=null, MO_OBS=null, MO_RAF=0, MO_T=0;
 const MO_SEL='.sh, .box, .stock, .card, .tablewrap, .titem, .hlcard, .content .stats .stat, .trow';
 function tagMotion(){
@@ -1970,6 +1976,68 @@ function countUp(b){
   b.textContent=f(0); requestAnimationFrame(step);
 }
 
+
+/* ---------- moving background ----------
+   haze: pastel lights from the stat tiles drift behind the page and shy away from the pointer
+   dots: a quiet dot grid; dots near the pointer grow and turn purple, a slow wave passes through
+   shapes: faint outlines of bottles, tins, soap bars and tubes float up
+   Pick with ?bg=haze|dots|shapes|off (remembered on this device). */
+const BGFX=(()=>{
+  const KINDS=['haze','dots','shapes','off'];
+  let kind=new URLSearchParams(location.search).get('bg');
+  try{if(KINDS.includes(kind))localStorage.setItem('ms-bg',kind);else kind=localStorage.getItem('ms-bg')}catch(e){}
+  if(!KINDS.includes(kind))kind=BG_DEFAULT;
+  const cv=document.getElementById('bgfx');if(!cv)return null;
+  document.documentElement.dataset.bg=kind;
+  if(kind==='off'){cv.remove();return null}
+  const cx=cv.getContext('2d');let W=0,H=0,DPR=1,raf=0,t0=performance.now(),last=t0;
+  const ptr={x:-1e4,y:-1e4,sx:-1e4,sy:-1e4};
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let C={};const readColors=()=>{C={t:[css('--t1'),css('--t2'),css('--t3'),css('--t4')],olive:css('--olive'),line:css('--line-2'),bg:css('--bg'),dark:matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'}};
+  const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
+  const rgba=(h,a)=>{try{const[r,g,b]=rgb(h);return`rgba(${r},${g},${b},${a})`}catch(e){return`rgba(128,128,128,${a})`}};
+  const size=()=>{DPR=kind==='haze'?.35:Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.ceil(W*DPR);cv.height=Math.ceil(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);if(kind==='shapes')seed()};
+  /* haze */
+  const blobs=[0,1,2,3,4,5].map(i=>({c:i%4,ax:.15+.7*((i*37)%10)/10,ay:.1+.8*((i*53)%10)/10,r:.28+.08*(i%3),sp:.035+.012*i,ph:i*1.7,ox:0,oy:0}));
+  const haze=t=>{cx.clearRect(0,0,W,H);const m=Math.max(W,H);
+    blobs.forEach((b,i)=>{let x=W*(b.ax+.12*Math.sin(t*b.sp+b.ph)),y=H*(b.ay+.12*Math.cos(t*b.sp*.8+b.ph));
+      const dx=x-ptr.sx,dy=y-ptr.sy,d=Math.hypot(dx,dy),R=m*.35;if(d<R){const k=(1-d/R)*90;b.ox+=(dx/d*k-b.ox)*.05;b.oy+=(dy/d*k-b.oy)*.05}else{b.ox*=.95;b.oy*=.95}
+      x+=b.ox;y+=b.oy;const r=m*b.r,g=cx.createRadialGradient(x,y,0,x,y,r),col=C.t[b.c];
+      g.addColorStop(0,rgba(col,C.dark?.55:.95));g.addColorStop(1,rgba(col,0));cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)})};
+  /* dots */
+  const dots=t=>{cx.clearRect(0,0,W,H);const S=26,R=170,base=C.dark?.22:.55;
+    for(let y=S/2;y<H;y+=S)for(let x=S/2;x<W;x+=S){const d=Math.hypot(x-ptr.sx,y-ptr.sy),k=d<R?1-d/R:0,
+      w=.5+.5*Math.sin((x*.012+y*.008)-t*1.1),wv=w*w*w*.6;
+      const r=1+k*2.4+wv*.8;cx.beginPath();cx.arc(x+(k?(x-ptr.sx)/d*k*-6:0),y+(k?(y-ptr.sy)/d*k*-6:0),r,0,6.283);
+      cx.fillStyle=k>.02?rgba(C.olive,Math.min(1,.25+k*.75)):rgba(C.line,base+wv*.35);cx.fill()}};
+  /* shapes */
+  const P=[];
+  const draw={
+    bottle:(c,s)=>{c.moveTo(-.18*s,-.5*s);c.lineTo(.18*s,-.5*s);c.lineTo(.18*s,-.36*s);c.quadraticCurveTo(.42*s,-.28*s,.42*s,-.05*s);c.lineTo(.42*s,.44*s);c.quadraticCurveTo(.42*s,.5*s,.36*s,.5*s);c.lineTo(-.36*s,.5*s);c.quadraticCurveTo(-.42*s,.5*s,-.42*s,.44*s);c.lineTo(-.42*s,-.05*s);c.quadraticCurveTo(-.42*s,-.28*s,-.18*s,-.36*s);c.closePath()},
+    pump:(c,s)=>{c.rect(-.3*s,-.2*s,.6*s,.7*s);c.moveTo(-.08*s,-.2*s);c.lineTo(-.08*s,-.42*s);c.lineTo(.3*s,-.42*s);c.moveTo(.08*s,-.2*s);c.lineTo(.08*s,-.34*s)},
+    tin:(c,s)=>{c.rect(-.32*s,-.42*s,.64*s,.84*s);c.moveTo(-.32*s,-.3*s);c.lineTo(.32*s,-.3*s);c.moveTo(-.32*s,.3*s);c.lineTo(.32*s,.3*s)},
+    soap:(c,s)=>{const w=.5*s,h=.26*s,r=.12*s;c.moveTo(-w+r,-h);c.lineTo(w-r,-h);c.quadraticCurveTo(w,-h,w,-h+r);c.lineTo(w,h-r);c.quadraticCurveTo(w,h,w-r,h);c.lineTo(-w+r,h);c.quadraticCurveTo(-w,h,-w,h-r);c.lineTo(-w,-h+r);c.quadraticCurveTo(-w,-h,-w+r,-h)},
+    tube:(c,s)=>{c.moveTo(-.3*s,-.5*s);c.lineTo(.3*s,-.5*s);c.lineTo(.18*s,.32*s);c.lineTo(-.18*s,.32*s);c.closePath();c.rect(-.1*s,.32*s,.2*s,.16*s)}};
+  const KEYS=Object.keys(draw);
+  const seed=()=>{P.length=0;const n=Math.round(Math.min(26,Math.max(10,W*H/70000)));for(let i=0;i<n;i++)P.push({k:KEYS[i%KEYS.length],x:Math.random()*W,y:Math.random()*H,s:38+Math.random()*46,v:6+Math.random()*10,a:Math.random()*6.28,va:(Math.random()-.5)*.25,ox:0,oy:0,c:i%4})};
+  const shapes=(t,dt)=>{cx.clearRect(0,0,W,H);cx.lineWidth=1.6;cx.lineJoin='round';cx.lineCap='round';
+    P.forEach(p=>{p.y-=p.v*dt;p.a+=p.va*dt;if(p.y<-p.s){p.y=H+p.s;p.x=Math.random()*W}
+      const dx=p.x-ptr.sx,dy=p.y-ptr.sy,d=Math.hypot(dx,dy),R=180;if(d<R&&d>0){const k=(1-d/R)*50;p.ox+=(dx/d*k-p.ox)*.08;p.oy+=(dy/d*k-p.oy)*.08}else{p.ox*=.94;p.oy*=.94}
+      cx.save();cx.translate(p.x+p.ox,p.y+p.oy);cx.rotate(p.a);cx.beginPath();draw[p.k](cx,p.s);
+      cx.fillStyle=rgba(C.t[p.c],C.dark?.25:.55);cx.fill();cx.strokeStyle=rgba(C.olive,C.dark?.22:.16);cx.stroke();cx.restore()})};
+  const paint={haze,dots,shapes}[kind];
+  const still=!MOTION.matches;
+  const frame=now=>{raf=0;const dt=Math.min(.05,(now-last)/1000);last=now;ptr.sx+=(ptr.x-ptr.sx)*.15;ptr.sy+=(ptr.y-ptr.sy)*.15;paint((now-t0)/1000,dt);if(!still)raf=requestAnimationFrame(frame)};
+  const go=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)};
+  readColors();size();
+  addEventListener('resize',()=>{size();if(still)go()});
+  if(!still){addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.x=e.clientX;ptr.y=e.clientY;if(ptr.sx<-5e3){ptr.sx=ptr.x;ptr.sy=ptr.y}}},{passive:true});
+    document.addEventListener('pointerleave',()=>{ptr.x=ptr.y=-1e4});document.addEventListener('visibilitychange',go)}
+  new MutationObserver(()=>{readColors();if(still)go()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{readColors();if(still)go()});
+  go();
+  return{kind};
+})();
 /* ---------- hover and press ---------- */
 /* a ghost pill follows the pointer over menu tabs, segmented options and sidebar categories */
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const it=e.target.closest&&e.target.closest('nav.tabs>a, .seg>button, .seg>a, #side>button');if(!it)return;const box=it.parentElement;if(!box.classList.contains('has-ind'))return;
