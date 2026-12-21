@@ -1992,17 +1992,22 @@ const BGFX=(()=>{
   const cx=cv.getContext('2d');let W=0,H=0,DPR=1,raf=0,t0=performance.now(),last=t0;
   const ptr={x:-1e4,y:-1e4,sx:-1e4,sy:-1e4};
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  let C={};const readColors=()=>{C={t:[css('--t1'),css('--t2'),css('--t3'),css('--t4')],olive:css('--olive'),line:css('--line-2'),bg:css('--bg'),dark:matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'}};
+  let C={};const readColors=()=>{C={t:[css('--t1'),css('--t2'),css('--t3'),css('--t4')],olive:css('--olive'),line:css('--line-2'),bg:css('--bg'),dark:matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'};
+    const safe=h=>{try{return rgb(h)}catch(e){return[200,200,220]}},[a,b2,c3,d4]=C.t.map(safe),sg=safe(css('--sage')||'#a5a5f0');
+    C.pal=[a,b2,c3,d4,a.map((v,j)=>Math.round((v+sg[j])/2))]};
   const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
   const rgba=(h,a)=>{try{const[r,g,b]=rgb(h);return`rgba(${r},${g},${b},${a})`}catch(e){return`rgba(128,128,128,${a})`}};
   const size=()=>{DPR=kind==='haze'?.35:Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.ceil(W*DPR);cv.height=Math.ceil(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);if(kind==='shapes')seed()};
   /* haze */
-  const blobs=[0,1,2,3,4,5].map(i=>({c:i%4,ax:.15+.7*((i*37)%10)/10,ay:.1+.8*((i*53)%10)/10,r:.28+.08*(i%3),sp:.035+.012*i,ph:i*1.7,ox:0,oy:0}));
+  /* each blob drifts slowly across the page, breathes, and fades from one pastel to the next (about 9 s a colour) */
+  const blobs=[0,1,2,3,4,5].map(i=>({c:i%4,ax:.15+.7*((i*37)%10)/10,ay:.1+.8*((i*53)%10)/10,r:.28+.08*(i%3),sp:.09+.025*i,ph:i*1.7,ox:0,oy:0}));
+  const ease=k=>k*k*(3-2*k);
+  const hue=(i,t)=>{const P=C.pal,n=P.length,u=t/9+i*1.37,a=Math.floor(u),k=ease(u-a),A=P[(a%n+n)%n],B=P[((a+1)%n+n)%n];return A.map((v,j)=>Math.round(v+(B[j]-v)*k))};
   const haze=t=>{cx.clearRect(0,0,W,H);const m=Math.max(W,H);
-    blobs.forEach((b,i)=>{let x=W*(b.ax+.12*Math.sin(t*b.sp+b.ph)),y=H*(b.ay+.12*Math.cos(t*b.sp*.8+b.ph));
+    blobs.forEach((b,i)=>{let x=W*(b.ax+.2*Math.sin(t*b.sp+b.ph)+.06*Math.sin(t*b.sp*2.3+b.ph*2)),y=H*(b.ay+.18*Math.cos(t*b.sp*.8+b.ph)+.05*Math.cos(t*b.sp*1.9+b.ph));
       const dx=x-ptr.sx,dy=y-ptr.sy,d=Math.hypot(dx,dy),R=m*.35;if(d<R){const k=(1-d/R)*90;b.ox+=(dx/d*k-b.ox)*.05;b.oy+=(dy/d*k-b.oy)*.05}else{b.ox*=.95;b.oy*=.95}
-      x+=b.ox;y+=b.oy;const r=m*b.r,g=cx.createRadialGradient(x,y,0,x,y,r),col=C.t[b.c];
-      g.addColorStop(0,rgba(col,C.dark?.55:.95));g.addColorStop(1,rgba(col,0));cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)})};
+      x+=b.ox;y+=b.oy;const r=m*b.r*(1+.14*Math.sin(t*.21+b.ph*1.3)),g=cx.createRadialGradient(x,y,0,x,y,r),[cr,cg,cb]=hue(i,t);
+      g.addColorStop(0,`rgba(${cr},${cg},${cb},${C.dark?.55:.95})`);g.addColorStop(1,`rgba(${cr},${cg},${cb},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)})};
   /* dots */
   const dots=t=>{cx.clearRect(0,0,W,H);const S=26,R=170,base=C.dark?.22:.55;
     for(let y=S/2;y<H;y+=S)for(let x=S/2;x<W;x+=S){const d=Math.hypot(x-ptr.sx,y-ptr.sy),k=d<R?1-d/R:0,
