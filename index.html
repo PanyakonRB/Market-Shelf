@@ -609,6 +609,8 @@ header nav.tabs{flex-shrink:1}
 /* ---------- moving background (Dec 2026): pastel haze, pointer dot grid or drifting product outlines ---------- */
 #bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
 html[data-bg]:not([data-bg="off"]) header{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* phones: a blurred header would hold the bottom tab bar at the top of the screen, over the logo and header buttons */
+@media (max-width:760px){html[data-bg]:not([data-bg="off"]) header{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* ---------- hover and press (Dec 2026): pointer light, lifting photos, ghost hover pill, ripples ---------- */
 .card,.hlcard,.stat,.box,.titem,.stock{position:relative;isolation:isolate}
@@ -706,6 +708,63 @@ html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#au
 .hlpend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 20px}
 .hlpend li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line)}
 .hlpend li .links a{font-size:12px;margin-right:8px}
+/* ---------- PDF export (the PDF button in the header): a print-only report of the page on screen ---------- */
+.pdfbtn{display:inline-flex;align-items:center;gap:6px;height:34px;flex:none;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 12.5px/1 var(--bdisp,inherit);cursor:pointer}
+.pdfbtn:hover{background:var(--sage-soft)}
+.pdfbtn:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.pdfbtn[aria-busy="true"]{opacity:.6;cursor:progress}
+@media (max-width:760px){html header .pdfbtn{height:30px;padding:0 9px 0 8px;font-size:11.5px}}
+#pdfout{display:none}
+@page pdfrep{size:A4;margin:15mm 14mm 16mm;@bottom-left{content:"Research & Market Information · Market Shelf";font:7.5pt "Inter","IBM Plex Sans Thai",sans-serif;color:#8a8a99}@bottom-right{content:counter(page) " / " counter(pages);font:7.5pt "Inter",sans-serif;color:#8a8a99}}
+@media print{
+ html.pdfing,html.pdfing body{background:#fff!important;padding:0!important;margin:0!important}
+ html.pdfing body>*:not(#pdfout){display:none!important}
+ html.pdfing #pdfout{display:block;page:pdfrep}
+}
+#pdfout{--ink:#17171f;--mute:#646473;--rule:#e4e4ec;--acc:#5b5bd6;--acc2:#3d3db0;color:var(--ink);background:#fff;font:9.5pt/1.5 "Inter","IBM Plex Sans Thai",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pdfout .rp-top{display:flex;justify-content:space-between;gap:12px;font-size:8.5pt;color:var(--mute);border-bottom:1.2px solid var(--ink);padding-bottom:2mm;margin-bottom:7mm}
+#pdfout .rp-t{font:600 19pt/1.3 "Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif;letter-spacing:-.01em;margin:0 0 1mm}
+#pdfout .rp-sub{color:var(--mute);margin:0 0 4mm;font-size:10pt}
+#pdfout .rp-filter{margin:0 0 6mm;padding:1.5mm 0 1.5mm 3mm;border-left:2px solid var(--acc);font-size:9pt}
+#pdfout .rp-filter b{font-weight:600}
+#pdfout h2.rp-h{font:600 12pt/1.4 "Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif;color:var(--acc2);margin:8mm 0 2.5mm;break-after:avoid}
+#pdfout h3.rp-h3{font:600 11pt/1.5 "Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif;margin:7mm 0 .5mm;padding-top:1mm;break-after:avoid}
+#pdfout h3.rp-h3 span{font-weight:400;color:var(--mute);font-size:9.5pt}
+#pdfout .rp-cap{margin:0 0 2mm;color:var(--mute);font-size:8.5pt;break-after:avoid}
+#pdfout .rp-kf{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.2px solid var(--ink);border-bottom:1px solid var(--rule);margin:0 0 6mm}
+#pdfout .rp-kf div{padding:3mm 3mm 2.5mm;border-left:1px solid var(--rule)}#pdfout .rp-kf div:first-child{border-left:0;padding-left:0}
+#pdfout .rp-kf b{display:block;font:600 17pt/1.1 "Plus Jakarta Sans",sans-serif}
+#pdfout .rp-kf span{font-size:8.5pt;color:var(--mute)}
+#pdfout table.rp{width:100%;border-collapse:collapse;font-size:8.8pt}
+#pdfout table.rp thead{display:table-header-group}
+#pdfout table.rp th{text-align:left;font-weight:600;white-space:nowrap;background:#f4f4f8;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:1.6mm 1.6mm}
+#pdfout table.rp td{border-bottom:1px solid var(--rule);padding:1.5mm 1.6mm;vertical-align:top}
+#pdfout table.rp tr.f{break-inside:avoid}
+#pdfout table.rp td.rp-pk{padding:0}
+#pdfout table.rp td.rp-pk table{width:100%;border-collapse:collapse;table-layout:fixed}
+#pdfout table.rp td.rp-pk td{border:0;padding:1.5mm 1.6mm .3mm}
+#pdfout table.rp td.rp-pk tr:last-child td{padding-bottom:1.5mm}
+#pdfout table.rp .n{text-align:right;font-variant-numeric:tabular-nums}
+#pdfout table.rp tr.tot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:1.2px solid var(--ink)}
+#pdfout .rp-ph{width:14mm}#pdfout .rp-ph img{display:block;width:13mm;height:13mm;object-fit:contain}
+#pdfout .rp-ph .none{display:block;width:13mm;height:13mm;border:1px dashed #c9c9d6;border-radius:2px}
+#pdfout .rp-b{font-weight:600}
+#pdfout .rp-m{color:var(--mute)}
+#pdfout .rp-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+#pdfout .rp-notes{margin:6mm 0 0;padding:0 0 0 5mm;font-size:8.8pt;color:#333}
+#pdfout .rp-notes li{margin:0 0 1mm}
+/* snapshot of a page that is not a product list: the page itself, without controls, films or motion */
+#pdfout .rp-snap{font-size:12px}
+#pdfout .rp-snap .wrap{max-width:none;padding-left:0;padding-right:0}
+#pdfout .rp-snap .phead{padding:0;background:none;border:0}
+#pdfout .rp-snap .phead .eyebrow,#pdfout .rp-snap .phead h1,#pdfout .rp-snap .phead>.wrap>p{display:none}
+#pdfout .rp-snap .stage,#pdfout .rp-snap video,#pdfout .rp-snap .seg,#pdfout .rp-snap .pager,#pdfout .rp-snap select,#pdfout .rp-snap input,#pdfout .rp-snap form,#pdfout .rp-snap .hcta,#pdfout .rp-snap .backlink,#pdfout .rp-snap [data-edit],#pdfout .rp-snap .btn{display:none!important}
+#pdfout .rp-snap *{animation:none!important;transition:none!important}
+#pdfout .rp-snap .mo{opacity:1!important;transform:none!important}
+#pdfout .rp-snap section,#pdfout .rp-snap .box,#pdfout .rp-snap article,#pdfout .rp-snap .trow,#pdfout .rp-snap .stat,#pdfout .rp-snap tr,#pdfout .rp-snap li{break-inside:avoid}
+#pdfout .rp-snap section{break-inside:auto}
+#pdfout .rp-snap .sh{break-inside:avoid;break-after:avoid}#pdfout .rp-snap h2,#pdfout .rp-snap h3,#pdfout .rp-snap .eyebrow{break-after:avoid}
+#pdfout .rp-snap .tablewrap{overflow:visible}
 </style>
 
 <header>
@@ -723,7 +782,7 @@ html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#au
       <a href="#admin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Admin</a>
       <a href="#audit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Audit log</a>
     </nav>
-    <div class="hfoot"><span id="authbox"></span><button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span></div>
+    <div class="hfoot"><span id="authbox"></span><button class="pdfbtn" id="pdfbtn" type="button" title="Save this page as a PDF report" aria-label="Save this page as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9.5 14.5 2.5 2.5 2.5-2.5"/></svg>PDF</button><button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span></div>
   </div>
 </header>
 
@@ -1928,6 +1987,93 @@ function drawPacks(){
   }
   $('#pkbody').innerHTML=html||'<p class="empty">Nothing matches these filters.</p>';
 }
+/* ---------- PDF export: the header's PDF button prints a clean report of the page on screen.
+   Product pages (catalog, pack summary) become numbered tables by category with photo, sizes, price and FDA no.;
+   the other pages print as they are shown, without films, buttons or motion. The browser's print window saves the PDF. ---------- */
+const PDF_PAGE={catalog:'Catalog',packs:'Pack summary',trends:'Trends',market:'Market overview',board:'Project board',events:'Event survey results',admin:'Admin',audit:'Audit log'};
+const thDate=()=>new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+const pdfSize=r=>[r.size,...(r.variants||[])].filter(Boolean).join(' · ')||'—';
+const PDF_COLS='<colgroup><col style="width:38mm"><col style="width:16mm"><col style="width:31mm"></colgroup>', PACKWORD=/แพ[็๊่]?[คก]|รีฟิล|refill|ถุงเติม|ซอง/i;
+const pdfType=r=>({single:'ชิ้นเดี่ยว',pack:'แพ็ก',refill:'รีฟิล'}[packType(r)]);
+function pdfTop(page){return`<div class="rp-top"><span>Research &amp; Market Information · ${esc(page)}</span><span>ข้อมูล ณ วันที่ ${esc(thDate())}</span></div>`}
+/* forms: [{g, rows}] in the order shown on screen */
+function pdfProducts(forms,{title,sub,filters,notes=[]}){
+  const cats=D.categories.map(c=>c.id).filter(c=>forms.some(f=>f.g.cat===c));
+  const packsN=forms.reduce((a,f)=>a+f.rows.length,0), brandsN=new Set(forms.map(f=>bkey(f.g.brand))).size;
+  const kf=[[forms.length,'สูตร / สินค้า'],[packsN,'ขนาดและแพ็ก'],[cats.length,'หมวดสินค้า'],[brandsN,'แบรนด์']];
+  const sum=cats.map((c,i)=>{const fs=forms.filter(f=>f.g.cat===c);return`<tr><td class="n">${i+1}</td><td>${esc(CAT[c]||c)}</td><td class="rp-m">${esc(CAT_EN[c]||c)}</td><td class="n">${fs.length}</td><td class="n">${fs.reduce((a,f)=>a+f.rows.length,0)}</td><td class="n">${new Set(fs.map(f=>bkey(f.g.brand))).size}</td></tr>`}).join('');
+  let n=0;
+  const secs=cats.map((c,ci)=>{const fs=forms.filter(f=>f.g.cat===c);
+    const body=fs.map(({g,rows})=>{n++;const ph=rows.find(r=>r.image&&!r.photoCheck)||rows.find(r=>r.image)||(g.image?g:null);
+      return`<tr class="f"><td class="n">${n}</td><td class="rp-ph">${ph?`<img src="${esc(ph.image)}" alt="">`:'<span class="none"></span>'}</td><td class="rp-b">${esc(g.brand)}</td><td>${esc(g.name)}</td>
+        <td class="rp-pk" colspan="3"><table>${PDF_COLS}${rows.map(r=>{const rp=pubPrice(r),sz=pdfSize(r);return`<tr><td>${esc(sz)}${PACKWORD.test(sz)?'':`<span class="rp-m"> · ${pdfType(r)}</span>`}</td><td class="n rp-num">${rp?'฿'+fmt(rp.amount):'<span class="rp-m">—</span>'}</td><td class="rp-num">${r.registrationNumber?esc(r.registrationNumber):'<span class="rp-m">—</span>'}</td></tr>`}).join('')}</table></td></tr>`}).join('');
+    return`<section><h3 class="rp-h3">${ci+1}. ${esc(CAT[c]||c)} <span>(${esc(CAT_EN[c]||c)})</span></h3><p class="rp-cap">${fs.length} สูตร · ${fs.reduce((a,f)=>a+f.rows.length,0)} ขนาดและแพ็ก</p>
+      <table class="rp"><colgroup><col style="width:8mm"><col style="width:16mm"><col style="width:24mm"><col><col style="width:38mm"><col style="width:16mm"><col style="width:31mm"></colgroup>
+      <thead><tr><th class="n">ลำดับ</th><th>รูป</th><th>แบรนด์</th><th>สูตร / ชื่อสินค้า</th><th>ขนาด / แพ็ก</th><th class="n">ราคาอ้างอิง</th><th>เลขจดแจ้ง อย.</th></tr></thead><tbody>${body}</tbody></table></section>`}).join('');
+  return pdfTop(PDF_PAGE[view()])+`<h1 class="rp-t">${esc(title)}</h1><p class="rp-sub">${esc(sub)}</p>
+    <p class="rp-filter">${filters.map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</p>
+    ${forms.length?`<div class="rp-kf">${kf.map(([v,l])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join('')}</div>
+    <h2 class="rp-h">สรุปตามหมวด</h2><table class="rp"><thead><tr><th class="n">ลำดับ</th><th>หมวดสินค้า</th><th>Category</th><th class="n">สูตร</th><th class="n">ขนาด/แพ็ก</th><th class="n">แบรนด์</th></tr></thead><tbody>${sum}
+    <tr class="tot"><td></td><td>รวม</td><td></td><td class="n">${fmt(forms.length)}</td><td class="n">${fmt(packsN)}</td><td class="n">${fmt(brandsN)}</td></tr></tbody></table>
+    <ol class="rp-notes">${['นับเป็นรายสูตร: ขนาดและแพ็กของสูตรเดียวกันอยู่ในแถวเดียวกัน (ใช้เลขจดแจ้ง อย. เดียวกัน)','ราคาอ้างอิงเป็นราคาชิ้นเดี่ยวบนชั้นวาง ไม่รวมราคาแพ็กหรือโปรโมชัน',...notes].map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+    <h2 class="rp-h"${forms.length>10?' style="break-before:page"':''}>รายละเอียดรายหมวด</h2>${secs}`:'<p class="rp-sub">ไม่มีสินค้าตรงกับตัวกรองนี้</p>'}`;
+}
+function pdfReport(){
+  const v=view(), catTh=c=>c==='all'?'ทุกหมวด':`${CAT[c]||c} (${CAT_EN[c]||c})`;
+  if(v==='packs'){
+    const keep=r=>pkOnly==='all'||(pkOnly==='nophoto'&&(!r.image||r.photoCheck))||(pkOnly==='noreg'&&!r.registrationNumber);
+    /* same formula, same FDA no.: with "No FDA no.", a formula whose other size has a number is left out and listed in the notes */
+    const pool=GROUPS.filter(g=>(pkCat==='all'||g.cat===pkCat)&&(!pkBrand||g.brand===pkBrand));
+    const sib=pkOnly==='noreg'?pool.filter(g=>g.rows.some(r=>r.registrationNumber)&&g.rows.some(r=>!r.registrationNumber)):[];
+    const forms=pool.filter(g=>!sib.includes(g)).map(g=>({g,rows:g.rows.filter(keep)})).filter(f=>f.rows.length)
+      .sort((a,b)=>D.categories.findIndex(c=>c.id===a.g.cat)-D.categories.findIndex(c=>c.id===b.g.cat)||a.g.brand.localeCompare(b.g.brand)||a.g.order-b.g.order);
+    const only={all:'ทุกแพ็ก',nophoto:'แพ็กที่ยังไม่มีรูป',noreg:'แพ็กที่ยังไม่มีเลขจดแจ้ง อย.'}[pkOnly];
+    return{name:pkOnly==='noreg'?'Packs without FDA no.':pkOnly==='nophoto'?'Packs needing a photo':'Pack summary',
+      html:pdfProducts(forms,{title:pkOnly==='noreg'?'สรุปสินค้าที่ยังไม่มีเลขจดแจ้ง อย.':pkOnly==='nophoto'?'สรุปแพ็กที่ยังไม่มีรูปสินค้า':'สรุปขนาดและแพ็กสินค้าทั้งหมด',
+        sub:'จากการสำรวจสินค้าบนชั้นวาง กลุ่มผลิตภัณฑ์ดูแลผิวและของใช้ส่วนตัว ปี 2026',filters:[['หมวด',catTh(pkCat)],['แบรนด์',pkBrand||'ทุกแบรนด์'],['แสดง',only]],
+        notes:sib.map(g=>{const has=g.rows.filter(r=>r.registrationNumber),no=g.rows.filter(r=>!r.registrationNumber);return`ไม่นับ ${g.brand} ${g.name} ${no.map(r=>r.size).join(', ')} เพราะสูตรเดียวกันขนาด ${has.map(r=>r.size).join(', ')} มีเลขจดแจ้ง ${has[0].registrationNumber} แล้ว`})})};
+  }
+  if(v==='catalog'){
+    const ci=c=>D.categories.findIndex(x=>x.id===c);
+    const S={featured:(a,b)=>ci(a.cat)-ci(b.cat)||a.order-b.order,brand:(a,b)=>a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name),price:(a,b)=>(a.minPrice??1e9)-(b.minPrice??1e9),sizes:(a,b)=>b.rows.length-a.rows.length,info:(a,b)=>b.score-a.score};
+    const list=groupsFiltered().sort(S[st.sort]||S.featured);
+    const forms=list.map(g=>({g,rows:g.rows.filter(r=>st.type==='all'||packType(r)===st.type)})).filter(f=>f.rows.length);
+    const f=[['หมวด',catTh(st.cat)],['แบรนด์',st.brand||'ทุกแบรนด์'],['บรรจุภัณฑ์',{all:'ทุกแบบ',single:'ชิ้นเดี่ยว',pack:'แพ็ก',refill:'รีฟิล'}[st.type]],['ความครบของข้อมูล',{all:'ทั้งหมด',complete:'ครบ',incomplete:'ไม่ครบ',nophoto:'ยังไม่มีรูป'}[st.info]]];
+    if(st.q.trim())f.push(['คำค้น',st.q.trim()]);
+    return{name:'Catalog',html:pdfProducts(forms,{title:'รายการสินค้าในฐานข้อมูลสำรวจชั้นวาง',sub:'สินค้าตามตัวกรองที่เลือกในหน้า Catalog (ทุกหน้าผลลัพธ์)',filters:f})};
+  }
+  /* any other page: a copy of what is on screen */
+  const app=$('#app').cloneNode(true);
+  app.removeAttribute('id');app.className='rp-snap';
+  app.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  app.querySelectorAll('details').forEach(d=>d.open=true);
+  app.querySelectorAll('img[loading]').forEach(i=>i.loading='eager');
+  app.querySelectorAll('.mo').forEach(e=>e.classList.add('in'));
+  $('#app').querySelectorAll('canvas').forEach((c,i)=>{const t=app.querySelectorAll('canvas')[i];try{const im=new Image();im.src=c.toDataURL();im.style.maxWidth='100%';t.replaceWith(im)}catch(e){}});
+  const ph=$('#app .phead'), h1=ph&&ph.querySelector('h1'), p=ph&&ph.querySelector('.wrap>p');
+  const name=PDF_PAGE[v]||'Page';
+  return{name,html:pdfTop(name)+`<h1 class="rp-t">${h1?esc(h1.textContent):esc(name)}</h1>${p?`<p class="rp-sub">${esc(p.textContent)}</p>`:''}`,node:app};
+}
+async function exportPDF(){
+  const btn=$('#pdfbtn');if(btn.getAttribute('aria-busy')==='true')return;
+  btn.setAttribute('aria-busy','true');toast('กำลังเตรียม PDF… · Preparing the PDF');
+  const de=document.documentElement, oldTheme=de.dataset.theme, oldTitle=document.title;
+  let out=$('#pdfout');if(!out){out=document.createElement('div');out.id='pdfout';document.body.append(out)}
+  try{
+    const r=pdfReport();out.innerHTML=r.html;if(r.node)out.append(r.node);
+    await Promise.all([...out.querySelectorAll('img')].map(i=>i.complete?0:new Promise(res=>{i.onload=i.onerror=res;setTimeout(res,8000)})));
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    de.dataset.theme='light';de.classList.add('pdfing');
+    document.title=`Market Shelf - ${r.name} - ${new Date().toISOString().slice(0,10)}`;
+    let done=false;const clean=()=>{if(done)return;done=true;de.classList.remove('pdfing');if(oldTheme)de.dataset.theme=oldTheme;else delete de.dataset.theme;document.title=oldTitle;out.innerHTML='';btn.removeAttribute('aria-busy');removeEventListener('afterprint',clean)};
+    addEventListener('afterprint',clean);
+    await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res)));
+    window.print();
+    /* some browsers (Safari, phones) do not wait for the print window or skip afterprint: tidy up on the next touch or key */
+    setTimeout(()=>{const once=()=>{clean();removeEventListener('pointerdown',once,true);removeEventListener('keydown',once,true)};addEventListener('pointerdown',once,true);addEventListener('keydown',once,true)},400);
+  }catch(e){de.classList.remove('pdfing');document.title=oldTitle;btn.removeAttribute('aria-busy');toast('Could not prepare the PDF. Try again.')}
+}
+$('#pdfbtn').onclick=exportPDF;
 /* ---------- routing ---------- */
 const VIEWS={trends,catalog,market,board,admin,audit,packs,events};
 /* motion: tag tiles for fade-up on scroll, count up plain numbers in the page header */
