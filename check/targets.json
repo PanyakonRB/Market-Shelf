@@ -1,99 +1,7 @@
 {
 "built_from": "data.json",
-"count": 53,
+"count": 36,
 "targets": [
-{
-"id": "1-355",
-"cat": "Cooling Powder",
-"brand": "Eversense",
-"name": "สูตรเย็นสดชื่น สีชมพู",
-"sizes": [
-"150 g",
-"280 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-355",
-"1-362",
-"1-363"
-],
-"image": "img/1-31.webp"
-},
-{
-"id": "1-369",
-"cat": "Cooling Powder",
-"brand": "Eversense",
-"name": "สูตรเย็นเย็นสุดขั้ว สีฟ้า",
-"sizes": [
-"280 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-369",
-"1-370"
-],
-"image": "img/single-web-1-369.webp"
-},
-{
-"id": "1-378",
-"cat": "Cooling Powder",
-"brand": "Eversense",
-"name": "สูตรเย็นเย็นสุดขั้ว สีม่วง",
-"sizes": [
-"280 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-378",
-"1-379"
-],
-"image": "img/single-web-1-378.webp"
-},
-{
-"id": "1-387",
-"cat": "Cooling Powder",
-"brand": "Eversense",
-"name": "สูตรเย็นเย็นสดชื่น สีเขียว",
-"sizes": [
-"280 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-387",
-"1-388"
-],
-"image": "img/single-1-387.webp"
-},
-{
-"id": "1-405",
-"cat": "Cooling Powder",
-"brand": "TROS",
-"name": "ซิงค์ ฟูเอล",
-"sizes": [
-"260 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-405",
-"1-406"
-],
-"image": "img/single-1-405.webp"
-},
-{
-"id": "1-414",
-"cat": "Cooling Powder",
-"brand": "TROS",
-"name": "คูลสปอร์ต",
-"sizes": [
-"260 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-414",
-"1-415"
-],
-"image": "img/single-web-1-414.webp"
-},
 {
 "id": "2-4",
 "cat": "Liquid Wash",
@@ -296,21 +204,6 @@
 "image": "img/3-28.webp"
 },
 {
-"id": "3-155",
-"cat": "Bar Soap",
-"brand": "Protex",
-"name": "สูตรเพอร์ฟูมพีโอนีทับทิม",
-"sizes": [
-"60 g",
-"แพ็ก 4"
-],
-"ids": [
-"3-155",
-"3-156"
-],
-"image": "img/3-41.webp"
-},
-{
 "id": "3-162",
 "cat": "Bar Soap",
 "brand": "Protex",
@@ -388,23 +281,6 @@
 "image": "img/4-28.webp"
 },
 {
-"id": "4-18",
-"cat": "Mosquito Repellent",
-"brand": "Sketolene",
-"name": "สเปรย์ กลิ่นตะไคร้หอม",
-"sizes": [
-"30 ml",
-"30 ml.x3",
-"60 ml"
-],
-"ids": [
-"4-18",
-"4-23",
-"4-25"
-],
-"image": "img/4-29.webp"
-},
-{
 "id": "4-32",
 "cat": "Mosquito Repellent",
 "brand": "Sketolene",
@@ -446,19 +322,6 @@
 "image": "img/4-23.webp"
 },
 {
-"id": "4-259",
-"cat": "Mosquito Repellent",
-"brand": "Soffel",
-"name": "โลชั่นกันยุง กลิ่นเนเชอรัล",
-"sizes": [
-"60 ml"
-],
-"ids": [
-"4-259"
-],
-"image": "img/4-15.webp"
-},
-{
 "id": "4-268",
 "cat": "Mosquito Repellent",
 "brand": "OASIS",
@@ -498,45 +361,6 @@
 "image": "img/4-18.webp"
 },
 {
-"id": "4-291",
-"cat": "Mosquito Repellent",
-"brand": "OASIS",
-"name": "สเปรย์กันยุง กลิ่นพิงค์ บลอสซั่ม",
-"sizes": [
-"18 ml"
-],
-"ids": [
-"4-291"
-],
-"image": "img/4-19.webp"
-},
-{
-"id": "4-300",
-"cat": "Mosquito Repellent",
-"brand": "OASIS",
-"name": "สเปรย์กันยุง กลิ่นรีแลกซ์ซิ่ง เพอเพิ้ล",
-"sizes": [
-"18 ml"
-],
-"ids": [
-"4-300"
-],
-"image": "img/4-0.webp"
-},
-{
-"id": "4-309",
-"cat": "Mosquito Repellent",
-"brand": "OASIS",
-"name": "สเปรย์กันยุง สูตรอ่อนโยน กลิ่นมารีน บลู",
-"sizes": [
-"30 ml"
-],
-"ids": [
-"4-309"
-],
-"image": "img/4-35.webp"
-},
-{
 "id": "4-316",
 "cat": "Mosquito Repellent",
 "brand": "Skin",
@@ -549,19 +373,6 @@
 "4-330"
 ],
 "image": ""
-},
-{
-"id": "4-323",
-"cat": "Mosquito Repellent",
-"brand": "Skin",
-"name": "สเปรย์กันยุง สูตรอ่อนโยน กลิ่นพิงค์ บลอสซั่ม",
-"sizes": [
-"30 ml"
-],
-"ids": [
-"4-323"
-],
-"image": "img/4-36.webp"
 },
 {
 "id": "4-337",
@@ -637,19 +448,6 @@
 "image": "img/6-22.webp"
 },
 {
-"id": "6-556",
-"cat": "Body Lotion",
-"brand": "Nivea",
-"name": "เอ็กซ์ตร้า ไบรท์ ไนท์ นูริช",
-"sizes": [
-"170 ml."
-],
-"ids": [
-"6-556"
-],
-"image": "img/6-27.webp"
-},
-{
 "id": "6-838",
 "cat": "Body Lotion",
 "brand": "Jergens",
@@ -661,34 +459,6 @@
 "6-838"
 ],
 "image": "img/6-12.webp"
-},
-{
-"id": "6-959",
-"cat": "Body Lotion",
-"brand": "Citra",
-"name": "เซรั่ม กันแดด ไบรท์ เบบี้ บูลเบอร์รี่ เอสพีเอฟ50 พีเอ++++",
-"sizes": [
-"150 ml."
-],
-"ids": [
-"6-959"
-],
-"image": "img/6-16.webp"
-},
-{
-"id": "6-966",
-"cat": "Body Lotion",
-"brand": "Citra",
-"name": "เซรั่ม กันแดด ไบรท์ เบบี้ บูลเบอร์รี่",
-"sizes": [
-"250 ml.x2",
-"270 ml."
-],
-"ids": [
-"6-966",
-"6-973"
-],
-"image": "img/web-6-966.webp"
 },
 {
 "id": "8-154",
@@ -732,21 +502,6 @@
 "10-127"
 ],
 "image": "img/10-16.webp"
-},
-{
-"id": "10-195",
-"cat": "Hand Wash",
-"brand": "Dettol",
-"name": "Skincare Liquid Hand wash",
-"sizes": [
-"200 ml.",
-"225 ml."
-],
-"ids": [
-"10-195",
-"10-202"
-],
-"image": "img/10-14.webp"
 }
 ]
 }
