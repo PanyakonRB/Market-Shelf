@@ -830,8 +830,9 @@ const regYear=r=>{const m=String(r||'').match(/^\s*\d{2}-\d-(\d{2})\d{5,}/);retu
 const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
 function packTxt(v){return String(v).replace(/แพ[็๊่]?[คก]\s*(\d+)/g,'pack of $1').replace(/ซอง/g,'sachet').replace(/ถุงเติม/g,'refill')}
 function sizeLabel(p){const s=packTxt(p.size);const v=(p.variants||[]).map(packTxt).join(', ');return v?s+' · '+v:s}
-/* the FDA register lists this number as expired */
-const regExp=r=>r.registrationNumber&&r.regStatus==='expired'?'สิ้นอายุแล้ว':'';
+/* expired: the FDA register lists this number as expired; unverified: matched by name only, not yet compared with the pack */
+const REG_NOTE={expired:'สิ้นอายุแล้ว',unverified:'รอเทียบฉลาก'};
+const regNote=r=>r.registrationNumber&&REG_NOTE[r.regStatus]||'';
 function packType(p){const t=[p.name,p.size,...(p.variants||[]),p.note||'',p.status||''].join(' ');if(/ถุงเติม|refill|รีฟิล/i.test(t))return'refill';if((p.variants||[]).length||/\dx|x\s?\d|แพ[็๊่]?[คก]|pack/i.test(p.size))return'pack';return'single'}
 
 let D, CAT={};
@@ -846,7 +847,7 @@ function merge(){
     const q={...p,edit:e};
     /* an empty price, FDA no. or description box in the form means "not entered", so it does not hide one found later */
     for(const k of ['brand','name','size','description','registrationNumber','note','group'])if(typeof e[k]==='string'&&((k!=='registrationNumber'&&k!=='description')||e[k].trim()))q[k]=e[k];
-    if(q.registrationNumber!==p.registrationNumber)q.regStatus=null; /* 'expired' belongs to the number it was found with */
+    if(q.registrationNumber!==p.registrationNumber)q.regStatus=null; /* the note belongs to the number it was found with */
     if(typeof e.cat==='string'&&D.categories.some(c=>c.id===e.cat))q.cat=e.cat;
     if(typeof e.launch==='string'){q.launch=e.launch||null;q.date=e.launch&&/^\d{4}-\d{2}$/.test(e.date||'')?e.date:(e.launch?q.date:null)}
     if(Array.isArray(e.variants))q.variants=e.variants.filter(v=>typeof v==='string');
@@ -1036,7 +1037,7 @@ function detail(keyOrId){
       ${g.rows.map(r=>{const rp=pubPrice(r);return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
         <td>${r.variants?.length?esc(r.variants.map(packTxt).join(', ')):esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}</td>
         <td class="r">${rp?`฿${fmt(rp.amount)}${link(rp.source,'store page')?`<div class="small">${link(rp.source,'store page')}</div>`:''}`:'<span class="muted">—</span>'}</td>
-        <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}${regExp(r)?`<div class="small" style="color:var(--amber-fg)">${regExp(r)}</div>`:''}`:'<span class="muted">—</span>'}</td>
+        <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}${regNote(r)?`<div class="small" style="color:var(--amber-fg)">${regNote(r)}</div>`:''}`:'<span class="muted">—</span>'}</td>
         ${CAN.edit?`<td><button class="btn sm ghost" data-edit="${esc(r.id)}">Edit</button></td>`:''}</tr>`}).join('')}
       </tbody></table></div>
       ${notes.length?`<p class="small muted" style="margin:12px 0 0">Survey notes: ${notes.map(esc).join(' · ')}</p>`:''}
@@ -1986,7 +1987,7 @@ function drawPacks(){
     html+=`<section class="pk-cat"><div class="sh"><div><div class="eyebrow">${fmt(all.length)} packs · ${fmt(ph)} with photo · ${fmt(rg)} with FDA no.</div><h2>${esc(CAT_EN[c.id])}</h2></div></div>`+
       Object.entries(byB).sort((a,b)=>a[0].localeCompare(b[0])).map(([b,list])=>`<div class="pk-brand"><h3>${esc(b)}</h3>`+list.map(g=>`<div class="pk-form"><div><b>${esc(g.name)}</b><span class="small muted">${g.rows.length} ${g.rows.length===1?'pack':'packs'}${g.launch?' · New 2026':''}</span></div>
         <div class="pk-tiles">${g.show.map(r=>{const rp=pubPrice(r),ry=regYear(r.registrationNumber);return`<button class="pk" data-id="${esc(r.id)}"><span class="im${r.photoCheck?' flag':''}">${r.image?`<img src="${esc(r.image)}" alt="${esc(r.brand+' '+r.name+' '+r.size)}" loading="lazy">`:'<span class="none">No photo for this pack</span>'}</span>
-          <span class="tx"><b>${esc(sizeLabel(r))}</b><span class="muted">${esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}${rp?' · ฿'+fmt(rp.amount):''}</span><span class="muted num">${r.registrationNumber?esc(r.registrationNumber)+(ry?' · '+ry.slice(0,7):''):'No FDA no.'}</span>${regExp(r)?`<span style="color:var(--amber-fg)">${regExp(r)}</span>`:''}${r.photoCheck?'<span class="muted" style="color:var(--amber-fg)">Photo to check</span>':''}</span></button>`}).join('')}</div></div>`).join('')+`</div>`).join('')+`</section>`;
+          <span class="tx"><b>${esc(sizeLabel(r))}</b><span class="muted">${esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}${rp?' · ฿'+fmt(rp.amount):''}</span><span class="muted num">${r.registrationNumber?esc(r.registrationNumber)+(ry?' · '+ry.slice(0,7):''):'No FDA no.'}</span>${regNote(r)?`<span style="color:var(--amber-fg)">${regNote(r)}</span>`:''}${r.photoCheck?'<span class="muted" style="color:var(--amber-fg)">Photo to check</span>':''}</span></button>`}).join('')}</div></div>`).join('')+`</div>`).join('')+`</section>`;
   }
   $('#pkbody').innerHTML=html||'<p class="empty">Nothing matches these filters.</p>';
 }
@@ -2009,7 +2010,7 @@ function pdfProducts(forms,{title,sub,filters,notes=[]}){
   const secs=cats.map((c,ci)=>{const fs=forms.filter(f=>f.g.cat===c);
     const body=fs.map(({g,rows})=>{n++;const ph=rows.find(r=>r.image&&!r.photoCheck)||rows.find(r=>r.image)||(g.image?g:null);
       return`<tr class="f"><td class="n">${n}</td><td class="rp-ph">${ph?`<img src="${esc(ph.image)}" alt="">`:'<span class="none"></span>'}</td><td class="rp-b">${esc(g.brand)}</td><td>${esc(g.name)}</td>
-        <td class="rp-pk" colspan="3"><table>${PDF_COLS}${rows.map(r=>{const rp=pubPrice(r),sz=pdfSize(r);return`<tr><td>${esc(sz)}${PACKWORD.test(sz)?'':`<span class="rp-m"> · ${pdfType(r)}</span>`}</td><td class="n rp-num">${rp?'฿'+fmt(rp.amount):'<span class="rp-m">—</span>'}</td><td class="rp-num">${r.registrationNumber?esc(r.registrationNumber)+(regExp(r)?` <span class="rp-m" style="white-space:nowrap">(${regExp(r)})</span>`:''):'<span class="rp-m">—</span>'}</td></tr>`}).join('')}</table></td></tr>`}).join('');
+        <td class="rp-pk" colspan="3"><table>${PDF_COLS}${rows.map(r=>{const rp=pubPrice(r),sz=pdfSize(r);return`<tr><td>${esc(sz)}${PACKWORD.test(sz)?'':`<span class="rp-m"> · ${pdfType(r)}</span>`}</td><td class="n rp-num">${rp?'฿'+fmt(rp.amount):'<span class="rp-m">—</span>'}</td><td class="rp-num">${r.registrationNumber?esc(r.registrationNumber)+(regNote(r)?` <span class="rp-m" style="white-space:nowrap">(${regNote(r)})</span>`:''):'<span class="rp-m">—</span>'}</td></tr>`}).join('')}</table></td></tr>`}).join('');
     return`<section><h3 class="rp-h3">${ci+1}. ${esc(CAT[c]||c)} <span>(${esc(CAT_EN[c]||c)})</span></h3><p class="rp-cap">${fs.length} สูตร · ${fs.reduce((a,f)=>a+f.rows.length,0)} ขนาดและแพ็ก</p>
       <table class="rp"><colgroup><col style="width:8mm"><col style="width:16mm"><col style="width:24mm"><col><col style="width:38mm"><col style="width:16mm"><col style="width:31mm"></colgroup>
       <thead><tr><th class="n">ลำดับ</th><th>รูป</th><th>แบรนด์</th><th>สูตร / ชื่อสินค้า</th><th>ขนาด / แพ็ก</th><th class="n">ราคาอ้างอิง</th><th>เลขจดแจ้ง อย.</th></tr></thead><tbody>${body}</tbody></table></section>`}).join('');
