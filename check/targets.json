@@ -1,54 +1,7 @@
 {
 "built_from": "data.json",
-"count": 79,
+"count": 53,
 "targets": [
-{
-"id": "1-323",
-"cat": "Cooling Powder",
-"brand": "Twelve Plus",
-"name": "เอ็กตร้าคูล สีฟ้า",
-"sizes": [
-"270 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-323",
-"1-324"
-],
-"image": "img/single-web-1-323.webp"
-},
-{
-"id": "1-332",
-"cat": "Cooling Powder",
-"brand": "Twelve Plus",
-"name": "ไวท์เทนนิ่ง สโนว์ ฟลาวเวอร์",
-"sizes": [
-"140 g",
-"270 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-332",
-"1-339",
-"1-340"
-],
-"image": "img/1-19.webp"
-},
-{
-"id": "1-346",
-"cat": "Cooling Powder",
-"brand": "Twelve Plus",
-"name": "ไวท์เทนนิ่ง เฟรช บลอสซัม",
-"sizes": [
-"270 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-346",
-"1-347"
-],
-"image": "img/single-web-1-346.webp"
-},
 {
 "id": "1-355",
 "cat": "Cooling Powder",
@@ -110,21 +63,6 @@
 "1-388"
 ],
 "image": "img/single-1-387.webp"
-},
-{
-"id": "1-396",
-"cat": "Cooling Powder",
-"brand": "TROS",
-"name": "เอ็กซ์ตรีม โพรเทค เฮลท์ตี้",
-"sizes": [
-"260 g",
-"แพ็ก 2"
-],
-"ids": [
-"1-396",
-"1-397"
-],
-"image": "img/single-web-1-396.webp"
 },
 {
 "id": "1-405",
@@ -328,88 +266,6 @@
 "image": "img/2-77.webp"
 },
 {
-"id": "2-1183",
-"cat": "Liquid Wash",
-"brand": "Parrot",
-"name": "ออแกนิค ออย สกิน ฟู้ด สูตร PURE AVOCADO & HONEY",
-"sizes": [
-"400 ml"
-],
-"ids": [
-"2-1183"
-],
-"image": "img/2-99.webp"
-},
-{
-"id": "2-1188",
-"cat": "Liquid Wash",
-"brand": "Parrot",
-"name": "ออแกนิค ออย สกิน ฟู้ด",
-"sizes": [
-"320 ml. only 7-11",
-"Refill 380 ml"
-],
-"ids": [
-"2-1188",
-"2-1190",
-"2-1202",
-"2-1204"
-],
-"image": "img/2-99.webp"
-},
-{
-"id": "2-1197",
-"cat": "Liquid Wash",
-"brand": "Parrot",
-"name": "ออแกนิค ออย สกิน ฟู้ด สูตร PURE ALMOND MILK ACAII BERRY",
-"sizes": [
-"400 ml"
-],
-"ids": [
-"2-1197"
-],
-"image": "img/2-100.webp"
-},
-{
-"id": "2-1211",
-"cat": "Liquid Wash",
-"brand": "Parrot",
-"name": "ออแกนิค ออย สกิน ฟู้ด สูตร YOGURT & WHITE STRAWBERRY",
-"sizes": [
-"400 ml"
-],
-"ids": [
-"2-1211"
-],
-"image": "img/2-119.webp"
-},
-{
-"id": "2-1222",
-"cat": "Liquid Wash",
-"brand": "Parrot",
-"name": "ออแกนิค ออย สกิน ฟู้ด สูตร MIXED BERRIES & RICE MILK",
-"sizes": [
-"400 ml"
-],
-"ids": [
-"2-1222"
-],
-"image": "img/2-110.webp"
-},
-{
-"id": "2-1233",
-"cat": "Liquid Wash",
-"brand": "Parrot",
-"name": "ออแกนิค ออย สกิน ฟู้ด สูตร NATURAL PINKY BERRY",
-"sizes": [
-"400 ml"
-],
-"ids": [
-"2-1233"
-],
-"image": "img/2-118.webp"
-},
-{
 "id": "3-123",
 "cat": "Bar Soap",
 "brand": "Protex",
@@ -485,21 +341,6 @@
 "image": "img/3-2.webp"
 },
 {
-"id": "3-336",
-"cat": "Bar Soap",
-"brand": "Dettol",
-"name": "โปรสกิน มิคัง ออเรนจ์",
-"sizes": [
-"60 g",
-"แพ็ก 4"
-],
-"ids": [
-"3-336",
-"3-337"
-],
-"image": "img/3-57.webp"
-},
-{
 "id": "3-345",
 "cat": "Bar Soap",
 "brand": "Vaseline",
@@ -528,79 +369,6 @@
 "3-355"
 ],
 "image": "img/3-29.webp"
-},
-{
-"id": "3-413",
-"cat": "Bar Soap",
-"brand": "Safeguard",
-"name": "อาร์กติก เฟรช",
-"sizes": [
-"48 g",
-"แพ็ก 4"
-],
-"ids": [
-"3-413",
-"3-414"
-],
-"image": "img/3-22.webp"
-},
-{
-"id": "3-436",
-"cat": "Bar Soap",
-"brand": "Asepso",
-"name": "สูตรออริจินัล",
-"sizes": [
-"80 g",
-"80 g.x4"
-],
-"ids": [
-"3-436",
-"3-441"
-],
-"image": "img/3-23.webp"
-},
-{
-"id": "3-450",
-"cat": "Bar Soap",
-"brand": "Asepso",
-"name": "สูตรเย็นสดชื่น",
-"sizes": [
-"70 g"
-],
-"ids": [
-"3-450"
-],
-"image": "img/3-25.webp"
-},
-{
-"id": "3-457",
-"cat": "Bar Soap",
-"brand": "Asepso",
-"name": "สูตรโจโจบา ออยล์",
-"sizes": [
-"80 g",
-"แพ็ก 3"
-],
-"ids": [
-"3-457",
-"3-458"
-],
-"image": "img/3-32.webp"
-},
-{
-"id": "3-464",
-"cat": "Bar Soap",
-"brand": "Asepso",
-"name": "สูตรปกป้องกลิ่นกาย",
-"sizes": [
-"80 g",
-"แพ็ก 3"
-],
-"ids": [
-"3-464",
-"3-465"
-],
-"image": "img/3-31.webp"
 },
 {
 "id": "4-4",
@@ -676,19 +444,6 @@
 "4-88"
 ],
 "image": "img/4-23.webp"
-},
-{
-"id": "4-115",
-"cat": "Mosquito Repellent",
-"brand": "ก.ย.15",
-"name": "โลชั่นทากันยุง สูตรประสิทธิภาพ",
-"sizes": [
-"40 cc"
-],
-"ids": [
-"4-115"
-],
-"image": "img/4-10.webp"
 },
 {
 "id": "4-259",
@@ -848,52 +603,6 @@
 "image": "img/5-1.webp"
 },
 {
-"id": "6-294",
-"cat": "Body Lotion",
-"brand": "Vaseline",
-"name": "วาสลีน เฮลธี้ ไบรท์ ซุปเปอร์ฟรุ๊ต เฟรชล๊อค แคนเบอร์รี่",
-"sizes": [
-"100 ml."
-],
-"ids": [
-"6-294"
-],
-"image": "img/6-4.webp"
-},
-{
-"id": "6-301",
-"cat": "Body Lotion",
-"brand": "Vaseline",
-"name": "วาสลีน เฮลธี้ ไบรท์",
-"sizes": [
-"300 ml.x2",
-"320 ml.",
-"480 ml."
-],
-"ids": [
-"6-301",
-"6-308",
-"6-315",
-"6-350",
-"6-357",
-"6-364"
-],
-"image": "img/web-6-301.webp"
-},
-{
-"id": "6-343",
-"cat": "Body Lotion",
-"brand": "Vaseline",
-"name": "วาสลีน เฮลธี้ ไบรท์ ซุปเปอร์ฟรุ๊ต เฟรชล๊อค พีซ",
-"sizes": [
-"100 ml."
-],
-"ids": [
-"6-343"
-],
-"image": "img/6-6.webp"
-},
-{
 "id": "6-371",
 "cat": "Body Lotion",
 "brand": "Nivea",
@@ -982,87 +691,6 @@
 "image": "img/web-6-966.webp"
 },
 {
-"id": "7-98",
-"cat": "Body Sun",
-"brand": "Vaseline",
-"name": "วาสลีน เฮลธี้ ไบรท์ ซัน โพลูชั่น โพเทคชั่น SPF30 PA++ โลชั่น",
-"sizes": [
-"100 ml."
-],
-"ids": [
-"7-98"
-],
-"image": "img/7-11.webp"
-},
-{
-"id": "7-103",
-"cat": "Body Sun",
-"brand": "Vaseline",
-"name": "วาสลีน เฮลธี้ ไบรท์",
-"sizes": [
-"100 ml.x3",
-"200 ml.",
-"320 ml.",
-"480 ml."
-],
-"ids": [
-"7-103",
-"7-105",
-"7-112",
-"7-119"
-],
-"image": "img/7-11.webp"
-},
-{
-"id": "7-221",
-"cat": "Body Sun",
-"brand": "Nivea",
-"name": "นีเวีย บอดี้โลชั่น เรเดียนท์แอนด์สมูท",
-"sizes": [
-"150 ml.",
-"350 ml.",
-"550 ml."
-],
-"ids": [
-"7-221",
-"7-228",
-"7-235"
-],
-"image": "img/7-0.webp"
-},
-{
-"id": "8-126",
-"cat": "Toothpaste",
-"brand": "คอลบาเดนท์",
-"name": "สมุนไพรสกัดบริสุทธิ์",
-"sizes": [
-"100 g.",
-"160 g.",
-"160 g.x2"
-],
-"ids": [
-"8-126",
-"8-133",
-"8-138"
-],
-"image": "img/8-3.webp"
-},
-{
-"id": "8-140",
-"cat": "Toothpaste",
-"brand": "โอเค เฮอเบิล",
-"name": "สมุนไพรเข้มข้น ผสมฟูลออไรด์",
-"sizes": [
-"30 g.",
-"70 g."
-],
-"ids": [
-"8-140",
-"8-147"
-],
-"image": "img/8-6.webp"
-},
-{
 "id": "8-154",
 "cat": "Toothpaste",
 "brand": "ยินตัน เฮิร์บ",
@@ -1074,19 +702,6 @@
 "8-154"
 ],
 "image": "img/8-8.webp"
-},
-{
-"id": "9-106",
-"cat": "Facial Powder",
-"brand": "Care",
-"name": "Brink & Bright SAKURA BB",
-"sizes": [
-"40 g."
-],
-"ids": [
-"9-106"
-],
-"image": "img/9-0.webp"
 },
 {
 "id": "10-102",
