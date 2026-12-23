@@ -2252,7 +2252,7 @@ function route(){
   if(route.done&&document.startViewTransition&&MOTION.matches&&!document.querySelector('dialog[open]')){try{route.vt&&route.vt.skipTransition()}catch(e){}route.vt=document.startViewTransition(draw)}else draw();
   route.done=true;
 }
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d; BASE=d.products; d.categories.forEach(c=>{CAT[c.id]=c.label});
   const tb=$('#themebtn'),mq=matchMedia('(prefers-color-scheme: dark)');
   const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':mq.matches;
