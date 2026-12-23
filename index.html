@@ -200,6 +200,15 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rthumb.flag{border-color:var(--amber-fg)}
 .rthumb.flag::after{content:"check";position:absolute;left:0;right:0;bottom:-1px;font-size:8.5px;background:var(--amber-bg);color:var(--amber-fg);border-radius:0 0 7px 7px;text-align:center}
 tr.hl .rthumb{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)}
+.fda{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:12.5px;overflow:hidden}
+.fda+.fda{margin-top:8px}
+.fda summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 14px;cursor:pointer;background:var(--soft);list-style-position:inside}
+.fda summary b{font-weight:600}
+.fda dl{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr);gap:7px 14px;margin:0;padding:12px 14px}
+.fda dt{font-weight:600}
+.fda dd{margin:0;overflow-wrap:anywhere}
+.fda .fn{margin:0;padding:0 14px 12px;color:var(--muted);font-size:12px}
+@media(max-width:560px){.fda dl{grid-template-columns:1fr;gap:2px}.fda dd{margin-bottom:8px}}
 .research{margin-top:14px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:10px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
 .research .rh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px}
 .research p{margin:0;font-size:12.5px;color:var(--muted)}
@@ -1017,6 +1026,19 @@ function draw(){
   {const sn=$('#srcn');if(sn)sn.textContent=`${fmt(GROUPS.length)} products in ${fmt(PR.length)} sizes and packs, from ${fmt(BASE.length)} survey rows`}
   {const hc=$('#hcount');if(hc)hc.firstChild.textContent=`Browse ${fmt(GROUPS.length)} products (${fmt(PR.length)} sizes and packs) by brand or category, with reference prices and sources.`}
 }
+/* what the Thai FDA lists for each registration number (D.fda, keyed by number). A field the FDA page did not give us is left out, never guessed. */
+const FDA_ROWS=[['status','สถานะใบรับจดแจ้ง'],['place','สถานะสถานที่'],['no','เลขที่ใบรับจดแจ้ง'],['kind','ประเภทการจดแจ้ง'],['form','รูปแบบการจดแจ้ง'],['trade','ชื่อการค้า'],['th','ชื่อเครื่องสำอาง'],['en','ชื่อภาษาอังกฤษ'],['issued','วันที่อนุญาต'],['expires','วันที่หมดอายุ'],['use','รูปแบบการใช้ผลิตภัณฑ์'],['area','บริเวณที่ใช้ผลิตภัณฑ์'],['purpose','วัตถุประสงค์ในการใช้งานผลิตภัณฑ์'],['texture','ลักษณะทางกายภาพของเครื่องสำอางและภาชนะบรรจุ'],['owner','ชื่อผู้ประกอบการ'],['addr','ที่ตั้ง'],['foreign','ชื่อและที่อยู่ผู้ผลิตต่างประเทศ'],['invoice','เลขอ้างอิงสำหรับ License per Invoice'],['annex','ชื่อเครื่องสำอางแนบท้าย']];
+const FDA_OTHER={status:'สถานะ',no:'เลขที่ อย.',kind:'ประเภท',th:'ชื่อที่ขึ้นทะเบียน'}; /* insect repellents are not registered as cosmetics */
+function fdaBox(rows,focus){
+  const m=new Map();rows.forEach(r=>{const n=String(r.registrationNumber||'').trim();if(n&&(D.fda||{})[n]){if(!m.has(n))m.set(n,[]);m.get(n).push(r)}});
+  const list=[...m.entries()].sort((a,b)=>b[1].some(r=>r.id===focus)-a[1].some(r=>r.id===focus));
+  return list.map(([n,rs],i)=>{const f={no:n,...D.fda[n]},cos=!f.type||f.type==='เครื่องสำอาง',good=v=>/^(คงอยู่|อนุมัติ)/.test(v);
+    const cell=(k,v)=>k==='status'||k==='place'?`<span class="tag ${good(v)?'ok':'warn'}">${esc(v)}</span>`:k==='no'?`<span class="num">${esc(v)}</span>`:esc(v);
+    const bad=rs.some(r=>(f.mismatch||[]).includes(r.id)),wait=bad||rs.some(r=>r.regStatus==='unverified');
+    return`<details class="fda"${i?'':' open'}><summary><b>ข้อมูลจาก อย.</b><span class="num">${esc(n)}</span>${list.length>1?`<span class="muted">${esc([...new Set(rs.map(r=>packTxt(r.size)))].join(' · '))}</span>`:''}${wait?`<span class="tag warn">${bad?'ชื่อไม่ตรงกับสินค้า · ':''}รอเทียบฉลาก</span>`:''}</summary>
+      <dl>${FDA_ROWS.filter(([k])=>f[k]).map(([k,l])=>`<dt>${esc(!cos&&FDA_OTHER[k]||l)}</dt><dd>${cell(k,f[k])}</dd>`).join('')}</dl>
+      <p class="fn">ตรวจเมื่อ ${esc(f.checked||D.fdaChecked||'')}${link(f.url,'ดูข้อมูลเต็มที่เว็บ อย.')?' · '+link(f.url,'ดูข้อมูลเต็มที่เว็บ อย.'):''}</p></details>`}).join('');
+}
 function detail(keyOrId){
   let g=GROUPS.find(x=>x.key===keyOrId), focus=null;
   if(!g){const p=ALL.find(x=>x.id===keyOrId);if(!p)return;focus=p.id;
@@ -1031,6 +1053,7 @@ function detail(keyOrId){
       ${launch?`<p class="small" style="margin:8px 0 0"><span class="tag dark">Launch</span> ${esc(launch.launch)}${launch.date?' · '+esc(month(launch.date)):''}</p>`:''}
       ${(()=>{const seen=new Set();const ws=g.rows.map(r=>r.webCheck).filter(w=>w&&!seen.has(w.text)&&seen.add(w.text));return ws.map(w=>`<div class="research"><div class="rh"><b>Launch check</b><span class="tag ${WC[w.status][0]}">${WC[w.status][1]}</span><span class="small muted">checked ${esc(month(w.checked))}</span></div><p>${esc(w.text)}</p>${w.links.length?`<div class="links">${w.links.map(l=>link(l.url,l.label)).join('')}</div>`:''}</div>`).join('')})()}
       <div class="checks">${Object.entries(g.checks).map(([k,v])=>`<span class="tag ${v?'ok':'warn'}">${v?'✓':'–'} ${k}</span>`).join('')}</div>
+      ${fdaBox(g.rows,focus)}
       ${(()=>{const m=new Map();g.rows.forEach(r=>{if(r.image&&r.photoReview!=='wrong'){if(!m.has(r.image))m.set(r.image,[]);m.get(r.image).push(r)}});
         const sizes=[...new Set(g.rows.map(r=>packTxt(r.size)))];
         return`<div class="gal-h"><b>Photos we found · ${m.size}</b><span class="small muted">Sizes sold: ${esc(sizes.join(' · '))}</span></div>`+(m.size?`<div class="gal">${[...m.entries()].map(([img,rs])=>`<button class="gal-i" data-img="${esc(rs[0].id)}" aria-label="Show photo for ${esc(rs.map(r=>packTxt(r.size)).join(', '))}"><span class="gi"><img src="${esc(img)}" alt="" loading="lazy"></span><span class="gc">${esc([...new Set(rs.map(r=>packTxt(r.size)))].join(' · '))}</span></button>`).join('')}</div>`:'<p class="small muted" style="margin:6px 0 0">No photo found for this product yet.</p>')})()}
