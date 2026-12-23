@@ -852,10 +852,11 @@ function merge(){
     if(typeof e.launch==='string'){q.launch=e.launch||null;q.date=e.launch&&/^\d{4}-\d{2}$/.test(e.date||'')?e.date:(e.launch?q.date:null)}
     if(Array.isArray(e.variants))q.variants=e.variants.filter(v=>typeof v==='string');
     if(e.price&&Number.isFinite(+e.price.amount))q.referencePrice={amount:+e.price.amount,store:String(e.price.store||''),checked:String(e.price.checked||''),source:safeUrl(e.price.source)};
-    if(safeUrl(e.imageUrl)){q.image=safeUrl(e.imageUrl);q.photoCheck=null}
+    /* cleanPhotos: copies of team uploads with the shop's own text and logos taken off; a new upload has a new address, so it is shown as is */
+    if(safeUrl(e.imageUrl)){q.image=(D.cleanPhotos||{})[e.imageUrl]||safeUrl(e.imageUrl);q.photoCheck=null}
     q.hidden=!!e.hidden;
     /* a team member's verdict holds only for the photo they looked at */
-    if(e.photoReview&&e.photoReviewImage===q.image){q.photoReview=e.photoReview;if(e.photoReview==='wrong')q.photoCheck='Marked as not matching by the team';else q.photoCheck=null}
+    if(e.photoReview&&(e.photoReviewImage===q.image||e.imageUrl&&e.photoReviewImage===e.imageUrl)){q.photoReview=e.photoReview;if(e.photoReview==='wrong')q.photoCheck='Marked as not matching by the team';else q.photoCheck=null}
     return q;
   });
   const byImg={};ALL.forEach(p=>{if(p.image)(byImg[p.image]=byImg[p.image]||[]).push(p)});
@@ -1083,7 +1084,7 @@ function launchFields(p){
 const WC={confirmed:['ok','Confirmed online'],conflict:['warn','Online sources disagree'],partial:['warn','Partly confirmed'],info:['plain','Checked online']};
 const gimg=p=>p.image||(GROUPS.find(g=>g.rows.includes(p))||{}).image||'';
 /* a highlight card shows the photo the team uploaded for its catalog row (h-6-589 -> row 6-589), else its own */
-const hlImg=h=>{const r=ALL.find(p=>p.id===String(h.id||'').replace(/^h-/,''));const up=r&&r.edit&&safeUrl(r.edit.imageUrl);return up||safeUrl(h.image)||(r&&r.image&&r.photoReview!=='wrong'?r.image:'')};
+const hlImg=h=>{const r=ALL.find(p=>p.id===String(h.id||'').replace(/^h-/,''));const up=r&&r.edit&&safeUrl(r.edit.imageUrl);return up?r.image:safeUrl(h.image)||(r&&r.image&&r.photoReview!=='wrong'?r.image:'')};
 function trends(){
   const LR=PR.filter(p=>p.launch&&p.date), years=[...new Set(LR.map(p=>p.date.slice(0,4)))].sort().reverse();
   if(!years.includes(lYear))lYear=years[0]||'2026';
