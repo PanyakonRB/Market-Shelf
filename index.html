@@ -1345,7 +1345,7 @@ function refresh(kind){
     if(v==='catalog'&&$('#grid'))draw();
     else if(v==='admin'){if(edMode==='review'){const y=scrollY;drawReview();scrollTo(0,y)}else if(edMode==='rows'){edList();edHist()}}
     else if(v==='trends'||v==='market')VIEWS[v]();
-    else if(v==='packs'&&$('#pkbody'))drawPacks();
+    else if(v==='packs'&&$('#pkbody')){drawPacks();pkStats()}
   }
   if(kind==='board'&&v==='board')drawBoard();
   if(kind==='state'&&(v==='board'||v==='admin'||v==='events'))VIEWS[v]();
@@ -1984,12 +1984,15 @@ function pick(id){
 
 /* ---------- all packs overview ---------- */
 let pkCat='all', pkBrand='', pkOnly='all';
+const pkCounts=()=>{const ph=PR.filter(p=>p.image&&!p.photoCheck).length;return[PR.length,ph,PR.length-ph,PR.filter(p=>p.registrationNumber).length]};
+/* the team's edits arrive after the page is drawn: bring the numbers at the top up to date with them */
+function pkStats(){const v=pkCounts();document.querySelectorAll('.phead .stat>b').forEach((b,i)=>{const n=document.createElement('b');n.textContent=fmt(v[i]);n.dataset.cu='1';b.replaceWith(n)})}
 function packs(){
   if(pkCat!=='all'&&!D.categories.some(c=>c.id===pkCat))pkCat='all';
   const brands=[...new Set(GROUPS.map(g=>g.brand))].sort((a,b)=>a.localeCompare(b));
-  const tot=PR.length, ph=PR.filter(p=>p.image&&!p.photoCheck).length, rg=PR.filter(p=>p.registrationNumber).length;
+  const [tot,ph,no,rg]=pkCounts();
   $('#app').innerHTML=shell('<a href="#catalog" class="backlink">← Catalog</a> · Pack summary','All packs','Every size and pack in the survey with its own photo, packaging, reference price and FDA notification number. Use it to see at a glance which packs still need a photo or a number.',
-    stat(fmt(tot),'Packs surveyed')+stat(fmt(ph),'With a matching photo')+stat(fmt(tot-ph),'Need a photo')+stat(fmt(rg),'With FDA no.'))+
+    stat(fmt(tot),'Packs surveyed')+stat(fmt(ph),'With a matching photo')+stat(fmt(no),'Need a photo')+stat(fmt(rg),'With FDA no.'))+
   `<div class="wrap content"><div class="tool">
     <div class="pills" id="pkc">${[['all','All categories'],...D.categories.map(c=>[c.id,CAT_EN[c.id]])].map(([k,l])=>`<button class="pill" data-c="${esc(k)}" aria-pressed="${pkCat===k}">${esc(l)}</button>`).join('')}</div></div>
     <div class="tool"><div class="seg" id="pko">${[['all','All packs'],['nophoto','Need a photo'],['noreg','No FDA no.'],['ended','FDA no. expired']].map(([k,l])=>`<button data-o="${k}" aria-pressed="${pkOnly===k}">${l}</button>`).join('')}</div>
