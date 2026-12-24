@@ -16,7 +16,8 @@ alter table public.docs enable row level security;
 alter table public.editors enable row level security;
 
 drop policy if exists "anyone can read" on public.docs;
-create policy "anyone can read" on public.docs for select using (true);
+create policy "anyone can read" on public.docs for select
+  using (collection not in ('private','fieldcheck','staff')); -- those three open for the right people in private.sql
 drop policy if exists "editors can write" on public.docs;
 create policy "editors can write" on public.docs for all to authenticated
   using (exists (select 1 from public.editors e where e.email = auth.jwt()->>'email'))
