@@ -1004,6 +1004,15 @@ label.btn:focus-within{outline:2px solid var(--olive);outline-offset:2px}
 .crowdt p{margin:0}.crowdt .inq{font-weight:600;font-size:15px;color:var(--olive)}.crowdt .inn{margin-top:4px;font-size:15px;color:var(--muted)}
 .inn b{display:block;font:800 clamp(52px,7vw,84px)/1 var(--bdisp,inherit);letter-spacing:-.045em;color:var(--fg);margin-bottom:6px}
 .crowdt .inwarn{margin-top:12px;padding:8px 12px;border-radius:12px;background:var(--amber-bg);font-size:13px}
+.insa{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.insa .icn{width:15px;height:15px}
+.ingts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 16px}.ingt{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px 14px;border:0;border-radius:16px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font:inherit;text-align:left;color:inherit;cursor:pointer}.ingt[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 0 0 2px var(--gc)}
+.ingt:focus-visible{outline:2px solid var(--gc);outline-offset:2px}.ingt b{display:block;font-size:13px}.ingt b .muted{font-weight:400}.ingw{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;margin-top:2px}
+.gp1{--gc:var(--olive)}.gp2{--gc:var(--rest)}.ingt i,.pairk i,.in2 .inq i{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--gc)}.ingt i{margin-top:4px}
+.in2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.crowdt .in2 .inq{display:flex;align-items:center;gap:7px;color:var(--fg)}.in2 .inwho{font-size:13px;color:var(--muted);margin-top:3px}.in2 .inn b{font-size:clamp(36px,4.6vw,58px)}
+.pairk{display:flex;flex-wrap:wrap;gap:4px 20px;margin:-4px 0 12px;font-size:13px}.pairk span{display:inline-flex;align-items:baseline;gap:7px}
+.pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center}.pb b{min-width:44px;font-size:12px;line-height:1.15;font-weight:600;text-align:right}.pb .track{height:8px;border:0}.pb .track i{background:var(--gc);border-radius:0 4px 4px 0}
+.cbars.pair{gap:12px}.cbars.pair li{grid-template-columns:minmax(76px,34%) 1fr}.cbars.pair .track,.bars.pick.pair .track{height:8px}
+.bars.pick.pair button{grid-template-columns:minmax(0,42%) 1fr}.bars.pick.pair .pb b{font-weight:600}.ingap{margin:6px 0 10px}
 .innote .linkbtn{white-space:nowrap}#inbody>section{margin-top:40px}
 .cbars.pc li{grid-template-columns:minmax(70px,38%) 1fr 76px}.cbars.pc b .muted{display:inline-block;min-width:32px;font-weight:400;overflow:visible}
 .indh{display:flex;align-items:center;gap:12px}.indh .ico{width:52px;height:52px;filter:drop-shadow(0 5px 6px rgba(40,32,90,.18))}.indh>span{display:flex;flex-direction:column}.indh .small{font-weight:400}
@@ -1012,6 +1021,7 @@ label.btn:focus-within{outline:2px solid var(--olive);outline-offset:2px}
 .lockbtns{display:inline-flex;gap:8px;margin-left:6px;vertical-align:middle}
 @media (max-width:1000px){.inss{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){#inbody>section{margin-top:30px}.seg[role="tablist"] .lg{display:none}.insr .crowdbox{grid-template-columns:minmax(0,1fr);padding:16px 18px 20px}.crowd{height:190px}
+ .ingts{gap:8px}.ingt{padding:11px 12px;gap:8px}.insh{flex-wrap:wrap}.bars.pick.pair button{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.t-in2 td.r{text-align:left}
  .insf .insc{flex-direction:column}.insf .insc .pills{flex-wrap:wrap}.lockbtns{display:flex;margin:8px 0 0}
  .t-in td:nth-child(4){grid-column:1/-1}.t-in td.r{text-align:left}}
 #pdfout .insf,#pdfout .crowd,#pdfout .crowdk,#pdfout .insup,#pdfout .lockhere,#pdfout .linkbtn,#pdfout .ponly2,#pdfout .inpk{display:none!important}#pdfout .crowdbox{display:block!important}#pdfout .inn b{font-size:30px}
@@ -1019,6 +1029,42 @@ label.btn:focus-within{outline:2px solid var(--olive);outline-offset:2px}
 .ponly{display:none}#pdfout .ponly{display:inline}
 #pdfout .pk-brand{content-visibility:visible}
 #pdfout .rp-snap .ba s i{background:none}#pdfout .rp-snap .ba s{text-decoration:line-through}
+/* ---------- compare products ---------- */
+.cw{position:relative;display:flex;min-width:0}.cw>.card{flex:1;width:100%}
+.card .brand{min-height:20px;padding-right:84px;overflow-wrap:anywhere}
+.cmpb{position:absolute;z-index:2;top:157px;right:9px;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border:0;border-radius:999px;background:var(--chip);color:var(--chip-fg);font:600 11.5px/1 var(--bdisp,inherit);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cmpb::before{content:"";position:absolute;inset:-8px -6px}.cmpb .icn{width:14px;height:14px}
+.cmpb:hover{box-shadow:0 0 0 1.5px var(--olive)}.cmpb[aria-pressed="true"]{background:var(--olive);color:var(--olive-fg)}
+.cmpb.big{position:relative;top:auto;right:auto;height:34px;padding:0 15px 0 12px;margin-top:12px;font-size:12.5px}.cmpb.big::before{inset:-5px}
+.cmpb:focus-visible,.cmpth:focus-visible,.cmpx:focus-visible,.cmpph:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+#cmptray{position:fixed;z-index:19;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:10px 18px 10px 12px;border-radius:24px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 18px 44px -16px rgba(20,18,60,.45)}
+.cmpths{display:flex;gap:8px}.cmpth{position:relative;flex:none;width:50px;height:50px;padding:0;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}span.cmpth{cursor:default}
+.cmpth img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain}.cmpth .none{font-size:8.5px;line-height:1.2;color:#6a6a7a}
+.cmpth i{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--fg);color:var(--bg);font:700 12px/18px sans-serif;text-align:center}
+.cmpn{white-space:nowrap}.has-cmp body{padding-bottom:104px}.has-cmp .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+.xls .icn{width:15px;height:15px}.pkr{display:inline-flex;align-items:center;gap:8px}.xls:disabled{opacity:.6}
+#count{margin-right:auto}
+.cmpact{display:inline-flex;align-items:center;gap:14px}.cmpw{margin-top:14px}.cmpempty{display:flex;align-items:center;gap:18px}.cmpempty h3{margin:0}.cmpempty p{margin:6px 0 14px}
+.cmpt{width:100%;table-layout:fixed;border-collapse:collapse;min-width:calc(130px + var(--n)*170px)}
+.cmpt thead td{width:150px;border:0;background:none}.cmpt th,.cmpt td{padding:14px 16px;text-align:left;vertical-align:top;font-size:13.5px;border-bottom:1px solid var(--line);white-space:normal}
+.cmpt tbody tr:last-child>*{border-bottom:0}.cmpt tbody th{font-size:12.5px;font-weight:600;color:var(--muted);background:none;text-transform:none;letter-spacing:0}
+.cmpt thead th{position:relative;padding-top:18px;font-weight:400;background:none;text-transform:none;letter-spacing:0;color:var(--fg)}.cmpt thead th .brand{display:block;margin-top:12px;font-size:12px;font-weight:600;color:var(--olive)}.cmpt thead th b{display:block;margin:2px 0 3px;font-size:14px;line-height:1.35;font-weight:600}
+.cmpph{position:relative;display:grid;place-items:center;width:100%;height:150px;padding:0;border:0;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.cmpph img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain}.cmpph .none{font-size:12px;color:#6a6a7a}
+.cmpx{position:absolute;top:24px;right:22px;width:30px;height:30px;border:0;border-radius:50%;background:#ececfd;color:#3d3db0;font:600 17px/30px sans-serif;padding:0;cursor:pointer}
+.cmpbig{font-size:21px;font-weight:700;letter-spacing:-.02em}.cmpt .tag{margin-top:6px}.cmpsz{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cmpsz li{display:flex;justify-content:space-between;gap:10px}.cmpsz b{white-space:nowrap}
+.cmpfda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.cmpfda+.cmpfda{margin-top:10px}.cmpfda .tag{margin:0}.cmpd{font-size:13px;line-height:1.55}
+@media screen and (max-width:760px){
+ .card .brand{padding-right:62px}.cmpb{top:145px;right:8px;height:25px;padding:0 9px;font-size:11px}.cw .cmpb .icn{display:none}
+ #cmptray{bottom:calc(88px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);gap:10px;padding:9px 12px 9px 10px;border-radius:22px}.cmpth{width:42px;height:42px;border-radius:13px}#cmptray .btn{margin-left:auto;padding:9px 15px}#cmptray:has(.btn) .cmpn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#cmptray .cmpn{margin-right:auto;white-space:normal}
+ .has-cmp body{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}.has-cmp .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 164px)}
+ .filters #count{grid-column:1/-1}.filters #xls{order:8;justify-self:start;height:36px;padding:0 14px}.filters #sort{order:9}
+ .pkr{width:100%}.pkr .select{flex:1;height:40px}.pkr .xls{height:40px;padding:0 15px}
+ .cmpempty{align-items:flex-start}
+ .cmpt{display:block;min-width:0;width:max(100%,calc(var(--n)*158px))}.cmpt thead,.cmpt tbody{display:block}.cmpt tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:12px 0 14px;border-bottom:1px solid var(--line)}.cmpt tbody tr:last-child{border-bottom:0}
+ .cmpt thead td{display:none}.cmpt th,.cmpt td{border:0;padding:0 12px;min-width:0}.cmpt tbody th{grid-column:1/-1;position:sticky;left:0;width:max-content;padding-bottom:7px}.cmpt thead th{padding-top:4px}.cmpph{height:124px}.cmpx{top:10px;right:18px}.cmpbig{font-size:18px}
+}
+@media (prefers-reduced-motion:no-preference){#cmptray{animation:cmpUp .32s cubic-bezier(.2,.9,.3,1)}@keyframes cmpUp{from{opacity:0;transform:translate(-50%,24px)}}.cmpb[aria-pressed="true"] .icn{animation:cmpPop .3s cubic-bezier(.2,1.4,.4,1)}@keyframes cmpPop{from{transform:scale(.4)}}}
+#pdfout .cmpx,#pdfout .cmpact{display:none!important}#pdfout .cmpt{min-width:0;table-layout:fixed}#pdfout .cmpt thead td{width:26mm}#pdfout .cmpph{height:32mm}#pdfout .cmpt th,#pdfout .cmpt td{padding:2.5mm 2mm}
 /* ---------- PDF export (the PDF button in the header): a print-only report of the page on screen ---------- */
 .pdfbtn{display:inline-flex;align-items:center;gap:6px;height:34px;flex:none;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 12.5px/1 var(--bdisp,inherit);cursor:pointer}
 .pdfbtn:hover{background:var(--sage-soft)}
@@ -1166,6 +1212,8 @@ const ART={
  grid:'<g opacity=".5"><path d="M17.5 13C19.62 13 20.68 13.00 21.34 13.66C21.99 14.32 22 15.38 22 17.5C22 19.62 21.99 20.68 21.34 21.34C20.68 21.99 19.62 22 17.5 22C15.38 22 14.32 21.99 13.66 21.34C13.00 20.68 13 19.62 13 17.5C13 15.38 13.00 14.32 13.66 13.66C14.32 13.00 15.38 13 17.5 13Z"/><path d="M6.5 2C8.62 2 9.68 2.00 10.34 2.66C10.99 3.32 11 4.38 11 6.5C11 8.62 10.99 9.68 10.34 10.34C9.68 10.99 8.62 11 6.5 11C4.38 11 3.32 10.99 2.66 10.34C2.00 9.68 2 8.62 2 6.5C2 4.38 2.00 3.32 2.66 2.66C3.32 2.00 4.38 2 6.5 2Z"/></g><path d="M6.5 13C8.62 13 9.68 13.00 10.34 13.66C10.99 14.32 11 15.38 11 17.5C11 19.62 10.99 20.68 10.34 21.34C9.68 21.99 8.62 22 6.5 22C4.38 22 3.32 21.99 2.66 21.34C2.00 20.68 2 19.62 2 17.5C2 15.38 2.00 14.32 2.66 13.66C3.32 13.00 4.38 13 6.5 13Z"/><path d="M17.5 2C19.62 2 20.68 2.00 21.34 2.66C21.99 3.32 22 4.38 22 6.5C22 8.62 21.99 9.68 21.34 10.34C20.68 10.99 19.62 11 17.5 11C15.38 11 14.32 10.99 13.66 10.34C13.00 9.68 13 8.62 13 6.5C13 4.38 13.00 3.32 13.66 2.66C14.32 2.00 15.38 2 17.5 2Z"/>',
  lock:'<path d="M2 16C2 13.17 2 11.76 2.88 10.88C3.76 10 5.17 10 8 10H16C18.83 10 20.24 10 21.12 10.88C22 11.76 22 13.17 22 16C22 18.83 22 20.24 21.12 21.12C20.24 22 18.83 22 16 22H8C5.17 22 3.76 22 2.88 21.12C2 20.24 2 18.83 2 16Z" opacity=".5"/><path d="M12 14C13.10 14 14 14.90 14 16C14 17.10 13.10 18 12 18C10.90 18 10 17.10 10 16C10 14.90 10.90 14 12 14Z"/><path d="M12 1.25C15.73 1.25 18.75 4.27 18.75 8V10.05C18.31 10.02 17.82 10.01 17.25 10.00V8C17.25 5.10 14.90 2.75 12 2.75C9.10 2.75 6.75 5.10 6.75 8V10.00C6.18 10.01 5.69 10.02 5.25 10.05V8C5.25 4.27 8.27 1.25 12 1.25Z"/>',
  target:'<path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z" opacity=".5"/><path d="M12 18.25C12.41 18.25 12.75 18.59 12.75 19V21.97C12.50 21.99 12.25 22 12 22C11.75 22 11.50 21.99 11.25 21.97V19C11.25 18.59 11.59 18.25 12 18.25Z"/><path d="M12 9.25C12.41 9.25 12.75 9.59 12.75 10V11.25H14C14.41 11.25 14.75 11.59 14.75 12C14.75 12.41 14.41 12.75 14 12.75H12.75V14C12.75 14.41 12.41 14.75 12 14.75C11.59 14.75 11.25 14.41 11.25 14V12.75H10C9.59 12.75 9.25 12.41 9.25 12C9.25 11.59 9.59 11.25 10 11.25H11.25V10C11.25 9.59 11.59 9.25 12 9.25Z"/><path d="M5 11.25C5.41 11.25 5.75 11.59 5.75 12C5.75 12.41 5.41 12.75 5 12.75H2.03C2.01 12.50 2 12.25 2 12C2 11.75 2.01 11.50 2.03 11.25H5Z"/><path d="M21.97 11.25C21.99 11.50 22 11.75 22 12C22 12.25 21.99 12.50 21.97 12.75H19C18.59 12.75 18.25 12.41 18.25 12C18.25 11.59 18.59 11.25 19 11.25H21.97Z"/><path d="M12 2C12.25 2 12.50 2.01 12.75 2.03V5C12.75 5.41 12.41 5.75 12 5.75C11.59 5.75 11.25 5.41 11.25 5V2.03C11.50 2.01 11.75 2 12 2Z"/>',
+ cmp:'<rect x="3" y="4" width="8" height="16" rx="3" opacity=".5"/><rect x="13" y="4" width="8" height="16" rx="3"/>',
+ dl:'<path d="M3 14.500A1.500 1.500 0 0 1 4.500 13h15a1.500 1.500 0 0 1 1.500 1.500V17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" opacity=".5"/><path d="M12 2.500a1 1 0 0 1 1 1v8.100l2.300-2.300a1 1 0 0 1 1.400 1.400l-4 4a1 1 0 0 1-1.400 0l-4-4a1 1 0 0 1 1.400-1.400l2.300 2.300V3.500a1 1 0 0 1 1-1z"/>',
  pin:'<path d="M12 2C7.58 2 4 6.00 4 10.5C4 14.96 6.55 19.81 10.54 21.67C11.47 22.11 12.53 22.11 13.46 21.67C17.45 19.81 20 14.96 20 10.5C20 6.00 16.42 2 12 2Z" opacity=".5"/><circle cx="12" cy="10" r="3"/>'};
 const ico=(k,c='')=>`<svg class="icn ${c}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ART[k]}</svg>`;
 const art=k=>ART[k]?ico(k,'sart'):CAT_EN[k]?`<img class="sart pk1" src="${CAT_IMG(k)}" alt="" decoding="async">`:'';
@@ -1280,7 +1328,7 @@ function catalog(){
           <select class="select" id="brand" aria-label="Brand"><option value="">All brands</option>${brands.map(b=>`<option${b===st.brand?' selected':''}>${esc(b)}</option>`).join('')}</select></div>
         <div class="tool"><label for="info">Information completeness <select class="select" id="info"><option value="all">All coverage statuses</option><option value="complete">Complete</option><option value="incomplete">Incomplete</option><option value="nophoto">Missing photo</option></select></label>
           <label class="searchbox" for="q" style="flex:0 1 260px">${ICON_SEARCH}<input id="q" type="search" placeholder="Filter results" aria-label="Filter results" value="${esc(st.q)}"></label></div>
-        <div class="tool" style="margin-top:16px"><span class="muted small" id="count"></span>
+        <div class="tool" style="margin-top:16px"><span class="muted small" id="count"></span><button type="button" class="btn ghost sm xls" id="xls" title="Download these rows as an Excel file">${ico('dl')}Excel</button>
           <select class="select" id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="brand">Brand A–Z</option><option value="price">Price, low to high</option><option value="sizes">Most sizes</option><option value="info">Most complete</option></select></div></div>
         <div class="grid" id="grid"></div>
         <nav class="pager" id="pager" aria-label="Pages"></nav>
@@ -1297,6 +1345,7 @@ function catalog(){
   $('#brand').onchange=e=>{st.brand=e.target.value;go()};
   $('#info').onchange=e=>{st.info=e.target.value;go()};
   $('#sort').onchange=e=>{st.sort=e.target.value;go()};
+  $('#xls').onclick=exportXLSX;
   $('#tosum').onclick=()=>{pkCat=st.cat;pkBrand=st.brand};
   $('#types').onclick=e=>{const b=e.target.closest('button');if(b){st.type=b.dataset.t;go()}};
   const pickCat=e=>{const b=e.target.closest('button');if(b){st.cat=b.dataset.c;go();showChip($('#catbar'));if(e.currentTarget.id==='catbar')fromTop($('#filters'))}};
@@ -1379,11 +1428,11 @@ function draw(){
   {const qq=st.q.trim();const P=qq?parseQ(qq):null;const lab=P&&(P.brands.size||P.cats.size)?(Q_LOOSE?' · No exact match for “'+P.rest+'”, showing all '+qLabel({...P,rest:''}):' · Searching for: '+qLabel(P)):'';$('#count').textContent=(list.length?`Showing ${from+1}–${from+shown.length} of ${fmt(list.length)} products`:'No products')+lab;}
   $('#grid').innerHTML=shown.length?shown.map(g=>{
     const chips=g.rows.slice(0,6).map(r=>`<span class="chip">${esc(sizeLabel(r))}</span>`).join('')+(g.rows.length>6?`<span class="chip">+${g.rows.length-6}</span>`:'');
-    return`<button class="card" data-k="${esc(g.key)}">
+    return`<div class="cw"><button class="card" data-k="${esc(g.key)}">
       <div class="ph">${pic(g)}${g.launch?'<span class="tag dark newflag">New 2026</span>':''}</div>
       <div class="body"><span class="brand">${esc(g.brand)}</span><span class="name">${esc(g.name)}</span><span class="cat">${esc(CAT_EN[g.cat])}</span>
       <div class="sizes">${chips}</div>
-      <div class="foot">${g.score===4?'<span class="tag ok">Complete</span>':`<span class="tag warn">Incomplete <b>${g.score}/4</b></span>`}${g.minPrice!=null?`<span class="price">from ฿${fmt(g.minPrice)}</span>`:''}</div></div></button>`}).join('')
+      <div class="foot">${g.score===4?'<span class="tag ok">Complete</span>':`<span class="tag warn">Incomplete <b>${g.score}/4</b></span>`}${g.minPrice!=null?`<span class="price">from ฿${fmt(g.minPrice)}</span>`:''}</div></div></button>${cmpBtn(g)}</div>`}).join('')
     :`<p class="empty">No items match these filters. Clear the search or choose “All categories”.</p>`;
   const pg=[];
   if(pages>1){
@@ -1423,7 +1472,7 @@ function detail(keyOrId){
   $('#dlg-body').innerHTML=`<button class="close" id="x" aria-label="Close">×</button><div class="dlg">
     ${(()=>{const fr=focus&&ALL.find(x=>x.id===focus);const rep=fr&&fr.image?fr:g.rows.find(r=>r.image===g.image);return`<div class="ph dph"><div id="dlg-ph">${pic(rep||g)}</div><span class="dcap" id="dlg-cap">${rep&&rep.image?'Photo: '+esc([...new Set(g.rows.filter(r=>r.image===rep.image).map(r=>packTxt(r.size)))].join(' · ')):''}</span></div>`})()}
     <div class="info"><span class="small" style="color:var(--olive);font-weight:600">${esc(g.brand)} · ${esc(CAT_EN[g.cat])}</span>
-      <h2 id="dlg-title">${esc(g.name)}</h2>${g.survey!==g.name?`<p class="small muted" style="margin:6px 0 0">ชื่อในแบบสำรวจ: ${esc(g.survey)}</p>`:''}${desc?`<p class="lead">${esc(desc)}</p>`:''}
+      <h2 id="dlg-title">${esc(g.name)}</h2>${GROUPS.includes(g)?cmpBtn(g,1):''}${g.survey!==g.name?`<p class="small muted" style="margin:6px 0 0">ชื่อในแบบสำรวจ: ${esc(g.survey)}</p>`:''}${desc?`<p class="lead">${esc(desc)}</p>`:''}
       ${launch?`<p class="small" style="margin:8px 0 0"><span class="tag dark">Launch</span> ${esc(launch.launch)}${launch.date?' · '+esc(month(launch.date)):''}</p>`:''}
       ${(()=>{const seen=new Set();const ws=g.rows.map(r=>r.webCheck).filter(w=>w&&!seen.has(w.text)&&seen.add(w.text));return ws.map(w=>`<div class="research"><div class="rh"><b>Launch check</b><span class="tag ${WC[w.status][0]}">${WC[w.status][1]}</span><span class="small muted">checked ${esc(month(w.checked))}</span></div><p>${esc(w.text)}</p>${w.links.length?`<div class="links">${w.links.map(l=>link(l.url,l.label)).join('')}</div>`:''}</div>`).join('')})()}
       <div class="checks">${Object.entries(g.checks).map(([k,v])=>`<span class="tag ${v?'ok':'warn'}">${v?'✓':'–'} ${k}</span>`).join('')}</div>
@@ -1818,7 +1867,7 @@ function insUpWire(){const inp=$('#insfile');if(!inp)return;const say=t=>{$('#in
       let open=await privOpen();
       if(!open&&SB){const [a,c]=await Promise.all([DB.doc(INS_DOC).get(),DB.doc(EV_DOC).get()]);if(!a.exists&&!c.exists){await DB.doc(INS_DOC).set({v:0});open=await privOpen()}}
       if(open){PRIV_OPEN=true;if(!INS)INS_NONE='none';insight();$('.lockhere').scrollIntoView({block:'center'});toast('ยังไม่ได้บันทึก ต้องล็อกฐานข้อมูลก่อน');return}
-      await DB.doc(INS_DOC).set(INS_NEW.rec);insUse(INS_NEW.rec);INS_NEW=null;inF=IN0();insight();scrollTo({top:0,behavior:'instant'});toast('บันทึกข้อมูลแล้ว',1)
+      await DB.doc(INS_DOC).set(INS_NEW.rec);insUse(INS_NEW.rec);INS_NEW=null;inF=IN0();inF2=null;insight();scrollTo({top:0,behavior:'instant'});toast('บันทึกข้อมูลแล้ว',1)
     }catch(e){b.disabled=false;b.textContent='Save again';toast('บันทึกไม่สำเร็จ ลองอีกครั้ง')}}}
 /* a person is in the group when every chosen filter fits; inside one filter, any of the choices is enough */
 const IN_K={pv:p=>[p.pv],age:p=>[p.age],sex:p=>[p.sex],pc:p=>[...p.pr.keys()],ev:p=>[p.ev],br:(p,f)=>[...new Set([...p.pr].filter(([c])=>!f.pc.length||f.pc.includes(c)).flatMap(x=>x[1]))]};
@@ -1848,20 +1897,83 @@ function insight(){
    <p class="small muted" style="margin-top:14px">Source: ${esc(d.src||'survey Excel')}, saved ${esc(when(d.at))}.${d.left&&d.left.consent?` ${fmt(d.left.consent)} people who did not consent (PDPA) are left out, so numbers here can be lower than in Event survey results.`:''} Someone who answered at two events is counted twice.</p>${insUp()}</div>`;
   insUpWire();insDraw(true);if(PRIV_OPEN===null&&ROLE==='admin')lockCheck();
 }
+/* ---------- target insights, two groups side by side: inF is group 1, inF2 is group 2 (null when not comparing), inEd is the one the filters change ---------- */
+let inF2=null, inEd=1;
+const inCur=()=>inF2&&inEd===2?inF2:inF;
+const insWho=f=>inSay(f)||'Everyone in the surveys';
+const insGaps=f=>['age','sex','pv'].map(k=>[f[k].length?INS_P.filter(p=>inHit(p,f,k)&&!IN_K[k](p,f).some(Boolean)).length:0,{age:'age',sex:'gender',pv:'province'}[k]]).filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person':'people'} might fit but ${m===1?'has':'have'} no ${l} on record`);
+/* no one fits: say which choice empties the group */
+function insEmpty(f,g){
+  const outs=Object.keys(IN_K).filter(k=>f[k].length).map(k=>[k,INS_P.filter(p=>inHit(p,f,k)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  return`<section><div class="box"><h3>No one in the data fits ${g?`group ${g}`:'all of these'}</h3><p class="small muted" style="margin:0">${outs.length?'Remove one choice to see the nearest group.':'Clear the filters and start with one choice.'}</p><div class="pills">${outs.map(([k,m])=>`<button type="button" class="pill" data-in-drop="${k}"${g?` data-in-g="${g}"`:''}>Without ${{pv:'province',age:'age',sex:'gender',pc:'product',br:'brand',ev:'survey'}[k]}: ${fmt(m)} ${m===1?'person':'people'}</button>`).join('')}</div></div></section>`}
+function inShelf(c){
+  const cat=INS_SHELF[c], S=cat?GROUPS.filter(g=>g.cat===cat):[], pr=S.map(g=>g.minPrice).filter(x=>x!=null).sort((a,b)=>a-b), nw=S.filter(g=>g.launch), show=[...nw,...S.filter(g=>!g.launch)].filter(g=>g.image).slice(0,4);
+  return S.length?`<div class="inshelf"><div class="small muted">On the shelf now</div><p><b>${S.length}</b> products from <b>${new Set(S.map(g=>bkey(g.brand))).size}</b> brands${pr.length?`, ฿${fmt(pr[0])} to ฿${fmt(pr.at(-1))} for the smallest size`:''}${nw.length?`, <b>${nw.length}</b> launched in 2026`:''}</p><div class="inpk">${show.map(g=>`<span title="${esc(fullName(g.brand,g.name))}">${pic(g)}</span>`).join('')}</div><button type="button" class="btn ghost sm" data-in-cat="${esc(cat)}">Open ${esc(CAT_EN[cat].toLowerCase())} in Catalog</button></div>`:''}
+const inYears=m=>m>=24?`${+(m/12).toFixed(1)} years`:`${m} months`, inMid=a=>a.length?a[a.length>>1]:0;
+/* one answer in both groups: two bars on one scale, each a share of its own group. Fewer than ten people: the count itself, no percentage. */
+const inBoth=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].map(l=>[l,a[l]||0,b[l]||0]);
+const inPairSort=(R,n)=>R.sort((x,y)=>Math.max(y[1]/(n[0]||1),y[2]/(n[1]||1))-Math.max(x[1]/(n[0]||1),x[2]/(n[1]||1))||x[0].localeCompare(y[0],'th'));
+const inPairBars=(r,n,m)=>`<span class="pb">${[0,1].map(i=>`<span class="track gp${i+1}"><i style="width:${n[i]?100*r[i+1]/n[i]/m:0}%"></i></span><b class="num">${n[i]>0&&n[i]<10?`${r[i+1]} of ${n[i]}`:pct(r[i+1],n[i])}</b>`).join('')}</span>`;
+const inTop=(R,n)=>Math.max(...R.map(r=>Math.max(n[0]?r[1]/n[0]:0,n[1]?r[2]/n[1]:0)))||1;
+const inTell=(r,n)=>`${r[0]}: ${fmt(r[1])} of ${fmt(n[0])} in group 1, ${fmt(r[2])} of ${fmt(n[1])} in group 2`;
+const inPair=(R,n,max=R.length)=>{const m=inTop(R,n);return`<ul class="cbars pair">${R.slice(0,max).map(r=>`<li title="${esc(inTell(r,n))}"><span>${esc(r[0])}</span>${inPairBars(r,n,m)}</li>`).join('')}</ul>${R.length>max?`<p class="small muted" style="margin:8px 0 0">and ${R.length-max} more</p>`:''}`};
+/* the largest difference that is too big to be chance in groups of this size; under 30 users in either group nothing is claimed */
+const inGap=(R,n)=>{if(Math.min(...n)<30)return'<p class="ingap small muted">Fewer than 30 users in one of the groups, so read the differences as hints.</p>';
+  const best=R.map(r=>{const a=r[1]/n[0],b=r[2]/n[1];return{l:r[0],a,b,d:Math.abs(a-b),e:Math.sqrt(a*(1-a)/n[0]+b*(1-b)/n[1])}}).filter(x=>x.d>=.03&&x.d>2.7*x.e).sort((x,y)=>y.d-x.d)[0];
+  return best?`<p class="ingap">Biggest difference: <b>${esc(best.l)}</b>, ${pct(best.a,1)} in group 1 and ${pct(best.b,1)} in group 2.</p>`:'<p class="ingap small muted">No difference here is large enough to be sure of.</p>'};
+function insPair(first){
+  const P=INS_P, F=[inF,inF2], G=F.map(f=>P.filter(p=>inHit(p,f))), N=G.map(g=>g.length), who=F.map(insWho), both=P.filter(p=>inHit(p,F[0])&&inHit(p,F[1])).length, same=both&&both===N[0]&&both===N[1];
+  const ppl=n=>n===1?'person':'people', gp=F.map(insGaps), gaps=gp[0].join()===gp[1].join()?gp[0].map(t=>t.replace('might fit','might fit either group')):gp.flatMap((g,i)=>g.map(t=>`Group ${i+1}: ${t}`)), tiny=N.map((n,i)=>n&&n<30?i+1:0).filter(Boolean);
+  $('#inhead').innerHTML=`<div class="in2">${F.map((f,i)=>`<div class="gp${i+1}"><p class="inq"><i></i>Group ${i+1}</p><p class="inwho">${esc(who[i])}</p><p class="inn"><b class="num">${fmt(N[i])}</b> <span>${ppl(N[i])}</span></p></div>`).join('')}</div>
+   ${same?'<p class="inwarn">Both groups are the same people. Change one of them to see a difference.</p>':both?`<p class="small muted" style="margin:10px 0 0">${fmt(both)} ${ppl(both)} ${both===1?'is':'are'} in both groups.</p>`:''}
+   ${tiny.length?`<p class="inwarn">${tiny.length===2?'Both groups are':`Group ${tiny[0]} is`} small. Read the percentages as hints, not as proof.</p>`:''}${gaps.length?`<p class="small muted" style="margin:6px 0 0">${gaps.join('. ')}.</p>`:''}`;
+  crowdDraw([...P.map(p=>inHit(p,F[0])?1:null),...P.map(p=>inHit(p,F[1])?0:null)],first);
+  const B=$('#inbody'), e0=N.findIndex(n=>!n);
+  if(e0>=0){B.innerHTML=insEmpty(F[e0],e0+1);insWire();return}
+  const T=fn=>inBoth(tally(G[0],p=>fn(p,F[0])),tally(G[1],p=>fn(p,F[1])));
+  const prods=inPairSort(T(p=>[...p.pr.keys()]),N), m=inTop(prods,N), F0=prods.some(r=>r[0]===inFocus)?inFocus:[...F[0].pc,...F[1].pc].find(c=>prods.some(r=>r[0]===c))||(prods[0]||[''])[0];
+  const evs=T(p=>[p.ev]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]), evAll=tally(P,p=>[p.ev]);
+  /* the groups may have been met at different events; a share can then come from the event, not from the people */
+  const mix=evs.reduce((a,r)=>a+Math.abs(r[1]/N[0]-r[2]/N[1]),0)/2;
+  const only=evs.filter(([e,a,b])=>(a>=N[0]*.1||b>=N[1]*.1)&&evAll[e]>=20).map(([e,a,b])=>{const all=P.filter(p=>p.ev===e),c=byN(tally(all,p=>[...p.pr.keys()]))[0];return c&&c[1]===all.length&&!(F[0].pc.includes(c[0])&&F[1].pc.includes(c[0]))?[e,c[0],a,b]:null}).filter(Boolean).slice(0,2);
+  const key=`<p class="pairk">${who.map((w,i)=>`<span class="gp${i+1}"><i></i>Group ${i+1}: ${esc(w)}</span>`).join('')}</p>`;
+  const box=(t,k,R,max)=>{if(F.every(f=>f[k]&&f[k].length===1))return'';const n=[1,2].map(i=>R.reduce((a,r)=>a+r[i],0));return`<div class="box"><h3>${t}</h3>${R.some(r=>r[1]||r[2])?inPair(R,n,max):'<p class="small muted">Not recorded for these groups.</p>'}</div>`};
+  const inOrder=(R,keys)=>keys.map(k=>{const [v,l]=Array.isArray(k)?k:[k,k],r=R.find(x=>x[0]===v);return r&&[l,r[1],r[2]]}).filter(Boolean);
+  B.innerHTML=`<section><div class="sh"><h2>What they use</h2></div>${key}
+    ${mix>.3?'<div class="notice innote">These two groups were mostly met at different events, so part of a difference can come from the event and not from the people. See Where we met them below.</div>':''}
+    ${only.map(([e,c,a,b])=>`<div class="notice innote">${esc(e)} only interviewed people who use ${esc((CAT_TH[c]||c).toLowerCase())} (${fmt(a)} in group 1, ${fmt(b)} in group 2), so that product reads high here. <button type="button" class="linkbtn" data-in-no="${esc(e)}">Leave this survey out of both groups</button></div>`).join('')}
+    <div class="two prodsplit"><div class="box"><ul class="bars pick pair" id="inprods">${prods.map(r=>`<li><button type="button" data-in-p="${esc(r[0])}" aria-pressed="${r[0]===F0}" title="${esc(inTell(r,N))}"><span>${esc(CAT_TH[r[0]]||r[0])} <span class="muted">${CAT_TH[r[0]]?esc(r[0]):''}</span></span>${inPairBars(r,N,m)}</button></li>`).join('')||'<li class="muted">No product answers.</li>'}</ul></div>
+    <div class="box" id="indetail" aria-live="polite"></div></div></section>
+   <section><div class="sh"><h2>Who they are</h2></div>${key}<div class="two">${box('Gender','sex',inOrder(T(p=>[p.sex]),SEXL))}${box('Generation','gen',inOrder(T(p=>[p.gen]),GENS))}${box('Age','age',inOrder(T(p=>[p.age]),AGES))}${box('Provinces','pv',(R=>inPairSort(R,[1,2].map(i=>R.reduce((a,r)=>a+r[i],0))))(T(p=>[p.pv])),8)}</div></section>
+   <section><div class="sh"><h2>Where we met them</h2></div>${key}<div class="tablewrap"><table class="cardy t-in2"><thead><tr><th>Survey or event</th><th class="r">Group 1</th><th class="r">Group 2</th><th class="r">Asked in total</th></tr></thead><tbody>${evs.map(([e,a,b])=>`<tr><td class="w"><b>${esc(e)}</b></td><td class="r num" data-l="Group 1">${fmt(a)}</td><td class="r num" data-l="Group 2">${fmt(b)}</td><td class="r num" data-l="Asked in total">${fmt(evAll[e])}</td></tr>`).join('')}</tbody></table></div></section>`;
+  const detail=c=>{const el=$('#indetail');if(!c){el.innerHTML='<p class="small muted">No product answers.</p>';return}
+    const U=G.map(g=>g.filter(p=>p.pr.has(c))), u=U.map(x=>x.length), cat=INS_SHELF[c], per=fn=>inPairSort(inBoth(...U.map(L=>tally(L,p=>[...new Set(fn(p))]))),u);
+    const br=per(p=>p.pr.get(c)), cool=c==='แป้งเย็น', fm=cool?per(p=>p.fm):[], mo=cool?U.map(L=>L.map(p=>p.mo).filter(Boolean).sort((a,b)=>a-b)):[[],[]];
+    el.innerHTML=`<h3 class="indh">${cat?catIco(cat):''}<span>${esc(CAT_TH[c]||c)}<span class="small muted">${u.map((x,i)=>`Group ${i+1}: ${fmt(x)} of ${fmt(N[i])}`).join(' · ')}</span></span></h3>
+     ${br.length?`<div class="small muted" style="margin-top:6px">Brand, as a share of the people who use it</div>${inGap(br,u)}${inPair(br,u,8)}`:''}
+     ${fm.length?`<div class="small muted" style="margin-top:18px">Formula</div>${inGap(fm,u)}${inPair(fm,u,8)}`:''}
+     ${mo[0].length&&mo[1].length?`<p style="margin:14px 0 0">Half have used it for <b>${inYears(inMid(mo[0]))}</b> or longer in group 1 and <b>${inYears(inMid(mo[1]))}</b> in group 2 <span class="muted small">(${mo.map(a=>fmt(a.length)).join(' and ')} answers)</span></p>`:''}
+     ${inShelf(c)}`;
+    document.querySelectorAll('#inprods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.inP===c))};
+  insDraw.detail=detail;detail(F0);
+  if(!first)B.querySelectorAll('.sh,.box,.tablewrap').forEach(x=>x.dataset.mo='1'),B.querySelectorAll('[data-in]').forEach(x=>{x.dataset.see='1';x.classList.add('in')});
+  insWire();
+}
 function insDraw(first){
-  const P=INS_P, f=inF, G=P.filter(p=>inHit(p,f)), n=G.length, any=Object.values(f).some(a=>a.length);
+  const P=INS_P, two=!!inF2, f=inCur(), G=P.filter(p=>inHit(p,f)), n=G.length, any=Object.values(f).some(a=>a.length);
   const cnt=k=>tally(P.filter(p=>inHit(p,f,k)),p=>IN_K[k](p,f));
   /* filters */
   const chips=(k,vals)=>{const c=cnt(k);return vals.map(v=>`<button type="button" class="pill" data-in-k="${k}" data-in-v="${esc(v)}" aria-pressed="${f[k].includes(v)}"${c[v]||f[k].includes(v)?'':' disabled'}>${esc(inName(k,v))} <span class="num">${fmt(c[v]||0)}</span></button>`).join('')};
   const pick=(k,l,t,name=v=>v)=>{const c=byN(cnt(k)).filter(([v])=>!f[k].includes(v));return`<label><span>${l}</span><select class="select" data-in-s="${k}"><option value="">${f[k].length?'Add another':t}</option>${c.map(([v,m])=>`<option value="${esc(v)}">${esc(name(v))} (${fmt(m)})</option>`).join('')}</select>${k==='ev'&&f.ev.length>3?`<span class="inon"><button type="button" class="pill" data-in-drop="ev" aria-pressed="true" aria-label="Use all surveys again">${esc(evSay(f).replace(/^w/,'W'))} ×</button></span>`:f[k].length?`<span class="inon">${f[k].map(v=>`<button type="button" class="pill" data-in-k="${k}" data-in-v="${esc(v)}" aria-pressed="true" aria-label="Remove ${esc(name(v))}">${esc(name(v))} ×</button>`).join('')}</span>`:''}</label>`};
-  const act=document.activeElement, keep=act&&act.closest&&act.closest('#insf')?act.dataset.inK?`[data-in-k="${act.dataset.inK}"][data-in-v="${CSS.escape(act.dataset.inV)}"]`:act.dataset.inS?`[data-in-s="${act.dataset.inS}"]`:'':'';
-  $('#insf').innerHTML=`<div class="box"><div class="insh"><h2>Target group</h2><button type="button" class="linkbtn" id="inclr"${any?'':' hidden'}>Clear all</button></div>
+  const act=document.activeElement, keep=act&&act.closest&&act.closest('#insf')?act.dataset.inK?`[data-in-k="${act.dataset.inK}"][data-in-v="${CSS.escape(act.dataset.inV)}"]`:act.dataset.inS?`[data-in-s="${act.dataset.inS}"]`:act.dataset.inEd?`[data-in-ed="${act.dataset.inEd}"]`:'':'';
+  $('#insf').innerHTML=`<div class="box"><div class="insh"><h2>${two?'Two target groups':'Target group'}</h2><span class="insa"><button type="button" class="linkbtn" id="inclr"${any?'':' hidden'}>${two?`Clear group ${inEd}`:'Clear all'}</button>${two?'<button type="button" class="btn ghost sm" id="instop">Stop comparing</button>':`<button type="button" class="btn ghost sm" id="incmp">${ico('cmp')}Compare two groups</button>`}</span></div>
+   ${two?`<div class="ingts" role="group" aria-label="Choose which group to edit">${[inF,inF2].map((g,i)=>`<button type="button" class="ingt gp${i+1}" data-in-ed="${i+1}" aria-pressed="${inEd===i+1}"><i></i><span><b>Group ${i+1}${inEd===i+1?' <span class="small muted">editing</span>':''}</b><span class="ingw">${esc(insWho(g))}</span></span></button>`).join('')}</div>`:''}
    <div class="insc"><fieldset><legend>Gender</legend><div class="pills">${chips('sex',SEXL.map(g=>g[0]))}</div></fieldset><fieldset><legend>Age</legend><div class="pills">${chips('age',AGES)}</div></fieldset></div>
    <div class="inss">${pick('pv','Province','All provinces')}${pick('pc','Product they use','Any product',v=>CAT_TH[v]?`${CAT_TH[v]} · ${v}`:v)}${pick('br','Brand','Any brand')}${pick('ev','Survey','All surveys')}</div></div>`;
   if(keep){const k=$('#insf').querySelector(keep)||$('#insf').querySelector(`[data-in-s="${act.dataset.inK}"]`);k&&k.focus({preventScroll:true})}
+  if(two){insPair(first);return}
   /* headline */
-  const miss=k=>f[k].length?P.filter(p=>inHit(p,f,k)&&!IN_K[k](p,f).some(Boolean)).length:0, noAge=miss('age'), noSex=miss('sex'), noPv=miss('pv');
-  const gaps=[[noAge,'age'],[noSex,'gender'],[noPv,'province']].filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person':'people'} might fit but ${m===1?'has':'have'} no ${l} on record`);
+  const gaps=insGaps(f);
   const top=k=>byN(tally(G,p=>IN_K[k](p,f)))[0];
   const gone=(INS.left||{}).consent||0;
   $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(any?n:P.length+gone)}</b> <span>${any?`${n===1?'person':'people'} of ${fmt(P.length)} (${pct(n,P.length)})`:'people surveyed'}</span></p>${!any&&gone?`<p class="small muted" style="margin-top:8px">${fmt(P.length)} of them can be filtered. ${fmt(gone)} did not consent (PDPA), so their answers are not used here.</p>`:''}${any&&n&&n<P.length?`<p class="crowdk"><span><i></i>Your target group <b class="num">${fmt(n)}</b></span><span class="r"><i></i>Everyone else <b class="num">${fmt(P.length-n)}</b></span></p>`:''}
@@ -1869,8 +1981,7 @@ function insDraw(first){
   crowdDraw(P.map(p=>inHit(p,f)),first);
   const B=$('#inbody');
   if(!n){ /* say which choice empties the group */
-    const outs=Object.keys(IN_K).filter(k=>f[k].length).map(k=>[k,P.filter(p=>inHit(p,f,k)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-    B.innerHTML=`<section><div class="box"><h3>No one in the data fits all of these</h3><p class="small muted" style="margin:0">${outs.length?'Remove one choice to see the nearest group.':'Clear the filters and start with one choice.'}</p><div class="pills">${outs.map(([k,m])=>`<button type="button" class="pill" data-in-drop="${k}">Without ${{pv:'province',age:'age',sex:'gender',pc:'product',br:'brand',ev:'survey'}[k]}: ${fmt(m)} ${m===1?'person':'people'}</button>`).join('')}</div></div></section>`;insWire();return}
+    B.innerHTML=insEmpty(f);insWire();return}
   const prods=byN(tally(G,p=>[...p.pr.keys()])), F=prods.some(([c])=>c===inFocus)?inFocus:f.pc.find(c=>prods.some(x=>x[0]===c))||(prods[0]||[''])[0];
   /* a survey that only talked to users of one product makes that product look universal */
   const evs=byN(tally(G,p=>[p.ev])), evAll=tally(P,p=>[p.ev]);
@@ -1888,25 +1999,29 @@ ${[f.sex.length===1?'':box('Gender',people10(tally(G,p=>[p.sex]),SEXL)+stackBar(
    <section><div class="sh"><h2>Where we met them</h2></div><div class="tablewrap"><table class="cardy t-in"><thead><tr><th>Survey or event</th><th class="r">In this group</th><th class="r">Asked in total</th><th>Report</th></tr></thead><tbody>${evs.map(([e,m])=>`<tr><td class="w"><b>${esc(e)}</b></td><td class="r num" data-l="In this group">${fmt(m)}</td><td class="r num" data-l="Asked in total">${fmt(evAll[e])}</td><td>${EV_PDF[e]?`<a href="${esc(docPath(EV_PDF[e]))}" target="_blank" rel="noopener">PDF</a>`:''}</td></tr>`).join('')}</tbody></table></div></section>`;
   const detail=c=>{const el=$('#indetail');if(!c){el.innerHTML='<p class="small muted">No product answers.</p>';return}
     const U=G.filter(p=>p.pr.has(c)), br=byN(tally(U,p=>[...new Set(p.pr.get(c))])), fm=c==='แป้งเย็น'?byN(tally(U,p=>[...new Set(p.fm)])):[], mo=c==='แป้งเย็น'?U.map(p=>p.mo).filter(Boolean).sort((a,b)=>a-b):[];
-    const med=mo.length?mo[mo.length>>1]:0, cat=INS_SHELF[c], S=cat?GROUPS.filter(g=>g.cat===cat):[], pr=S.map(g=>g.minPrice).filter(x=>x!=null).sort((a,b)=>a-b), nw=S.filter(g=>g.launch), show=[...nw,...S.filter(g=>!g.launch)].filter(g=>g.image).slice(0,4);
+    const med=mo.length?mo[mo.length>>1]:0, cat=INS_SHELF[c];
     el.innerHTML=`<h3 class="indh">${cat?catIco(cat):''}<span>${esc(CAT_TH[c]||c)}<span class="small muted">${fmt(U.length)} of ${fmt(n)} people${n>=10?` (${pct(U.length,n)})`:''}</span></span></h3>
      ${br.length?`<div class="small muted" style="margin-top:6px">Brand</div>${inBars(br.slice(0,8),U.length)}${br.length>8?`<p class="small muted" style="margin:6px 0 0">and ${br.length-8} more brands</p>`:''}`:''}
      ${fm.length?`<div class="small muted" style="margin-top:14px">Formula</div>${inBars(fm.slice(0,8),U.length)}${fm.length>8?`<p class="small muted" style="margin:6px 0 0">and ${fm.length-8} more formulas</p>`:''}`:''}
      ${med?`<p style="margin:14px 0 0">Half have used it for <b>${med>=24?`${+(med/12).toFixed(1)} years`:`${med} months`}</b> or longer <span class="muted small">(${fmt(mo.length)} answers)</span></p>`:''}
-     ${S.length?`<div class="inshelf"><div class="small muted">On the shelf now</div><p><b>${S.length}</b> products from <b>${new Set(S.map(g=>bkey(g.brand))).size}</b> brands${pr.length?`, ฿${fmt(pr[0])} to ฿${fmt(pr.at(-1))} for the smallest size`:''}${nw.length?`, <b>${nw.length}</b> launched in 2026`:''}</p><div class="inpk">${show.map(g=>`<span title="${esc(fullName(g.brand,g.name))}">${pic(g)}</span>`).join('')}</div><button type="button" class="btn ghost sm" data-in-cat="${esc(cat)}">Open ${esc(CAT_EN[cat].toLowerCase())} in Catalog</button></div>`:''}`;
+     ${inShelf(c)}`;
     document.querySelectorAll('#inprods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.inP===c))};
   insDraw.detail=detail;detail(F);
   if(!first)B.querySelectorAll('.sh,.box,.tablewrap').forEach(x=>x.dataset.mo='1'),B.querySelectorAll('[data-in]').forEach(x=>{x.dataset.see='1';x.classList.add('in')});
   insWire();
 }
 function insWire(){
-  const tog=(k,v)=>{const a=inF[k],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);insDraw()};
+  const tog=(k,v)=>{const a=inCur()[k],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);insDraw()};
   $('#app').onchange=e=>{const s=e.target.closest('[data-in-s]');if(s&&s.value)tog(s.dataset.inS,s.value)};
   $('#app').onclick=e=>{const t=e.target, b=t.closest('[data-in-k]');if(b){e.preventDefault();return tog(b.dataset.inK,b.dataset.inV)}
-    if(t.closest('#inclr')){inF=IN0();inFocus='';return insDraw()}
+    if(t.closest('#inclr')){if(inF2&&inEd===2)inF2=IN0();else inF=IN0();if(!inF2)inFocus='';return insDraw()}
+    /* start with something to see: one gender against the other when that is all there is to go on, else the chosen group against everyone */
+    if(t.closest('#incmp')){if(!Object.values(inF).some(a=>a.length))inF.sex=['หญิง'];const c=v=>JSON.parse(JSON.stringify(v));inF2=inF.sex.length===1&&inF.sex[0]!=='LGBTQ'?{...c(inF),sex:[inF.sex[0]==='หญิง'?'ชาย':'หญิง']}:IN0();inEd=2;insDraw();return $('[data-in-ed="2"]').focus({preventScroll:true})}
+    if(t.closest('#instop')){inF2=null;inEd=1;insDraw();return $('#incmp').focus({preventScroll:true})}
+    const ed=t.closest('[data-in-ed]');if(ed){inEd=+ed.dataset.inEd;return insDraw()}
     const p=t.closest('[data-in-p]');if(p){inFocus=p.dataset.inP;insDraw.detail(inFocus);if(innerWidth<760)$('#indetail').scrollIntoView({behavior:MOTION.matches?'smooth':'auto',block:'start'});return}
-    const dr=t.closest('[data-in-drop]');if(dr){inF[dr.dataset.inDrop]=[];return insDraw()}
-    const no=t.closest('[data-in-no]');if(no){inF.ev=(inF.ev.length?inF.ev:INS.ev).filter(x=>x!==no.dataset.inNo);return insDraw()}
+    const dr=t.closest('[data-in-drop]');if(dr){({1:inF,2:inF2}[dr.dataset.inG]||inCur())[dr.dataset.inDrop]=[];return insDraw()}
+    const no=t.closest('[data-in-no]');if(no){[inF,inF2].forEach(f=>{if(f)f.ev=(f.ev.length?f.ev:INS.ev).filter(x=>x!==no.dataset.inNo)});return insDraw()}
     const c=t.closest('[data-in-cat]');if(c){st.cat=c.dataset.inCat;location.hash='catalog'}};
 }
 /* the crowd: one dot is one person. The chosen people gather in the purple bubble, everyone else in the orange one. */
@@ -1914,12 +2029,13 @@ let CROWD={pos:null,raf:0};
 const hexA=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()},${a})`;
 function crowdDraw(on,first){
   const c=$('#crowd');if(!c)return;const box=c.parentElement, W=box.clientWidth, H=box.clientHeight, dpr=Math.min(devicePixelRatio||1,2);if(!W)return;
-  c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d'), N=on.length, n=on.filter(Boolean).length, css=getComputedStyle(document.documentElement), col=css.getPropertyValue('--olive').trim(), rest=css.getPropertyValue('--rest').trim();
+  c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d'), L=on.length, N=on.filter(v=>v!==null).length, n=on.filter(Boolean).length, css=getComputedStyle(document.documentElement), col=css.getPropertyValue('--olive').trim(), rest=css.getPropertyValue('--rest').trim();
   /* same dot spacing in both clusters, so their areas compare fairly */
-  const GA=Math.PI*(3-Math.sqrt(5)), R=k=>Math.sqrt(k);const fit=Math.min((H-14)/2/R(N),(W-32)/2/(R(n)+R(N-n)+.01)), s=n&&n<N?fit:Math.min((H-14)/2/R(N),(W-14)/2/R(N)), r=Math.max(1,s*.62);
+  const GA=Math.PI*(3-Math.sqrt(5)), R=k=>Math.sqrt(k);if(!N){x.clearRect(0,0,c.width,c.height);CROWD.on=on;CROWD.pos=null;return}
+  const fit=Math.min((H-14)/2/R(N===L?N:Math.max(n,N-n)),(W-32)/2/(R(n)+R(N-n)+.01)), s=n&&n<N?fit:Math.min((H-14)/2/R(N),(W-14)/2/R(N)), r=Math.max(1,s*.62);
   const rA=n?R(n)*s+5:0, rB=N-n?R(N-n)*s+5:0, tot=2*rA+2*rB+(n&&n<N?10:0), x0=(W-tot)/2, cA=[x0+rA,H/2], cB=[W-x0-rB,H/2];
-  let a=0,b=0;const to=on.map(v=>{const i=v?a++:b++,q=(i+.5)*GA,d=Math.sqrt(i+.5)*s,o=v?cA:cB;return[o[0]+Math.cos(q)*d,o[1]+Math.sin(q)*d,v?1:0]});
-  const old=CROWD.pos&&CROWD.pos.length===N?CROWD.pos:to.map(p=>[p[0],p[1],p[2]]), nw=[[...cB,rB],[...cA,rA]], was=CROWD.A||nw;cancelAnimationFrame(CROWD.raf);
+  let a=0,b=0;const to=on.map((v,j)=>{if(v===null)return[...(j<L/2?cA:cB),-1];const i=v?a++:b++,q=(i+.5)*GA,d=Math.sqrt(i+.5)*s,o=v?cA:cB;return[o[0]+Math.cos(q)*d,o[1]+Math.sin(q)*d,v?1:0]});
+  const kept=CROWD.pos&&CROWD.pos.length===L, old=kept?CROWD.pos:to.map(p=>[p[0],p[1],p[2]]), nw=[[...cB,rB],[...cA,rA]], was=kept&&CROWD.A||nw;cancelAnimationFrame(CROWD.raf);
   const paint=k=>{const e=1-Math.pow(1-k,3), m=(p,q)=>p+(q-p)*e, cols=[rest,col];x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
     const now=nw.map((o,j)=>o.map((v,i)=>m(was[j][i],v)));
     now.forEach(([bx,by,br],j)=>{if(br<=2)return;const g=x.createRadialGradient(bx-br*.4,by-br*.5,br*.05,bx,by,br);g.addColorStop(0,'rgba(255,255,255,'+(css.getPropertyValue('--shine').trim()||'.9')+')');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,hexA(cols[j],.14));x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle=g;x.fill();x.globalAlpha=.4;x.strokeStyle=cols[j];x.lineWidth=1.4;x.stroke();x.globalAlpha=1});
@@ -1963,7 +2079,7 @@ async function fillNames(root){
   if(!USER||!els.length)return;
   try{const ps=await USER.profiles([...new Set(els.map(e=>e.dataset.uid))]);els.forEach(e=>{const p=ps[e.dataset.uid];if(p)e.textContent=p.isMe?'you':(p.name||'a teammate')})}catch(e){}
 }
-const ROUTES={events:'events',insight:'insight',trends:'trends',catalog:'catalog',market:'market',board:'board',admin:'admin',audit:'audit',packs:'packs',updates:'trends',editor:'admin'};
+const ROUTES={compare:'compare',events:'events',insight:'insight',trends:'trends',catalog:'catalog',market:'market',board:'board',admin:'admin',audit:'audit',packs:'packs',updates:'trends',editor:'admin'};
 const view=()=>ROUTES[location.hash.slice(1)]||'catalog';
 function refresh(kind){
   const v=view();
@@ -1972,6 +2088,8 @@ function refresh(kind){
     else if(v==='admin'){if(edMode==='review'){const y=scrollY;drawReview();scrollTo(0,y)}else if(edMode==='rows'){edList();edHist()}}
     else if(v==='trends'||v==='market')VIEWS[v]();
     else if(v==='packs'&&$('#pkbody')){drawPacks();pkStats()}
+    else if(v==='compare'&&$('#cmpbody'))drawCmp();
+    cmpTray();
   }
   if(kind==='board'&&v==='board')drawBoard();
   if(kind==='state'&&(v==='board'||v==='admin'||v==='events'||v==='insight'))VIEWS[v]();
@@ -2631,10 +2749,11 @@ function packs(){
   `<div class="wrap content"><div class="tool pkbar">
     <div class="pills" id="pkc">${[['all','All categories'],...D.categories.map(c=>[c.id,CAT_EN[c.id]])].map(([k,l])=>`<button class="pill" data-c="${esc(k)}" aria-pressed="${pkCat===k}">${catIco(k)}${esc(l)}</button>`).join('')}</div></div>
     <div class="tool"><div class="seg" id="pko">${[['all','All packs'],['nophoto','Need a photo'],['noreg','No FDA no.'],['ended','FDA no. expired']].map(([k,l])=>`<button data-o="${k}" aria-pressed="${pkOnly===k}">${l}</button>`).join('')}</div>
-    <select class="select" id="pkb" aria-label="Brand"><option value="">All brands</option>${brands.map(b=>`<option${b===pkBrand?' selected':''}>${esc(b)}</option>`).join('')}</select></div>
+    <span class="pkr"><button type="button" class="btn ghost sm xls" id="xls" title="Download these rows as an Excel file">${ico('dl')}Excel</button><select class="select" id="pkb" aria-label="Brand"><option value="">All brands</option>${brands.map(b=>`<option${b===pkBrand?' selected':''}>${esc(b)}</option>`).join('')}</select></span></div>
     <div id="pkbody"></div></div>`;
   $('#pkc').onclick=e=>{const b=e.target.closest('button');if(b){pkCat=b.dataset.c;document.querySelectorAll('#pkc button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawPacks();showChip($('#pkc'));fromTop($('#pkbody'))}};
   $('#pko').onclick=e=>{const b=e.target.closest('button');if(b){pkOnly=b.dataset.o;document.querySelectorAll('#pko button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawPacks()}};
+  $('#xls').onclick=exportXLSX;
   $('#pkb').onchange=e=>{pkBrand=e.target.value;drawPacks()};
   $('#pkbody').onclick=e=>{const b=e.target.closest('.pk-b');if(b)detail(b.dataset.id)};
   drawPacks();
@@ -2655,10 +2774,133 @@ function drawPacks(){
   }
   $('#pkbody').innerHTML=html||'<p class="empty">Nothing matches these filters.</p>';
 }
+/* ---------- compare products: two to four picked in the catalog, side by side ---------- */
+const CMP_MAX=4;
+let CMP=[];try{const a=JSON.parse(sessionStorage.getItem('ms-cmp')||'[]');if(Array.isArray(a))CMP=a.filter(k=>typeof k==='string').slice(0,CMP_MAX)}catch(e){}
+/* a product that was renamed or hidden since it was picked drops out */
+const cmpG=()=>CMP.map(k=>GROUPS.find(g=>g.key===k)).filter(Boolean);
+const cmpBtn=(g,big)=>{const on=CMP.includes(g.key);return`<button type="button" class="cmpb${big?' big':''}" data-cmp="${esc(g.key)}" aria-pressed="${on}">${ico('cmp')}<span class="t">${on?'Added':'Compare'}</span><span class="vh"> ${esc(fullName(g.brand,g.name))}</span></button>`};
+function cmpSet(keys){
+  CMP=keys;try{sessionStorage.setItem('ms-cmp',JSON.stringify(CMP))}catch(e){}
+  document.querySelectorAll('[data-cmp]').forEach(b=>{const on=CMP.includes(b.dataset.cmp);b.setAttribute('aria-pressed',on);b.querySelector('.t').textContent=on?'Added':'Compare'});
+  cmpTray();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cmp]');if(!b)return;
+  const k=b.dataset.cmp, have=cmpG().map(g=>g.key);
+  if(have.includes(k))return cmpSet(have.filter(x=>x!==k));
+  if(have.length>=CMP_MAX)return toast(`You can compare ${CMP_MAX} products at once. Remove one first.`);
+  cmpSet([...have,k])});
+/* the tray at the bottom of the product pages: what is picked so far */
+function cmpTray(){
+  const G=cmpG(), on=G.length>0&&['catalog','packs','trends'].includes(view());let t=$('#cmptray');
+  document.documentElement.classList.toggle('has-cmp',on);
+  if(!on){if(t)t.remove();return}
+  const had=t&&t.contains(document.activeElement);
+  if(!t){t=document.createElement('section');t.id='cmptray';t.setAttribute('aria-label','Products to compare');document.body.append(t)}
+  t.innerHTML=`<div class="cmpths">${G.map(g=>`<button type="button" class="cmpth" data-cmp-x="${esc(g.key)}" aria-label="Remove ${esc(fullName(g.brand,g.name))}" title="Remove ${esc(fullName(g.brand,g.name))}">${pic(g)}<i aria-hidden="true">×</i></button>`).join('')}</div>
+    <span class="cmpn small muted" aria-live="polite">${G.length===1?'Pick one more to compare':`${G.length} of ${CMP_MAX} picked`}</span>
+    ${G.length>1?`<a class="btn" href="#compare">Compare ${G.length}</a>`:''}<button type="button" class="linkbtn small" id="cmpclr">Clear</button>`;
+  t.onclick=e=>{const x=e.target.closest('[data-cmp-x]');if(x)return cmpSet(CMP.filter(k=>k!==x.dataset.cmpX));if(e.target.closest('#cmpclr'))cmpSet([])};
+  if(had){const f=t.querySelector('a.btn,.cmpth');f&&f.focus()}
+}
+/* how much is in one item, only when the size states one amount: packs, twin refills and 1+1 deals are left out */
+const UNIT_OF={g:'g',gm:'g','กรัม':'g',ml:'ml',cc:'ml','มล':'ml'};
+const oneQty=r=>{const s=String(r.size||'');if((r.variants||[]).length||/แพ|x\s*\d|×|\+/i.test(s))return null;const m=[...s.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(ml|gm|g|cc|มล|กรัม)(?![a-z])/gi)];if(m.length!==1)return null;const n=+m[0][1].replace(/,/g,'');return n>0?{n,u:UNIT_OF[m[0][2].toLowerCase()]}:null};
+const per100=r=>{const p=pubPrice(r), q=p&&oneQty(r);return q?{v:100*p.amount/q.n,u:q.u,r}:null};
+const baht=v=>'฿'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function compare(){
+  $('#app').innerHTML=shell('<a href="#catalog" class="backlink">← Catalog</a> · Compare','Compare products','Sizes, prices and FDA numbers side by side. Prices are for one item at the shelf price, without packs or promotions.')+'<div class="wrap content" id="cmpbody"></div>';
+  $('#cmpbody').onclick=e=>{const x=e.target.closest('[data-cmp-x]');if(x){cmpSet(CMP.filter(k=>k!==x.dataset.cmpX));drawCmp();const f=$('#cmpbody .cmpx,#cmpbody .btn');return f&&f.focus()}
+    if(e.target.closest('#cmpwipe')){cmpSet([]);return drawCmp()}
+    const k=e.target.closest('[data-k]');if(k)detail(k.dataset.k)};
+  drawCmp();
+}
+function drawCmp(){
+  const G=cmpG(), B=$('#cmpbody');
+  if(G.length<2){B.innerHTML=`<div class="box cmpempty">${G.length?`<div class="cmpths"><span class="cmpth">${pic(G[0])}</span></div>`:''}<div><h3>${G.length?`${esc(fullName(G[0].brand,G[0].name))} needs something to compare with`:'Nothing picked yet'}</h3><p class="small muted">Press Compare on two to four products in the catalog, then come back here.</p><a class="btn" href="#catalog">Choose products</a></div></div>`;return}
+  /* the lowest price for the same amount, found separately for products sold by weight and by volume */
+  const U=G.map(g=>g.rows.map(per100).filter(Boolean).sort((a,b)=>a.v-b.v)[0]||null), low={}, cnt={};
+  U.forEach(x=>{if(x){low[x.u]=Math.min(low[x.u]??1e9,x.v);cnt[x.u]=(cnt[x.u]||0)+1}});
+  const none=t=>`<span class="muted">${t}</span>`;
+  const row=(l,f,c='')=>`<tr${c?` class="${c}"`:''}><th scope="row">${l}</th>${G.map((g,i)=>`<td>${f(g,i)}</td>`).join('')}</tr>`;
+  const sizes=g=>{const m=new Map();g.rows.forEach(r=>{const k=sizeLabel(r),p=pubPrice(r);if(!m.has(k)||p&&(m.get(k)==null||p.amount<m.get(k)))m.set(k,p?p.amount:m.get(k)??null)});return`<ul class="cmpsz">${[...m].map(([l,p])=>`<li><span>${esc(l)}</span>${p==null?none('—'):`<b class="num">฿${fmt(p)}</b>`}</li>`).join('')}</ul>`};
+  const fda=g=>{const m=new Map();g.rows.forEach(r=>{const n=String(r.registrationNumber||'').trim();if(n&&!m.has(n))m.set(n,r)});if(!m.size)return none('No FDA no. yet');
+    return[...m].map(([n,r])=>{const s=((D.fda||{})[n]||{}).status||'', note=regNote(r), good=!note&&/^(คงอยู่|อนุมัติ)/.test(s);return`<div class="cmpfda"><span class="num">${esc(n)}</span>${note?`<span class="tag warn">${esc(note)}</span>`:good?`<span class="tag ok">${esc(s)}</span>`:''}${fdaLink(r,'ดูที่เว็บ อย.')}</div>`}).join('')};
+  const launch=g=>{const r=g.rows.find(r=>r.launch&&r.date);return r?`${esc(month(r.date))}${g.launch?' <span class="tag dark">New 2026</span>':''}`:none('—')};
+  B.innerHTML=`<div class="tool"><span class="muted small">${G.length} products${cnt.g&&cnt.ml?'. Some are sold by weight and some by volume, so the lowest price is marked for each kind.':''}</span><span class="cmpact">${G.length<CMP_MAX?'<a class="btn ghost sm" href="#catalog">Add another product</a>':''}<button type="button" class="linkbtn small" id="cmpwipe">Clear all</button></span></div>
+  <div class="tablewrap cmpw" tabindex="0" role="region" aria-label="Comparison table"><table class="cmpt" style="--n:${G.length}"><thead><tr><td></td>${G.map(g=>`<th scope="col"><button type="button" class="cmpph" data-k="${esc(g.key)}" aria-label="Open details for ${esc(fullName(g.brand,g.name))}">${pic(g)}</button><button type="button" class="cmpx" data-cmp-x="${esc(g.key)}" aria-label="Remove ${esc(fullName(g.brand,g.name))}">×</button><span class="brand">${esc(g.brand)}</span><b>${esc(g.name)}</b><span class="small muted">${esc(CAT_EN[g.cat]||g.cat)}</span></th>`).join('')}</tr></thead><tbody>
+  ${row('Price from',g=>g.minPrice!=null?`<b class="cmpbig num">฿${fmt(g.minPrice)}</b>`:none('No price yet'))}
+  ${row('Price for the same amount',(g,i)=>{const x=U[i];if(!x)return none('No price yet');const best=x.v===low[x.u];return`<b class="cmpbig num">${baht(x.v)}</b> <span class="small muted">per 100 ${x.u}</span><div class="small muted">at the ${esc(sizeLabel(x.r))} size</div>${cnt[x.u]>1?best?'<span class="tag ok">Lowest</span>':`<div class="small">${Math.round(100*(x.v/low[x.u]-1))}% more than the lowest</div>`:''}`})}
+  ${row('Sizes and prices',sizes)}
+  ${row('FDA no.',fda)}
+  ${G.some(g=>g.rows.some(r=>r.launch&&r.date))?row('Launched',launch):''}
+  ${row('Description',g=>{const d=g.rows.find(r=>r.description)?.description;return d?`<span class="cmpd">${esc(d)}</span>`:none('—')})}
+  </tbody></table></div>
+  <p class="small muted" style="margin-top:12px">A dash means we have no price for a single item at that size. Pack and promotion prices are left out.</p>`;
+}
+
+/* ---------- Excel download: the rows of the catalog or pack summary as filtered on screen ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[i]=c>>>0}return b=>{let c=0xffffffff;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}})();
+/* files: [[name, text]] into one zip */
+async function zipBlob(files){
+  const enc=new TextEncoder(), parts=[], dir=[];let at=0;
+  for(const [name,text] of files){
+    const nm=enc.encode(name), raw=enc.encode(text), crc=CRC(raw);let body=raw,m=0;
+    if(window.CompressionStream)try{body=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());m=8}catch(e){body=raw;m=0}
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,m,true);h.setUint16(12,33,true);h.setUint32(14,crc,true);h.setUint32(18,body.length,true);h.setUint32(22,raw.length,true);h.setUint16(26,nm.length,true);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(10,m,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);c.setUint32(20,body.length,true);c.setUint32(24,raw.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,at,true);
+    parts.push(h.buffer,nm,body);dir.push(c.buffer,nm);at+=30+nm.length+body.length}
+  const size=dir.reduce((a,x)=>a+x.byteLength,0), e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,at,true);
+  return new Blob([...parts,...dir,e.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+/* sheets: {name, widths, rows}; the first row is the heading. A cell is text, a number, {n, f:1} for two decimals, or {t, url} for a link. */
+function xlsxBlob(sheets){
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const col=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS='http://schemas.openxmlformats.org/', SM=NS+'spreadsheetml/2006/main', OR=NS+'officeDocument/2006/relationships', PR=NS+'package/2006/relationships', CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const files=[];
+  sheets.forEach((sh,k)=>{const links=[], last=col(sh.widths.length-1)+sh.rows.length;
+    const cell=(v,r,c)=>{const at=col(c)+r;if(v==null||v==='')return'';if(r===1)return`<c r="${at}" s="1" t="inlineStr"><is><t>${X(v)}</t></is></c>`;
+      if(typeof v==='number')return`<c r="${at}" s="5"><v>${v}</v></c>`;if(v.f)return`<c r="${at}" s="2"><v>${v.n}</v></c>`;
+      if(v.url){links.push([at,v.url]);return`<c r="${at}" s="3" t="inlineStr"><is><t>${X(v.t)}</t></is></c>`}
+      return`<c r="${at}" s="4" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
+    const rows=sh.rows.map((R,i)=>`<row r="${i+1}">${R.map((v,c)=>cell(v,i+1,c)).join('')}</row>`).join('');
+    files.push([`xl/worksheets/sheet${k+1}.xml`,`${H}<worksheet xmlns="${SM}" xmlns:r="${OR}"><sheetViews><sheetView workbookViewId="0"${k?'':' tabSelected="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${sh.widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${sh.filter?`<autoFilter ref="A1:${last}"/>`:''}${links.length?`<hyperlinks>${links.map(([a],i)=>`<hyperlink ref="${a}" r:id="l${i}"/>`).join('')}</hyperlinks>`:''}</worksheet>`]);
+    if(links.length)files.push([`xl/worksheets/_rels/sheet${k+1}.xml.rels`,`${H}<Relationships xmlns="${PR}">${links.map(([,u],i)=>`<Relationship Id="l${i}" Type="${OR}/hyperlink" Target="${X(u)}" TargetMode="External"/>`).join('')}</Relationships>`])});
+  const font=(x='')=>`<font>${x}<sz val="10"/>${x.includes('u/')?'<color rgb="FF3D3DB0"/>':x?'<color rgb="FFFFFFFF"/>':''}<name val="Tahoma"/></font>`, xf=(n,f,b,w)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${b}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"${w?' wrapText="1"':''}/></xf>`;
+  return zipBlob([['[Content_Types].xml',`${H}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',`${H}<Relationships xmlns="${PR}"><Relationship Id="r1" Type="${OR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${H}<workbook xmlns="${SM}" xmlns:r="${OR}"><sheets>${sheets.map((x,i)=>`<sheet name="${X(x.name)}" sheetId="${i+1}" r:id="s${i+1}"/>`).join('')}</sheets>${sheets.some(x=>x.filter)?`<definedNames>${sheets.map((x,i)=>x.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${X(x.name)}'!$A$1:$${col(x.widths.length-1)}$${x.rows.length}</definedName>`:'').join('')}</definedNames>`:''}</workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${PR}">${sheets.map((_,i)=>`<Relationship Id="s${i+1}" Type="${OR}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="st" Type="${OR}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${H}<styleSheet xmlns="${SM}"><fonts count="3">${font()}${font('<b/>')}${font('<u/>')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5B5BD6"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/>${xf(0,1,2,1)}${xf(4,0,0)}${xf(0,2,0)}${xf(0,0,0,1)}${xf(0,0,0)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...files]);
+}
+async function exportXLSX(){
+  const btn=$('#xls');if(btn.disabled)return;
+  const {forms,filters}=view()==='packs'?packForms():catForms(), n=forms.reduce((a,f)=>a+f.rows.length,0);
+  if(!n)return toast('ไม่มีสินค้าตรงกับตัวกรองนี้');
+  btn.disabled=true;
+  try{
+    const abs=u=>new URL(u,location.href).href, staff=CAN.edit||['editor','admin'].includes(ROLE); /* shop names and links stay with the team, as on the Admin page */
+    const C=[['ลำดับ',7,(r,g,i)=>i],['หมวด',24,r=>CAT[r.cat]||r.cat],['Category',18,r=>CAT_EN[r.cat]||r.cat],['แบรนด์',15,(r,g)=>g.brand],['ชื่อสินค้า',44,(r,g)=>g.name],['ชื่อในแบบสำรวจ',36,r=>r.name],
+      ['ขนาด / แพ็ก',20,r=>pdfSize(r)],['บรรจุภัณฑ์',11,r=>pdfType(r)],['ราคาอ้างอิง (บาท)',11,r=>pubPrice(r)?.amount],['ราคาต่อ 100 กรัม/มล. (บาท)',14,r=>{const x=per100(r);return x&&{n:+x.v.toFixed(2),f:1}}],
+      ...(staff?[['ร้าน',18,r=>pubPrice(r)?.store],['วันที่เช็คราคา',12,r=>pubPrice(r)?.checked],['ลิงก์ร้าน',12,r=>{const u=safeUrl(pubPrice(r)?.source);return u&&{t:'เปิดหน้าร้าน',url:abs(u)}}]]:[]),
+      ['เลขจดแจ้ง อย.',18,r=>{const x=String(r.registrationNumber||'').trim(),u=x&&fdaUrl(x);return u?{t:x,url:u}:x}],['สถานะเลขจดแจ้ง',16,r=>{const x=String(r.registrationNumber||'').trim();return x?regNote(r)||((D.fda||{})[x]||{}).status||'ยังไม่ได้ตรวจ':'ยังไม่มีเลข'}],
+      ['รูปสินค้า',12,r=>r.image?r.photoCheck?'รอตรวจรูป':'มี':'ยังไม่มี'],['เปิดตัว',12,r=>r.launch?String(r.date||''):''],['คำอธิบาย',60,r=>r.description],['รหัสแถว',11,r=>r.id]];
+    let i=0;const rows=[C.map(c=>c[0])];forms.forEach(({g,rows:R})=>R.forEach(r=>{i++;rows.push(C.map(c=>c[2](r,g,i)))}));
+    const about=[['รายการ','ค่า'],['หน้า',PDF_PAGE[view()]],['วันที่ดาวน์โหลด',thDate()],...filters,['จำนวนสินค้า (สูตร)',forms.length],['จำนวนขนาดและแพ็ก (แถว)',n],
+      ['ราคาอ้างอิง','ราคาชิ้นเดี่ยวบนชั้นวาง ไม่รวมราคาแพ็กหรือโปรโมชัน ช่องว่างคือยังไม่มีราคา'],['ชื่อสินค้า','เขียนตามข้อมูลของ อย. ตัวที่ยังไม่มีข้อมูลหรือรอเทียบฉลากใช้ชื่อจากแบบสำรวจ']];
+    const blob=await xlsxBlob([{name:'สินค้า',widths:C.map(c=>c[1]),rows,filter:1},{name:'เกี่ยวกับไฟล์นี้',widths:[26,70],rows:about}]);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Market Shelf - ${PDF_PAGE[view()]} - ${new Date().toISOString().slice(0,10)}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    toast(`ดาวน์โหลด Excel แล้ว · ${fmt(n)} แถว`,1);
+  }catch(e){toast('Could not make the Excel file. Try again.')}
+  btn.disabled=false;
+}
+
 /* ---------- PDF export: the header's PDF button prints a clean report of the page on screen.
    Product pages (catalog, pack summary) become numbered tables by category with photo, sizes, price and FDA no.;
    the other pages print as they are shown, without films, buttons or motion. The browser's print window saves the PDF. ---------- */
-const PDF_PAGE={catalog:'Catalog',packs:'Pack summary',trends:'Trends',market:'Market overview',board:'Project board',events:'Event survey results',insight:'Target insights',admin:'Admin',audit:'Audit log'};
+const PDF_PAGE={compare:'Compare products',catalog:'Catalog',packs:'Pack summary',trends:'Trends',market:'Market overview',board:'Project board',events:'Event survey results',insight:'Target insights',admin:'Admin',audit:'Audit log'};
 const thDate=()=>new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
 const pdfSize=r=>[r.size,...(r.variants||[])].filter(Boolean).join(' · ')||'—';
 const PDF_COLS='<colgroup><col style="width:36mm"><col style="width:16mm"><col style="width:35mm"></colgroup>', PACKWORD=/แพ[็๊่]?[คก]|รีฟิล|refill|ถุงเติม|ซอง/i;
@@ -2686,27 +2928,40 @@ function pdfProducts(forms,{title,sub,filters,notes=[]}){
     <ol class="rp-notes">${['นับเป็นรายสูตร: ขนาดและแพ็กของสูตรเดียวกันอยู่ในแถวเดียวกัน (ใช้เลขจดแจ้ง อย. เดียวกัน)','ชื่อสินค้าเขียนตามข้อมูลของ อย. ตัวที่ยังไม่มีข้อมูลหรือรอเทียบฉลากใช้ชื่อจากแบบสำรวจ','ราคาอ้างอิงเป็นราคาชิ้นเดี่ยวบนชั้นวาง ไม่รวมราคาแพ็กหรือโปรโมชัน',...notes].map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
     <h2 class="rp-h"${forms.length>10?' style="break-before:page"':''}>รายละเอียดรายหมวด</h2>${secs}`:'<p class="rp-sub">ไม่มีสินค้าตรงกับตัวกรองนี้</p>'}`;
 }
+const catTh=c=>c==='all'?'ทุกหมวด':`${CAT[c]||c} (${CAT_EN[c]||c})`;
+/* what the filters on the page leave, in the order shown: used by the PDF and the Excel file */
+function catForms(){
+  const ci=c=>D.categories.findIndex(x=>x.id===c);
+  const S={featured:(a,b)=>ci(a.cat)-ci(b.cat)||a.order-b.order,brand:(a,b)=>a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name),price:(a,b)=>(a.minPrice??1e9)-(b.minPrice??1e9),sizes:(a,b)=>b.rows.length-a.rows.length,info:(a,b)=>b.score-a.score};
+  const list=groupsFiltered().sort(S[st.sort]||S.featured);
+  const forms=list.map(g=>({g,rows:g.rows.filter(r=>st.type==='all'||packType(r)===st.type)})).filter(f=>f.rows.length);
+  const f=[['หมวด',catTh(st.cat)],['แบรนด์',st.brand||'ทุกแบรนด์'],['บรรจุภัณฑ์',{all:'ทุกแบบ',single:'ชิ้นเดี่ยว',pack:'แพ็ก',refill:'รีฟิล'}[st.type]],['ความครบของข้อมูล',{all:'ทั้งหมด',complete:'ครบ',incomplete:'ไม่ครบ',nophoto:'ยังไม่มีรูป'}[st.info]]];
+  if(st.q.trim())f.push(['คำค้น',st.q.trim()]);
+  return{forms,filters:f};
+}
+const PK_ONLY={all:'ทุกแพ็ก',nophoto:'แพ็กที่ยังไม่มีรูป',noreg:'แพ็กที่ยังไม่มีเลขจดแจ้ง อย.',ended:'แพ็กที่เลขจดแจ้ง อย. หมดอายุหรือถูกยกเลิก'};
+function packForms(){
+  const ci=c=>D.categories.findIndex(x=>x.id===c);
+  const forms=GROUPS.filter(g=>(pkCat==='all'||g.cat===pkCat)&&(!pkBrand||g.brand===pkBrand)).map(g=>({g,rows:g.rows.filter(pkKeep)})).filter(f=>f.rows.length)
+    .sort((a,b)=>ci(a.g.cat)-ci(b.g.cat)||a.g.brand.localeCompare(b.g.brand)||a.g.order-b.g.order);
+  return{forms,filters:[['หมวด',catTh(pkCat)],['แบรนด์',pkBrand||'ทุกแบรนด์'],['แสดง',PK_ONLY[pkOnly]]]};
+}
 function pdfReport(){
-  const v=view(), catTh=c=>c==='all'?'ทุกหมวด':`${CAT[c]||c} (${CAT_EN[c]||c})`;
+  const v=view();
   if(v==='packs'){
     /* same formula, same FDA no.: with "No FDA no.", a formula whose other size has a number is left out and listed in the notes */
     const pool=GROUPS.filter(g=>(pkCat==='all'||g.cat===pkCat)&&(!pkBrand||g.brand===pkBrand));
     const sib=pkOnly==='noreg'?pool.filter(g=>g.rows.some(r=>r.registrationNumber)&&g.rows.some(r=>!r.registrationNumber)):[];
     const forms=pool.filter(g=>!sib.includes(g)).map(g=>({g,rows:g.rows.filter(pkKeep)})).filter(f=>f.rows.length)
       .sort((a,b)=>D.categories.findIndex(c=>c.id===a.g.cat)-D.categories.findIndex(c=>c.id===b.g.cat)||a.g.brand.localeCompare(b.g.brand)||a.g.order-b.g.order);
-    const only={all:'ทุกแพ็ก',nophoto:'แพ็กที่ยังไม่มีรูป',noreg:'แพ็กที่ยังไม่มีเลขจดแจ้ง อย.',ended:'แพ็กที่เลขจดแจ้ง อย. หมดอายุหรือถูกยกเลิก'}[pkOnly];
+    const only=PK_ONLY[pkOnly];
     return{name:pkOnly==='noreg'?'Packs without FDA no.':pkOnly==='nophoto'?'Packs needing a photo':pkOnly==='ended'?'Packs with an expired FDA no.':'Pack summary',
       html:pdfProducts(forms,{title:pkOnly==='noreg'?'สรุปสินค้าที่ยังไม่มีเลขจดแจ้ง อย.':pkOnly==='nophoto'?'สรุปแพ็กที่ยังไม่มีรูปสินค้า':pkOnly==='ended'?'สรุปสินค้าที่เลขจดแจ้ง อย. หมดอายุหรือถูกยกเลิก':'สรุปขนาดและแพ็กสินค้าทั้งหมด',
         sub:'จากการสำรวจสินค้าบนชั้นวาง กลุ่มผลิตภัณฑ์ดูแลผิวและของใช้ส่วนตัว ปี 2026',filters:[['หมวด',catTh(pkCat)],['แบรนด์',pkBrand||'ทุกแบรนด์'],['แสดง',only]],
         notes:sib.map(g=>{const has=g.rows.filter(r=>r.registrationNumber),no=g.rows.filter(r=>!r.registrationNumber);return`ไม่นับ ${fullName(g.brand,g.name)} ${no.map(r=>r.size).join(', ')} เพราะสูตรเดียวกันขนาด ${has.map(r=>r.size).join(', ')} มีเลขจดแจ้ง ${has[0].registrationNumber} แล้ว`})})};
   }
   if(v==='catalog'){
-    const ci=c=>D.categories.findIndex(x=>x.id===c);
-    const S={featured:(a,b)=>ci(a.cat)-ci(b.cat)||a.order-b.order,brand:(a,b)=>a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name),price:(a,b)=>(a.minPrice??1e9)-(b.minPrice??1e9),sizes:(a,b)=>b.rows.length-a.rows.length,info:(a,b)=>b.score-a.score};
-    const list=groupsFiltered().sort(S[st.sort]||S.featured);
-    const forms=list.map(g=>({g,rows:g.rows.filter(r=>st.type==='all'||packType(r)===st.type)})).filter(f=>f.rows.length);
-    const f=[['หมวด',catTh(st.cat)],['แบรนด์',st.brand||'ทุกแบรนด์'],['บรรจุภัณฑ์',{all:'ทุกแบบ',single:'ชิ้นเดี่ยว',pack:'แพ็ก',refill:'รีฟิล'}[st.type]],['ความครบของข้อมูล',{all:'ทั้งหมด',complete:'ครบ',incomplete:'ไม่ครบ',nophoto:'ยังไม่มีรูป'}[st.info]]];
-    if(st.q.trim())f.push(['คำค้น',st.q.trim()]);
+    const {forms,filters:f}=catForms();
     return{name:'Catalog',html:pdfProducts(forms,{title:'รายการสินค้าในฐานข้อมูลสำรวจชั้นวาง',sub:'สินค้าตามตัวกรองที่เลือกในหน้า Catalog (ทุกหน้าผลลัพธ์)',filters:f})};
   }
   /* any other page: a copy of what is on screen */
@@ -2743,7 +2998,7 @@ async function exportPDF(){
 }
 $('#pdfbtn').onclick=exportPDF;
 /* ---------- routing ---------- */
-const VIEWS={trends,catalog,market,board,admin,audit,packs,events,insight};
+const VIEWS={compare,trends,catalog,market,board,admin,audit,packs,events,insight};
 /* motion: tag tiles for fade-up on scroll, count up plain numbers in the page header */
 const MOTION=matchMedia('(prefers-reduced-motion: no-preference)');
 const BG_DEFAULT='haze';
@@ -2756,7 +3011,7 @@ function tagMotion(){
   const groups=new Map();
   app.querySelectorAll(MO_SEL).forEach(el=>{
     if(el.dataset.mo||el.closest('.phead')||el.parentElement.closest('.mo'))return;
-    el.dataset.mo='1'; const k=el.parentElement; const i=groups.get(k)||0; groups.set(k,i+1);
+    el.dataset.mo='1'; const k=el.closest('.grid')||el.parentElement; const i=groups.get(k)||0; groups.set(k,i+1);
     el.style.setProperty('--md',Math.min(i,8)*0.05+'s'); el.classList.add('mo'); MO_IO.observe(el)});
   app.querySelectorAll('.content .stats .stat>b').forEach(countUp); fadeImgs(app);
   document.querySelectorAll(PILL_SEL).forEach(b=>{if(!b.querySelector(':scope>.ind'))placePill(b)});
@@ -2874,7 +3129,7 @@ const burstOn=(el,n)=>{if(!el)return;const r=el.getBoundingClientRect();burst(r.
 /* drawings on the number tiles play again when touched or pointed at */
 document.addEventListener('pointerover',e=>{if(!MOTION.matches)return;const s=e.target.closest&&e.target.closest('.stat');if(!s||s.contains(e.relatedTarget)||!s.querySelector('.sart'))return;s.classList.remove('play');s.getBoundingClientRect();s.classList.add('play')});
 /* phones: the page name stands in for the title once the title has scrolled away; touching the tab you are on goes back to the top */
-const PAGE_NAME={trends:'Trends',catalog:'Catalog',market:'Market',board:'Board',insight:'Insights',events:'Event survey',admin:'Admin',audit:'Audit log',packs:'All packs'};
+const PAGE_NAME={trends:'Trends',catalog:'Catalog',market:'Market',board:'Board',insight:'Insights',events:'Event survey',admin:'Admin',audit:'Audit log',packs:'All packs',compare:'Compare'};
 {const hd=document.querySelector('header');let raf=0;const upd=()=>{raf=0;const h=document.querySelector('#app h1');hd.classList.toggle('moved',scrollY>8);hd.classList.toggle('scrolled',scrollY>8&&(!h||h.getBoundingClientRect().bottom<hd.offsetHeight));
   const b=document.querySelector('.catbar,.pkbar');if(b)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hd.offsetHeight+1)};
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true})}
@@ -3016,9 +3271,9 @@ const staffNav=v=>document.documentElement.classList.toggle('staff',!!(CAN.edit|
 if('ResizeObserver' in window)new ResizeObserver(()=>placePill(document.querySelector('nav.tabs'),true)).observe(document.querySelector('nav.tabs a[href="#trends"]'));
 function route(){
   const v=view(); staffNav(v);
-  document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'||v==='insight'?'board':v==='packs'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'||v==='insight'?'board':v==='packs'||v==='compare'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   {const hp=$('#hpage');if(hp)hp.textContent=PAGE_NAME[v]||'';document.querySelector('header').classList.remove('scrolled','moved')}
-  const draw=()=>{VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView(); slidePills(!route.done);if(v==='catalog')showChip($('#catbar'));if(v==='packs')showChip($('#pkc'))};
+  const draw=()=>{VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView(); slidePills(!route.done);if(v==='catalog')showChip($('#catbar'));if(v==='packs')showChip($('#pkc'));cmpTray()};
   if(route.done&&document.startViewTransition&&MOTION.matches&&!document.querySelector('dialog[open]')){try{route.vt&&route.vt.skipTransition()}catch(e){}route.vt=document.startViewTransition(draw)}else draw();
   route.done=true;
 }
