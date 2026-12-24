@@ -1656,10 +1656,6 @@ async function loadEvents(){
   try{
     const s=await DB.doc(EV_DOC).get();
     if(s.exists&&evValid(s.data()))EV=s.data();
-    else if(ROLE==='admin'||!SB&&CAN.edit){/* first time: copy the old site file into the locked record, if it is still there */
-      const r=await fetch('events.json',{cache:'no-store'}).catch(()=>null);const d=r&&r.ok?await r.json().catch(()=>null):null;
-      if(evValid(d)){await DB.doc(EV_DOC).set(d);EV=d;toast('ย้ายข้อมูลผลสำรวจเข้าที่ล็อกไว้แล้ว')}
-    }
   }catch(e){}
   EV_LOADING=false;EV_MISSING=!EV;if(view()==='events')events();
 }
