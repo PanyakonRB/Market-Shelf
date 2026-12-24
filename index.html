@@ -639,7 +639,8 @@ html[data-bg]:not([data-bg="off"]) header{background:color-mix(in srgb,var(--bg)
 #side.has-ind>button:hover{background:transparent}
 #catbar.has-ind>i.hov{display:none}
 nav.tabs.has-ind>a:hover{background:transparent}
-.rp{position:relative;overflow:hidden;isolation:isolate}
+.rp{position:relative;overflow:hidden;overflow:clip;isolation:isolate} /* clip, not hidden: hidden lets a chip in a sliding row shrink under the finger */
+@supports not (overflow:clip){.seg .rp{flex-shrink:0}}
 .rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:translate(-50%,-50%) scale(0);z-index:-1}
 @media (prefers-reduced-motion:no-preference){
  .has-ind>i.hov{transition:transform .3s cubic-bezier(.3,.8,.25,1),width .3s cubic-bezier(.3,.8,.25,1),height .3s cubic-bezier(.3,.8,.25,1),opacity .2s}
@@ -1630,8 +1631,8 @@ const FAM=[['Powders','var(--c1)',['แป้งเย็น','แป้งน�
 const famOf=c=>FAM.find(f=>f[2].includes(c))||FAM.at(-1);
 const GENDER=[['หญิง','Female'],['ชาย','Male'],['LGBTQ','LGBTQ+']], GENS=[['B','Baby boomer'],['X','Gen X'],['Y','Gen Y'],['Z','Gen Z']];
 const EV_PDF={'โรงพยาบาลรามาธิบดี':'survey-ramathibodi.pdf','เกษตรแฟร์ศรีราชา':'survey-kaset-fair-sriracha.pdf','ธงฟ้าบางเสาธง':'survey-tea-tree-thongfah.pdf','Tea Tree อนุสาวรีย์':'survey-tea-tree-anusawari.pdf'};
-let EV=null, evSel='booth', evProd='';
-const barCompact=(rows,col)=>{const m=Math.max(...rows.map(r=>r[1]));return`<ul class="cbars">${rows.map(([l,n],i)=>`<li><span>${esc(l)}</span><span class="track"><i style="width:${100*n/m}%${col?';background:'+(typeof col==='function'?col(l,i):col):''}"></i></span><b class="num">${n}</b></li>`).join('')}</ul>`};
+let EV=null, evSel='all', evProd='';
+const barCompact=(rows,col)=>{const m=Math.max(...rows.map(r=>r[1]));return`<ul class="cbars">${rows.map(([l,n],i)=>`<li><span>${esc(l)}</span><span class="track"><i style="width:${100*n/m}%${col?';background:'+(typeof col==='function'?col(l,i):col):''}"></i></span><b class="num">${fmt(n)}</b></li>`).join('')}</ul>`};
 const PTABS=[['board','Tasks<span class="lg"> &amp; work summary</span>'],['events','Event <span class="lg">survey </span>results'],['insight','Target insights']];
 const projTabs=a=>`<div class="wrap" style="padding-top:18px"><div class="seg" role="tablist" aria-label="Project views">${PTABS.map(([k,l])=>`<a role="tab" href="#${k}" aria-selected="${a===k}" aria-pressed="${a===k}">${l}</a>`).join('')}</div></div>`;
 const pct=(n,d)=>!d?'–':n&&Math.round(100*n/d)===0?'<1%':Math.round(100*n/d)+'%';
@@ -1639,7 +1640,7 @@ function stackBar(obj,keys,label){
   const tot=keys.reduce((a,[k])=>a+(+obj[k]||0),0); if(!tot)return'<p class="small muted">No answers recorded.</p>';
   const seg=keys.map(([k,l],i)=>[l,+obj[k]||0,`var(--c${i+1})`]).filter(x=>x[1]);
   return`<div class="stack" role="img" aria-label="${esc(label)}: ${seg.map(([l,n])=>l+' '+n).join(', ')}">${seg.map(([l,n,c])=>`<i style="width:${100*n/tot}%;background:${c}" title="${esc(l)}: ${n} (${pct(n,tot)})"></i>`).join('')}</div>
-  <ul class="lgd">${seg.map(([l,n,c])=>`<li><s style="background:${c}"></s>${esc(l)} <b>${n}</b> <span class="muted">${pct(n,tot)}</span></li>`).join('')}</ul>`;
+  <ul class="lgd">${seg.map(([l,n,c])=>`<li><s style="background:${c}"></s>${esc(l)} <b>${fmt(n)}</b> <span class="muted">${pct(n,tot)}</span></li>`).join('')}</ul>`;
 }
 const barList=(rows,max,fmt=v=>v)=>`<ul class="bars">${rows.map(([l,v,t])=>`<li title="${esc(t||'')}"><span>${l}</span><b class="num">${fmt(v)}</b><span class="track"><i style="width:${max?100*v/max:0}%"></i></span></li>`).join('')}</ul>`;
 /* Event survey results: Editors and Admins only. The summary is kept in the database under
@@ -1673,40 +1674,42 @@ function events(){
   if(!evAllowed()){EV=null;lockedPage('events','Event survey results are for Editors and Admins only. · หน้านี้ดูได้เฉพาะ Editor และ Admin');return}
   if(!EV){if(EV_MISSING){EV_MISSING=false;evMsg('The event survey summary is not in the database yet. · ยังไม่มีข้อมูลผลสำรวจในฐานข้อมูล',evUpload());evUploadWire();return}
     evMsg('Loading the event survey summary…');loadEvents();return}
-  const B=EV.booth, booth=EV.events.filter(e=>!EV.other.includes(e.name)), other=EV.events.filter(e=>EV.other.includes(e.name));
-  const S=evSel==='booth'?{...B,name:'All booth events'}:EV.events.find(e=>e.name===evSel)||{...B,name:'All booth events'};
+  const B=EV.booth, A=EV.all&&EV.all.cats?EV.all:null, T=A||B;if(!A&&evSel==='all')evSel='booth'; /* a summary made before the total was added has booth events only */
+  const booth=EV.events.filter(e=>!EV.other.includes(e.name)), other=EV.events.filter(e=>EV.other.includes(e.name));
+  const S=evSel==='all'?{...A,name:'All surveys'}:evSel==='booth'?{...B,name:'All booth events'}:EV.events.find(e=>e.name===evSel)||{...B,name:'All booth events'};
   const cats=Object.entries(S.cats).sort((a,b)=>b[1].n-a[1].n), top=cats[0];
   const P=cats.some(([c])=>c===evProd)?evProd:(top?top[0]:'');
   const fem=(S.gender['หญิง']||0), gTot=Object.values(S.gender).reduce((a,b)=>a+b,0);
-  const chip=(v,l,n)=>`<button data-ev="${esc(v)}" aria-pressed="${evSel===v}">${esc(l)}${n!=null?` <span class="muted">${n}</span>`:''}</button>`;
-  $('#app').innerHTML=shell('Team board · Event MKT 2026','Project board',`Event survey results: who bought at our event booths in 2026 and what they bought, from the customer survey sheet. Counts only; no names or contact details are kept on this page.`,
-    stat(fmt(B.n),'Booth respondents','people')+stat(booth.length,'Booth events','stall')+stat(pct(B.gender['หญิง']||0,Object.values(B.gender).reduce((a,b)=>a+b,0)),'Women','woman')+stat(B.ageMedian||'–','Median age','cake'))+projTabs('events')+
+  const chip=(v,l,n)=>`<button data-ev="${esc(v)}" aria-pressed="${evSel===v}">${esc(l)}${n!=null?` <span class="muted">${fmt(n)}</span>`:''}</button>`;
+  $('#app').innerHTML=shell('Team board · Event MKT 2026','Project board',`Event survey results: who answered our 2026 surveys and what they buy, from the customer survey sheet. Counts only; no names or contact details are kept on this page.`,
+    stat(fmt(T.n),A?'People surveyed':'Booth respondents','people')+stat(A?EV.events.length:booth.length,A?'Surveys and events':'Booth events','stall')+stat(pct(T.gender['หญิง']||0,Object.values(T.gender).reduce((a,b)=>a+b,0)),'Women','woman')+stat(T.ageMedian||'–','Median age','cake'))+projTabs('events')+
   `<div class="wrap content"><div class="lockhere">${lockNote()}</div>
   <section><div class="sh"><div><div class="eyebrow">Choose an event</div><h2>${esc(S.name)}</h2></div><span class="small muted">${fmt(S.n)} respondents${EV_PDF[S.name]?' · '+`<a href="${esc(docPath(EV_PDF[S.name]))}" target="_blank" rel="noopener">Event report (PDF)</a>`:''}</span></div>
-   <div class="seg wrapseg" id="evseg">${chip('booth','All booth events',B.n)}${booth.map(e=>chip(e.name,e.name,e.n)).join('')}</div>
-   <div class="small muted" style="margin:8px 0 0">Other surveys: <span class="seg wrapseg" style="display:inline-flex;vertical-align:middle">${other.map(e=>chip(e.name,e.name,e.n)).join('')}</span></div></section>
+   <div class="seg wrapseg" id="evseg">${A?chip('all','All surveys',A.n):''}${chip('booth','All booth events',B.n)}${booth.map(e=>chip(e.name,e.name,e.n)).join('')}</div>
+   <div class="small muted" style="margin:8px 0 0">Other surveys: <span class="seg wrapseg" style="display:inline-flex;vertical-align:middle">${other.map(e=>chip(e.name,e.name,e.n)).join('')}</span></div>
+   ${evSel==='all'?'<p class="small muted" style="margin:10px 0 0">Some surveys asked about one kind of product, so cooling powder and supplements read high here. To compare products, choose All booth events.</p>':''}</section>
   <section><div class="two">
     <div class="box"><h3>Gender</h3>${people10(S.gender,GENDER)}${stackBar(S.gender,GENDER,'Gender')}</div>
     <div class="box"><h3>Generation</h3>${people10(S.gen,GENS)}${stackBar(S.gen,GENS,'Generation')}<p class="small muted" style="margin-top:8px">Gen taken from the sheet; when blank it is worked out from age.</p></div>
   </div></section>
   <section><div class="sh"><div><div class="eyebrow">By product</div><h2>Products bought</h2></div><span class="small muted">Click a product to see who bought it</span></div>
-   <div class="two prodsplit"><div class="box"><ul class="lgd" style="margin:0 0 10px 8px">${FAM.filter(f=>cats.some(([c])=>famOf(c)===f)).map(f=>`<li><s style="background:${f[1]}"></s>${f[0]}</li>`).join('')}</ul><ul class="bars pick" id="evprods">${cats.map(([c,v])=>`<li><button data-prod-c="${esc(c)}" aria-pressed="${c===P}"><span>${esc(CAT_TH[c]||c)} <span class="muted">${esc(c)}</span></span><span class="track"><i style="width:${100*v.n/top[1].n}%;background:${famOf(c)[1]}"></i></span><b class="num">${v.n} <span class="muted" style="font-weight:400">${pct(v.n,S.n)}</span></b></button></li>`).join('')||'<li class="muted">No product answers.</li>'}</ul></div>
+   <div class="two prodsplit"><div class="box"><ul class="lgd" style="margin:0 0 10px 8px">${FAM.filter(f=>cats.some(([c])=>famOf(c)===f)).map(f=>`<li><s style="background:${f[1]}"></s>${f[0]}</li>`).join('')}</ul><ul class="bars pick" id="evprods">${cats.map(([c,v])=>`<li><button data-prod-c="${esc(c)}" aria-pressed="${c===P}"><span>${esc(CAT_TH[c]||c)} <span class="muted">${esc(c)}</span></span><span class="track"><i style="width:${100*v.n/top[1].n}%;background:${famOf(c)[1]}"></i></span><b class="num">${fmt(v.n)} <span class="muted" style="font-weight:400">${pct(v.n,S.n)}</span></b></button></li>`).join('')||'<li class="muted">No product answers.</li>'}</ul></div>
    <div class="box" id="evdetail" aria-live="polite"></div></div></section>
   <section><div class="two">
     <div class="box"><h3>Age</h3>${(()=>{const o=['<18','18–24','25–34','35–44','45–54','55–64','65+'].filter(k=>S.age[k]).map(k=>[k,S.age[k]]);return o.length?barCompact(o,l=>`var(--c${['<18','18–24','25–34','35–44','45–54','55–64','65+'].indexOf(l)+1})`):'<p class="small muted">No ages recorded.</p>'})()}</div>
-    <div class="box"><h3>Top provinces</h3>${S.province.length?barCompact(S.province.slice(0,5),l=>{const k=B.province.slice(0,5).findIndex(p=>p[0]===l);return k<0?'var(--muted)':`var(--c${k+1})`}):'<p class="small muted">No provinces recorded.</p>'}</div>
+    <div class="box"><h3>Top provinces</h3>${S.province.length?barCompact(S.province.slice(0,5),l=>{const k=T.province.slice(0,5).findIndex(p=>p[0]===l);return k<0?'var(--muted)':`var(--c${k+1})`}):'<p class="small muted">No provinces recorded.</p>'}</div>
   </div></section>
   <section><div class="sh"><div><div class="eyebrow">Every event</div><h2>Event summary table</h2></div></div>
    <div class="tablewrap"><table class="cardy t-ev"><thead><tr><th>Event</th><th class="r">Respondents</th><th class="r">Women</th><th>Largest generation</th><th>Top products</th><th>Report</th></tr></thead><tbody>
    ${[...booth,...other].map(e=>{const gt=Object.values(e.gender).reduce((a,b)=>a+b,0),tg=Object.entries(e.gen).sort((a,b)=>b[1]-a[1])[0],tp=Object.entries(e.cats).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
-     return`<tr><td class="w"><button class="linkbtn" data-ev="${esc(e.name)}">${esc(e.name)}</button>${EV.other.includes(e.name)?'<div class="small muted">Other survey</div>':''}</td><td class="r num" data-l="Respondents">${e.n}</td><td class="r num" data-l="Women">${pct(e.gender['หญิง']||0,gt)}</td>
+     return`<tr><td class="w"><button class="linkbtn" data-ev="${esc(e.name)}">${esc(e.name)}</button>${EV.other.includes(e.name)?'<div class="small muted">Other survey</div>':''}</td><td class="r num" data-l="Respondents">${fmt(e.n)}</td><td class="r num" data-l="Women">${pct(e.gender['หญิง']||0,gt)}</td>
      <td class="w" data-l="Largest generation:">${tg?esc((GENS.find(g=>g[0]===tg[0])||[,tg[0]])[1])+` <span class="muted">${tg[1]}</span>`:'–'}</td><td class="small w" data-l="Top products:">${tp.map(([c,v])=>esc(CAT_TH[c]||c)+` <span class="muted">${v.n}</span>`).join(' · ')}</td>
      <td>${EV_PDF[e.name]?`<a href="${esc(docPath(EV_PDF[e.name]))}" target="_blank" rel="noopener">PDF</a>`:''}</td></tr>`}).join('')}
    </tbody></table></div>
    <p class="small muted" style="margin-top:10px">Source: ${esc(EV.source)}. "Booth events" leaves out the supplement sampling, the satisfaction survey and the two product tests, which are listed under other surveys.</p></section>${evUpload()}</div>`;
   const drawProd=c=>{const v=S.cats[c],el=$('#evdetail');if(!el)return;if(!v){el.innerHTML='';return}
-    const evs=(evSel==='booth'?booth:[]).map(e=>[e.name,(e.cats[c]||{}).n||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-    el.innerHTML=`<h3 style="display:flex;justify-content:space-between;gap:8px"><span><s style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:${famOf(c)[1]}"></s>${esc(CAT_TH[c]||c)} <span class="small muted">${esc(c)}</span></span><span class="num">${v.n}</span></h3>
+    const evs=(evSel==='all'?EV.events:evSel==='booth'?booth:[]).map(e=>[e.name,(e.cats[c]||{}).n||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+    el.innerHTML=`<h3 style="display:flex;justify-content:space-between;gap:8px"><span><s style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:${famOf(c)[1]}"></s>${esc(CAT_TH[c]||c)} <span class="small muted">${esc(c)}</span></span><span class="num">${fmt(v.n)}</span></h3>
      <span class="small muted">${pct(v.n,S.n)} of ${fmt(S.n)} respondents</span>
      <div class="small muted" style="margin-top:12px">Gender</div>${stackBar(v.gender,GENDER,'Gender of buyers')}
      <div class="small muted" style="margin-top:12px">Generation</div>${stackBar(v.gen,GENS,'Generation of buyers')}
@@ -1837,7 +1840,7 @@ function insight(){
     evMsg('Loading the survey answers…','','insight');loadInsight();return}
   const d=INS;
   $('#app').innerHTML=shell('Team board · Target insights','Project board','Choose the target group for the next project and see what our surveys already say about them. No names or contact details are kept here.',
-    stat(fmt(INS_P.length),'People in the data','people')+stat(d.ev.length,'Surveys and events','stall')+stat(d.pv.length,'Provinces','pin')+stat(d.pc.length,'Products asked about','box'))+projTabs('insight')+
+    stat(fmt(INS_P.length+((d.left||{}).consent||0)),'People surveyed','people')+stat(d.ev.length,'Surveys and events','stall')+stat(d.pv.length,'Provinces','pin')+stat(d.pc.length,'Products asked about','box'))+projTabs('insight')+
   `<div class="wrap content"><div class="lockhere">${lockNote()}</div>
    <section class="insf" id="insf" aria-label="Target group"></section>
    <section class="insr"><div class="box crowdbox"><div class="crowd"><canvas id="crowd" aria-hidden="true"></canvas></div><div class="crowdt" id="inhead" aria-live="polite"></div></div></section>
@@ -1860,7 +1863,8 @@ function insDraw(first){
   const miss=k=>f[k].length?P.filter(p=>inHit(p,f,k)&&!IN_K[k](p,f).some(Boolean)).length:0, noAge=miss('age'), noSex=miss('sex'), noPv=miss('pv');
   const gaps=[[noAge,'age'],[noSex,'gender'],[noPv,'province']].filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person':'people'} might fit but ${m===1?'has':'have'} no ${l} on record`);
   const top=k=>byN(tally(G,p=>IN_K[k](p,f)))[0];
-  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(n)}</b> <span>${n===1?'person':'people'}${any?` of ${fmt(P.length)} (${pct(n,P.length)})`:''}</span></p>${!any&&INS.left&&INS.left.consent?`<p class="small muted">The file has ${fmt(P.length+INS.left.consent)} people. ${fmt(INS.left.consent)} of them did not consent (PDPA) and are not counted here.</p>`:''}${any&&n&&n<P.length?`<p class="crowdk"><span><i></i>Your target group <b class="num">${fmt(n)}</b></span><span class="r"><i></i>Everyone else <b class="num">${fmt(P.length-n)}</b></span></p>`:''}
+  const gone=(INS.left||{}).consent||0;
+  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(any?n:P.length+gone)}</b> <span>${any?`${n===1?'person':'people'} of ${fmt(P.length)} (${pct(n,P.length)})`:'people surveyed'}</span></p>${!any&&gone?`<p class="small muted" style="margin-top:8px">${fmt(P.length)} of them can be filtered. ${fmt(gone)} did not consent (PDPA), so their answers are not used here.</p>`:''}${any&&n&&n<P.length?`<p class="crowdk"><span><i></i>Your target group <b class="num">${fmt(n)}</b></span><span class="r"><i></i>Everyone else <b class="num">${fmt(P.length-n)}</b></span></p>`:''}
    ${n&&n<30?`<p class="inwarn">${n<10?'Too few people to read percentages. Use these as single answers.':'A small group. Read the percentages as hints, not as proof.'}</p>`:''}${gaps.length?`<p class="small muted" style="margin:6px 0 0">${gaps.join('; ')}.</p>`:''}`;
   crowdDraw(P.map(p=>inHit(p,f)),first);
   const B=$('#inbody');
