@@ -735,8 +735,8 @@ html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#au
 .sart{position:absolute;top:16px;right:16px;width:40px;height:40px;color:var(--ti,var(--olive));pointer-events:none}
 .sart.pk1{top:12px;right:14px;width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(40,32,90,.18))}
 .stats .stat:nth-child(4n+1),.catpad>*{--ti:#5b5bd6}.stats .stat:nth-child(4n+2){--ti:#e06c2b}.stats .stat:nth-child(4n+3){--ti:#1a9d68}.stats .stat:nth-child(4n){--ti:#cf8a00}
-html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .stats .stat:nth-child(4n+1){--ti:#a9a9ff}html[data-theme="dark"] .stats .stat:nth-child(4n+2){--ti:#ff9f6b}html[data-theme="dark"] .stats .stat:nth-child(4n+3){--ti:#6fd6a5}html[data-theme="dark"] .stats .stat:nth-child(4n){--ti:#f0c24f}
-@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--shine:.3}html:not([data-theme="light"]) .stats .stat:nth-child(4n+1){--ti:#a9a9ff}html:not([data-theme="light"]) .stats .stat:nth-child(4n+2){--ti:#ff9f6b}html:not([data-theme="light"]) .stats .stat:nth-child(4n+3){--ti:#6fd6a5}html:not([data-theme="light"]) .stats .stat:nth-child(4n){--ti:#f0c24f}}
+html{--rest:#e06c2b}html[data-theme="dark"]{--shine:.3;--rest:#ee7d47}html[data-theme="dark"] .stats .stat:nth-child(4n+1){--ti:#a9a9ff}html[data-theme="dark"] .stats .stat:nth-child(4n+2){--ti:#ff9f6b}html[data-theme="dark"] .stats .stat:nth-child(4n+3){--ti:#6fd6a5}html[data-theme="dark"] .stats .stat:nth-child(4n){--ti:#f0c24f}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--shine:.3;--rest:#ee7d47}html:not([data-theme="light"]) .stats .stat:nth-child(4n+1){--ti:#a9a9ff}html:not([data-theme="light"]) .stats .stat:nth-child(4n+2){--ti:#ff9f6b}html:not([data-theme="light"]) .stats .stat:nth-child(4n+3){--ti:#6fd6a5}html:not([data-theme="light"]) .stats .stat:nth-child(4n){--ti:#f0c24f}}
 @media (min-width:761px) and (max-width:1000px){[data-design="bento"] .stats{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}[data-design="bento"] .stat{padding:18px}[data-design="bento"] .stat b{font-size:31px}.sart{width:34px;height:34px}.sart.pk1{width:46px;height:46px}}
 .ring{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .ring svg{width:46px;height:46px;transform:rotate(-90deg);flex:none}
@@ -999,6 +999,7 @@ label.btn:focus-within{outline:2px solid var(--olive);outline-offset:2px}
 .inon{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.inon .pill{white-space:normal;text-align:left}
 .insr{margin-top:14px!important}.insr .crowdbox{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 32px;align-items:center;padding:20px 26px}
 .crowd{height:236px}.crowd canvas{display:block;width:100%;height:100%}
+.crowdk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px!important;font-size:13px;color:var(--fg)}.crowdk span{display:inline-flex;align-items:center;gap:7px}.crowdk i{width:10px;height:10px;border-radius:50%;background:var(--olive)}.crowdk .r i{background:var(--rest)}.crowdk b{font-weight:600}
 .crowdt p{margin:0}.crowdt .inq{font-weight:600;font-size:15px;color:var(--olive)}.crowdt .inn{margin-top:4px;font-size:15px;color:var(--muted)}
 .inn b{display:block;font:800 clamp(52px,7vw,84px)/1 var(--bdisp,inherit);letter-spacing:-.045em;color:var(--fg);margin-bottom:6px}
 .crowdt .inwarn{margin-top:12px;padding:8px 12px;border-radius:12px;background:var(--amber-bg);font-size:13px}
@@ -1012,7 +1013,7 @@ label.btn:focus-within{outline:2px solid var(--olive);outline-offset:2px}
 @media (max-width:760px){#inbody>section{margin-top:30px}.seg[role="tablist"] .lg{display:none}.insr .crowdbox{grid-template-columns:minmax(0,1fr);padding:16px 18px 20px}.crowd{height:190px}
  .insf .insc{flex-direction:column}.insf .insc .pills{flex-wrap:wrap}.lockbtns{display:flex;margin:8px 0 0}
  .t-in td:nth-child(4){grid-column:1/-1}.t-in td.r{text-align:left}}
-#pdfout .insf,#pdfout .crowd,#pdfout .insup,#pdfout .lockhere,#pdfout .linkbtn,#pdfout .ponly2,#pdfout .inpk{display:none!important}#pdfout .crowdbox{display:block!important}#pdfout .inn b{font-size:30px}
+#pdfout .insf,#pdfout .crowd,#pdfout .crowdk,#pdfout .insup,#pdfout .lockhere,#pdfout .linkbtn,#pdfout .ponly2,#pdfout .inpk{display:none!important}#pdfout .crowdbox{display:block!important}#pdfout .inn b{font-size:30px}
 #pdfout .sart,#pdfout .mch,#pdfout .bub,#pdfout .ppl,#pdfout .rings,#pdfout .addtog,#pdfout .bmore,#pdfout .spk i{display:none!important}
 .ponly{display:none}#pdfout .ponly{display:inline}
 #pdfout .pk-brand{content-visibility:visible}
@@ -1775,10 +1776,11 @@ function insightFrom(sheets,file){
       const a=parseInt(r[S.age],10), age=a>=5&&a<=110?a:0, pv=provOf(r[S.pv]);if(r[S.pv]&&!pv)badProv++;
       const prod=[];
       cols.forEach(([i,h])=>{const v=r[i];if(!v)return;
-        if(h==='อาหารเสริม'){const c=/แคลเซียม|calcium/i.test(v),z=/ซิงค์|ซิงก์|zinc/i.test(v),d=/วิตามิน\s*ซี|vit\w*\s*\.?\s*c\b/i.test(v);
-          if(c)prod.push(ix('pc','แคลเซียม'),-1);if(z)prod.push(ix('pc','วิตามินซี+ซิงค์'),-1);else if(d)prod.push(ix('pc','วิตามินซี'),-1);if(c||z||d)return}
-        (PRIV.test(v)||v.length>40?['']:v.split('+')).forEach(b=>{b=b.trim().replace(/\s+/g,' ');prod.push(ix('pc',h),b?ix('br',b):-1)})});
-      const fm=S.fm>=0&&r[S.fm]&&!PRIV.test(r[S.fm])?r[S.fm].split('+').map(x=>x.trim()).filter(Boolean).map(x=>ix('fm',x)):[], mo=S.mo>=0?parseInt(r[S.mo],10)||0:0;
+        if(h==='อาหารเสริม'){const got=new Set(); /* a comma separates products, a plus sign is part of the name: วิตามินซี+ซิงค์ */
+          v.split(',').forEach(t=>{const z=/ซิงค์|ซิงก์|zinc/i.test(t);if(/แคลเซียม|calcium/i.test(t))got.add('แคลเซียม');if(z)got.add('วิตามินซี+ซิงค์');else if(/วิตามิน\s*ซี|vit\w*\s*\.?\s*c\b/i.test(t))got.add('วิตามินซี')});
+          got.forEach(t=>prod.push(ix('pc',t),-1));if(got.size)return}
+        (PRIV.test(v)||v.length>40?['']:v.split(/[+,]/).filter((b,i)=>!i||b.trim())).forEach(b=>{b=b.trim().replace(/\s+/g,' ');prod.push(ix('pc',h),b?ix('br',b):-1)})});
+      const fm=S.fm>=0&&r[S.fm]&&!PRIV.test(r[S.fm])?r[S.fm].split(/[+,]/).map(x=>x.trim()).filter(Boolean).map(x=>ix('fm',x)):[], mo=S.mo>=0?parseInt(r[S.mo],10)||0:0;
       rows.push([ix('ev',picked.length>1?`${ev} (${S.name.replace(/^Y\./,'')})`:ev),SEX_OF(r[S.sex]),age?ageBand(age):-1,GEN_OF(r[S.gen],age),pv?ix('pv',pv):-1,prod,fm,mo])})});
   if(!rows.length)throw new Error('empty');
   return{rec:{v:1,at:new Date().toISOString(),src:String(file||'').slice(0,80),left,...D,rows},skipped:[...skipped],badProv,sheets:picked.map(s=>s.name)};
@@ -1803,7 +1805,7 @@ const insCanLoad=()=>ROLE==='admin'||!SB&&CAN.edit;
 function insUp(){if(!insCanLoad())return'';const n=INS_NEW;
   return`<section class="insup" id="insup"><div class="box"><h3>${INS?'Update from the survey Excel · อัปเดตข้อมูล':'Choose the survey Excel · เลือกไฟล์ Excel ผลสำรวจ'}</h3>
    <p class="small muted" style="margin:0">เลือกไฟล์ฐานข้อมูลลูกค้า (.xlsx) เว็บจะอ่านไฟล์ในเครื่องนี้ แล้วเก็บเฉพาะ เพศ ช่วงอายุ Gen จังหวัด งานที่เก็บ และสินค้าที่ใช้ ส่วนชื่อ เบอร์โทร ที่อยู่ และอีเมลจะไม่ถูกส่งออกจากเครื่อง</p>
-   <label class="btn${INS||n?' ghost':''}" style="align-self:flex-start;margin-top:4px">Choose Excel file<input type="file" id="insfile" accept=".xlsx" class="vh"></label><div id="insmsg" class="small" aria-live="polite">${n?`<p style="margin:4px 0"><b>${fmt(n.rec.rows.length)} คน</b> จาก ${n.rec.ev.length} งาน · ${n.rec.pc.length} สินค้า · ${n.rec.pv.length} จังหวัด (ชีต ${esc(n.sheets.join(', '))})</p>
+   <label class="btn${INS||n?' ghost':''}" style="align-self:flex-start;margin-top:4px">Choose Excel file<input type="file" id="insfile" accept=".xlsx" class="vh"></label><div id="insmsg" class="small" aria-live="polite">${n?`<p style="margin:4px 0">${n.rec.left.consent?`ในไฟล์มี ${fmt(n.rec.rows.length+n.rec.left.consent)} คน ใช้ได้ `:''}<b>${fmt(n.rec.rows.length)} คน</b> จาก ${n.rec.ev.length} งาน · ${n.rec.pc.length} สินค้า · ${n.rec.pv.length} จังหวัด (ชีต ${esc(n.sheets.join(', '))})</p>
     <p class="muted" style="margin:4px 0">${n.rec.left.consent?`ไม่นับ ${fmt(n.rec.left.consent)} คนที่ตอบไม่ยินยอม PDPA · `:''}สินค้าที่อ่านได้: ${n.rec.pc.map(esc).join(', ')}${n.skipped.length?` · คอลัมน์ที่ไม่ได้เก็บ: ${n.skipped.map(esc).join(', ')}`:''}${n.badProv?` · อ่านชื่อจังหวัดไม่ออก ${fmt(n.badProv)} คน`:''}</p>
     <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="inssave">Save ${fmt(n.rec.rows.length)} people</button><button type="button" class="btn ghost" id="insno">Cancel</button></div>`:''}</div></div></section>`}
 function insUpWire(){const inp=$('#insfile');if(!inp)return;const say=t=>{$('#insmsg').textContent=t};
@@ -1860,9 +1862,9 @@ function insDraw(first){
   if(keep){const k=$('#insf').querySelector(keep)||$('#insf').querySelector(`[data-in-s="${act.dataset.inK}"]`);k&&k.focus({preventScroll:true})}
   /* headline */
   const miss=k=>f[k].length?P.filter(p=>inHit(p,f,k)&&!IN_K[k](p,f).some(Boolean)).length:0, noAge=miss('age'), noSex=miss('sex'), noPv=miss('pv');
-  const gaps=[[noAge,'age'],[noSex,'gender'],[noPv,'province']].filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person fits':'people fit'} the rest but ${m===1?'has':'have'} no ${l} on record`);
+  const gaps=[[noAge,'age'],[noSex,'gender'],[noPv,'province']].filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person':'people'} might fit but ${m===1?'has':'have'} no ${l} on record`);
   const top=k=>byN(tally(G,p=>IN_K[k](p,f)))[0];
-  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(n)}</b> <span>${n===1?'person':'people'}${any?` of ${fmt(P.length)} (${pct(n,P.length)})`:''}</span></p>
+  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(n)}</b> <span>${n===1?'person':'people'}${any?` of ${fmt(P.length)} (${pct(n,P.length)})`:''}</span></p>${!any&&INS.left&&INS.left.consent?`<p class="small muted">The file has ${fmt(P.length+INS.left.consent)} people. ${fmt(INS.left.consent)} of them did not consent (PDPA) and are not counted here.</p>`:''}${any&&n&&n<P.length?`<p class="crowdk"><span><i></i>Your target group <b class="num">${fmt(n)}</b></span><span class="r"><i></i>Everyone else <b class="num">${fmt(P.length-n)}</b></span></p>`:''}
    ${n&&n<30?`<p class="inwarn">${n<10?'Too few people to read percentages. Use these as single answers.':'A small group. Read the percentages as hints, not as proof.'}</p>`:''}${gaps.length?`<p class="small muted" style="margin:6px 0 0">${gaps.join('; ')}.</p>`:''}`;
   crowdDraw(P.map(p=>inHit(p,f)),first);
   const B=$('#inbody');
@@ -1907,24 +1909,29 @@ function insWire(){
     const no=t.closest('[data-in-no]');if(no){inF.ev=(inF.ev.length?inF.ev:INS.ev).filter(x=>x!==no.dataset.inNo);return insDraw()}
     const c=t.closest('[data-in-cat]');if(c){st.cat=c.dataset.inCat;location.hash='catalog'}};
 }
-/* the crowd: one dot is one person. The chosen people gather in the soap bubble, everyone else waits outside it. */
+/* the crowd: one dot is one person. The chosen people gather in the purple bubble, everyone else in the orange one. */
 let CROWD={pos:null,raf:0};
+const hexA=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()},${a})`;
 function crowdDraw(on,first){
   const c=$('#crowd');if(!c)return;const box=c.parentElement, W=box.clientWidth, H=box.clientHeight, dpr=Math.min(devicePixelRatio||1,2);if(!W)return;
-  c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d'), N=on.length, n=on.filter(Boolean).length, css=getComputedStyle(document.documentElement), col=css.getPropertyValue('--olive').trim(), dim=css.getPropertyValue('--muted').trim();
+  c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d'), N=on.length, n=on.filter(Boolean).length, css=getComputedStyle(document.documentElement), col=css.getPropertyValue('--olive').trim(), rest=css.getPropertyValue('--rest').trim();
   /* same dot spacing in both clusters, so their areas compare fairly */
-  const GA=Math.PI*(3-Math.sqrt(5)), R=k=>Math.sqrt(k);const fit=Math.min((H-14)/2/R(N),(W-26)/2/(R(n)+R(N-n)+.01)), s=n&&n<N?fit:Math.min((H-14)/2/R(N),(W-14)/2/R(N)), r=Math.max(1,s*.62);
-  const rA=n?R(n)*s+5:0, rB=N-n?R(N-n)*s+2:0, tot=2*rA+2*rB+(n&&n<N?10:0), x0=(W-tot)/2, cA=[x0+rA,H/2], cB=[W-x0-rB,H/2];
+  const GA=Math.PI*(3-Math.sqrt(5)), R=k=>Math.sqrt(k);const fit=Math.min((H-14)/2/R(N),(W-32)/2/(R(n)+R(N-n)+.01)), s=n&&n<N?fit:Math.min((H-14)/2/R(N),(W-14)/2/R(N)), r=Math.max(1,s*.62);
+  const rA=n?R(n)*s+5:0, rB=N-n?R(N-n)*s+5:0, tot=2*rA+2*rB+(n&&n<N?10:0), x0=(W-tot)/2, cA=[x0+rA,H/2], cB=[W-x0-rB,H/2];
   let a=0,b=0;const to=on.map(v=>{const i=v?a++:b++,q=(i+.5)*GA,d=Math.sqrt(i+.5)*s,o=v?cA:cB;return[o[0]+Math.cos(q)*d,o[1]+Math.sin(q)*d,v?1:0]});
-  const old=CROWD.pos&&CROWD.pos.length===N?CROWD.pos:to.map(p=>[p[0],p[1],p[2]]), oA=CROWD.A||[...cA,rA], nA=[...cA,rA];cancelAnimationFrame(CROWD.raf);
-  const paint=k=>{const e=1-Math.pow(1-k,3);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const m=(p,q)=>p+(q-p)*e, bx=m(oA[0],nA[0]),by=m(oA[1],nA[1]),br=m(oA[2],nA[2]);
-    if(br>2){const g=x.createRadialGradient(bx-br*.4,by-br*.5,br*.05,bx,by,br);g.addColorStop(0,'rgba(255,255,255,'+(css.getPropertyValue('--shine').trim()||'.9')+')');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(120,110,230,.14)');x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle=g;x.fill();x.globalAlpha=.4;x.strokeStyle=col;x.lineWidth=1.4;x.stroke();x.globalAlpha=1}
-    for(const pass of[0,1]){x.fillStyle=pass?col:dim;x.globalAlpha=pass?.9:.32;x.beginPath();for(let i=0;i<N;i++){if((to[i][2]?1:0)!==pass)continue;const px=m(old[i][0],to[i][0]),py=m(old[i][1],to[i][1]);x.moveTo(px+r,py);x.arc(px,py,r,0,7)}x.fill()}
-    x.globalAlpha=1;CROWD.pos=to.map((p,i)=>[m(old[i][0],p[0]),m(old[i][1],p[1]),p[2]]);CROWD.A=[bx,by,br]};
+  const old=CROWD.pos&&CROWD.pos.length===N?CROWD.pos:to.map(p=>[p[0],p[1],p[2]]), nw=[[...cB,rB],[...cA,rA]], was=CROWD.A||nw;cancelAnimationFrame(CROWD.raf);
+  const paint=k=>{const e=1-Math.pow(1-k,3), m=(p,q)=>p+(q-p)*e, cols=[rest,col];x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    const now=nw.map((o,j)=>o.map((v,i)=>m(was[j][i],v)));
+    now.forEach(([bx,by,br],j)=>{if(br<=2)return;const g=x.createRadialGradient(bx-br*.4,by-br*.5,br*.05,bx,by,br);g.addColorStop(0,'rgba(255,255,255,'+(css.getPropertyValue('--shine').trim()||'.9')+')');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,hexA(cols[j],.14));x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle=g;x.fill();x.globalAlpha=.4;x.strokeStyle=cols[j];x.lineWidth=1.4;x.stroke();x.globalAlpha=1});
+    /* dots that change side fade from the old colour to the new one on the way */
+    const at=to.map((p,i)=>[m(old[i][0],p[0]),m(old[i][1],p[1]),p[2]]), dots=(c,a,pick)=>{if(a<=0)return;x.fillStyle=cols[c];x.globalAlpha=a;x.beginPath();at.forEach((p,i)=>{if(pick(old[i][2],p[2])){x.moveTo(p[0]+r,p[1]);x.arc(p[0],p[1],r,0,7)}});x.fill()};
+    for(const c of[0,1]){dots(c,.9,(o,t)=>t===c&&o===c);dots(c,.9*(1-e),(o,t)=>o===c&&t!==c);dots(c,.9*e,(o,t)=>t===c&&o!==c)}
+    x.globalAlpha=1;CROWD.pos=e>=.5?at:at.map((p,i)=>[p[0],p[1],old[i][2]]);CROWD.A=now};
   CROWD.on=on;if(first||!MOTION.matches){CROWD.pos=null;paint(1);return}
   const t0=performance.now(), step=t=>{const k=Math.min(1,(t-t0)/650);if(!c.isConnected)return;paint(k);if(k<1)CROWD.raf=requestAnimationFrame(step)};CROWD.raf=requestAnimationFrame(step);
 }
-addEventListener('resize',()=>{if(view()==='insight'&&$('#crowd')&&CROWD.on)crowdDraw(CROWD.on,true)});
+{const again=()=>{if(view()==='insight'&&$('#crowd')&&CROWD.on)crowdDraw(CROWD.on,true)};addEventListener('resize',again);
+ new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',again)}
 
 /* ---------- audit ---------- */
 let aStatus='all';
