@@ -200,6 +200,11 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rthumb.flag{border-color:var(--amber-fg)}
 .rthumb.flag::after{content:"check";position:absolute;left:0;right:0;bottom:-1px;font-size:8.5px;background:var(--amber-bg);color:var(--amber-fg);border-radius:0 0 7px 7px;text-align:center}
 tr.hl .rthumb{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)}
+.mkup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+.mkup svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkup .btn[aria-busy="true"]{cursor:progress;opacity:.75}
+@media(prefers-reduced-motion:no-preference){.mkup .btn[aria-busy="true"] svg{animation:mkspin .9s linear infinite}}
+@keyframes mkspin{to{transform:rotate(360deg)}}
 .fda{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:12.5px;overflow:hidden}
 .fda+.fda{margin-top:8px}
 .fda summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 14px;cursor:pointer;background:var(--soft);list-style-position:inside}
@@ -534,6 +539,7 @@ html[data-design="bento"][data-theme="dark"]{--bg:#0e0e13;--soft:#15151c;--surfa
 [data-design="bento"] .stat{border:0;border-radius:24px;padding:20px 22px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;color:var(--tfg)}
 [data-design="bento"] .stats .stat:nth-child(4n+1){background:var(--t1)} [data-design="bento"] .stats .stat:nth-child(4n+2){background:var(--t2)} [data-design="bento"] .stats .stat:nth-child(4n+3){background:var(--t3)} [data-design="bento"] .stats .stat:nth-child(4n+4){background:var(--t4)}
 [data-design="bento"] .stat b{font-family:var(--bdisp);font-weight:800;font-size:40px;letter-spacing:-.03em;line-height:1}
+[data-design="bento"] .stat b{white-space:nowrap} .stat b small{font-size:.5em;font-weight:700;letter-spacing:0}
 [data-design="bento"] .stat>span{color:var(--tfg);opacity:.7;font-weight:600}
 [data-design="bento"] .box,[data-design="bento"] .tablewrap,[data-design="bento"] .side,[data-design="bento"] .ed-list{border:0;border-radius:24px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04);padding:20px}
 [data-design="bento"] .tablewrap{padding:0}
@@ -1090,7 +1096,7 @@ function researchBox(key,opts={}){
 }
 
 /* ---------- inner page header ---------- */
-function shell(eyebrow,title,text,stats=''){return`<div class="phead"><div class="wrap"><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${text}</p>${stats?`<div class="stats">${stats}</div>`:''}</div></div>`}
+function shell(eyebrow,title,text,stats='',after=''){return`<div class="phead"><div class="wrap"><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${text}</p>${stats?`<div class="stats">${stats}</div>`:''}${after}</div></div>`}
 
 /* ---------- trends: launches from the survey sheet's launch column ---------- */
 const launchType=t=>/re\s*-?\s*design/i.test(t)?['Redesign & NPD','plain']:/listing/i.test(t)?['New listing','ok']:['New launch','dark'];
@@ -1164,22 +1170,45 @@ const capEn=s=>String(s).replace(/ล้านบาท/,'million THB').replace(
 let metric='cap';
 let MKT=null;
 function liveMarket(){
-  /* the shared live record wins only when it is newer than the prices saved with the site */
-  const L=MKT&&typeof MKT==='object'&&String(MKT.updated||'')>=String(D.stocks.updated||'')?MKT:null, ok=a=>Array.isArray(a)&&a.length>1&&a.every(v=>Number.isFinite(+v));
-  const S=L&&L.stocks&&Array.isArray(L.stocks.records)&&L.stocks.records.every(r=>ok(r.closes))?{...L.stocks,records:L.stocks.records.map(r=>({...r,closes:r.closes.map(Number)}))}:D.stocks;
-  const lc=(L&&L.companies)||{};
-  const comps=D.companies.map(c=>{const x=lc[c.ticker];return x&&typeof x.price==='string'?{...c,price:x.price,cap:String(x.cap||c.cap),asOf:x.asOf}:c});
-  return{S,comps,updated:(L&&L.updated)||D.stocks.updated||'',source:(L&&L.source)||D.stocks.source||''};
+  /* company by company, the shared live record wins when it is as new as or newer than the price saved with the site */
+  const L=MKT&&typeof MKT==='object'?MKT:{}, ok=r=>r&&Array.isArray(r.closes)&&r.closes.length>1&&r.closes.every(v=>Number.isFinite(+v)), newer=(x,o)=>String(x.asOf||'')>=String(o.asOf||'');
+  const lr=new Map((L.stocks&&Array.isArray(L.stocks.records)?L.stocks.records:[]).filter(ok).map(r=>[r.ticker,r])), lc=L.companies||{};let used=false;
+  const records=D.stocks.records.map(o=>{const r=lr.get(o.ticker);if(!r||!newer(r,o))return o;used=true;return{...o,closes:r.closes.map(Number),dates:Array.isArray(r.dates)?r.dates:o.dates,asOf:r.asOf}});
+  const comps=D.companies.map(c=>{const x=lc[c.ticker];if(!x||typeof x.price!=='string'||!newer(x,c))return c;used=true;return{...c,price:x.price,cap:String(x.cap||c.cap),asOf:x.asOf}});
+  const days=records.flatMap(r=>r.dates||[]).sort(), src=used&&String(L.updated||'')>=String(D.stocks.updated||'')?L:D.stocks;
+  return{S:{...D.stocks,records,dates:days.length?[days[0],days.at(-1)]:D.stocks.dates},comps,updated:src.updated||D.stocks.updated||'',source:src.source||D.stocks.source||'',live:!!DB&&used};
 }
 const ago=iso=>{const t=Date.parse(iso);if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const agoBig=iso=>{const a=ago(iso);return a==='just now'?'Now':esc(a).replace(/^(\d+) (.+)$/,'$1 <small>$2</small>')};
 const stamp=iso=>{const t=Date.parse(iso);return t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''};
+/* "Update share prices": asks the database to read the latest prices (refresh_market in market.sql) and save them for everyone. Approved members only. */
+const canPrices=()=>!!SB&&['viewer','contributor','editor','admin'].includes(ROLE);
+let MK_BUSY=false;
+function markUpdating(){const b=$('#mkup');if(!b)return;b.setAttribute('aria-busy',MK_BUSY);b.setAttribute('aria-disabled',MK_BUSY);b.querySelector('span').textContent=MK_BUSY?'Updating…':'Update share prices'}
+async function updatePrices(){
+  if(MK_BUSY)return;MK_BUSY=true;markUpdating();
+  let msg='';
+  try{
+    const {data,error}=await SB.rpc('refresh_market');
+    if(error)throw error;
+    const {fresh,failed=[],...doc}=data;MKT=doc;
+    msg=!fresh?'ราคาเพิ่งอัปเดตไปไม่ถึง 1 นาที · Already up to date':failed.length?`อัปเดตแล้ว ยกเว้น ${failed.join(', ')} · Updated except ${failed.join(', ')}`:'อัปเดตราคาแล้ว · Prices updated';
+  }catch(e){
+    const c=e&&e.code;
+    msg=c==='PGRST202'?'ยังไม่ได้ตั้งค่าปุ่มนี้ใน Supabase (ดูไฟล์ SETUP-TH.md) · Run market.sql in Supabase first':c==='42501'?'บัญชีนี้ยังไม่มีสิทธิ์อัปเดตราคา · Your account cannot update prices':c==='P0001'?'Yahoo Finance ยังไม่ตอบ ลองใหม่ในอีกไม่กี่นาที · Yahoo Finance did not answer':'อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง · Could not update. Try again.';
+  }
+  MK_BUSY=false;
+  if(view()==='market'){const y=scrollY,f=document.activeElement===$('#mkup');market();scrollTo(0,y);if(f)$('#mkup')?.focus({preventScroll:true})}else markUpdating();
+  toast(msg);
+}
 function market(){
   const num=t=>Number((String(t).match(/[\d,.]+/)||['0'])[0].replace(/,/g,''));
   const sizes=D.sizes.map(s=>({...s,en:SIZE_EN[s.title]||[s.title,s.tag,s.text],amount:num(s.value)})).sort((a,b)=>b.amount-a.amount);
   const bars=(rows,max,f=fmt)=>`<ul class="bars">${rows.map(([l,v])=>`<li><span>${l}</span><b class="num">${f(v)}</b><span class="track"><i style="width:${100*v/max}%"></i></span></li>`).join('')}</ul>`;
   const LM=liveMarket(), S=LM.S, sect={care:'Personal care',retail:'Retail',both:'Retail · personal care'};
   $('#app').innerHTML=shell('Market overview','The market around the shelf','Thai retail market size by category, related listed companies, and recent share-price movement.',
-    stat(sizes[0].value,'THB m · bath & shower')+stat(D.companies.length,'Companies tracked')+stat(S.records.length,'Share prices watched')+(LM.updated?stat(esc(ago(LM.updated)),'Prices updated'):''))+
+    stat(sizes[0].value,'THB m · bath & shower')+stat(D.companies.length,'Companies tracked')+stat(S.records.length,'Share prices watched')+(LM.updated?stat(agoBig(LM.updated),'Prices updated'):''),
+    canPrices()?`<div class="mkup"><button class="btn" id="mkup" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14.3 4.3l2.2-2.3M20.5 20v-5h-5"/></svg><span>Update share prices</span></button><span class="small muted">Yahoo Finance · Thai shares run about 15 minutes behind the market</span></div>`:'')+
   `<div class="wrap content">
   <section><div class="sh"><div><div class="eyebrow">Thailand retail sales</div><h2>Market size by category</h2></div><span class="small muted">THB million · year shown per item</span></div>
     <div class="boxes">${sizes.map(s=>`<article class="box"><span class="small muted">${esc(s.en[0])}</span><div class="bigval">${esc(s.value)}<small>THB m</small></div>
@@ -1191,7 +1220,7 @@ function market(){
     <div class="tablewrap"><table><thead><tr><th>Company</th><th>Relevance</th><th class="r">Price</th><th class="r">Market cap</th></tr></thead><tbody>
     ${LM.comps.map(c=>`<tr><td><span class="tick">${esc(c.ticker)}</span><div class="small muted">${esc(c.name)} · ${esc(c.exchange)}</div></td><td>${esc(EXPO_EN[c.ticker]||c.exposure)}<div class="links" style="padding-top:2px">${srcLink(c.url,c.source)}${c.brandUrl?srcLink(c.brandUrl,'brand info'):''}</div></td><td class="r">${esc(c.price)}${c.asOf?`<div class="small muted">${esc(stamp(c.asOf))}</div>`:''}</td><td class="r">${esc(capEn(c.cap))}</td></tr>`).join('')}
     </tbody></table></div></div></section>
-  <section><div class="sh"><div><div class="eyebrow">Price movement</div><h2>Share prices</h2></div><span class="small muted"><span class="tag ${DB&&MKT?'ok':'plain'}" style="margin-right:6px">${DB&&MKT?'Live':'Saved'}</span>Daily closes, ${esc(month(S.dates[0]))} – ${esc(month(S.dates.at(-1)))}${LM.updated?` · updated ${esc(stamp(LM.updated))}`:''}${LM.source?` · ${esc(LM.source)}`:''}</span></div>
+  <section><div class="sh"><div><div class="eyebrow">Price movement</div><h2>Share prices</h2></div><span class="small muted"><span class="tag ${LM.live?'ok':'plain'}" style="margin-right:6px">${LM.live?'Live':'Saved'}</span>Daily closes, ${esc(month(S.dates[0]))} – ${esc(month(S.dates.at(-1)))}${LM.updated?` · updated ${esc(stamp(LM.updated))}`:''}${LM.source?` · ${esc(LM.source)}`:''}</span></div>
     <div class="boxes" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${S.records.map(r=>{const c=r.closes,mv=100*(c.at(-1)/c.at(-2)-1),mn=Math.min(...c),mx=Math.max(...c),cls=mv>=0?'up':'down';
       const pts=c.map((v,i)=>[6+i*(188/(c.length-1)),38-30*(v-mn)/(mx-mn||1)]),line=pts.map(p=>p.join(',')).join(' ');
       return`<article class="stock"><div class="row"><span class="tick">${esc(r.ticker)}</span><b class="num ${cls}">${mv>0?'+':''}${mv.toFixed(2)}%</b></div>
@@ -1207,6 +1236,7 @@ function market(){
     document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===metric));
   };
   $('#seg').onclick=e=>{const b=e.target.closest('button');if(b){metric=b.dataset.m;drawSet()}};
+  if($('#mkup')){$('#mkup').onclick=updatePrices;markUpdating()}
   drawSet();
 }
 
@@ -1475,7 +1505,7 @@ async function initRuntime(){
     if(!s.metadata.fromCache){clearTimeout(timer);if(DB_STATE!=='ready'){DB_STATE='ready';refresh('state')}}
     refresh('edits');
   },()=>{clearTimeout(timer);DB_STATE='error';refresh('state')});
-  DB.doc('market/live').onSnapshot(s=>{const d=s.exists?s.data():null;/* keep whichever copy of the prices is newer: the shared record or the site's own snapshot */if(d&&(!MKT||String(d.updated||'')>=String(MKT.updated||'')))MKT=d;if(view()==='market')market()},()=>{});
+  DB.doc('market/live').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&MKT&&d.updated===MKT.updated)return;/* our own update coming back *//* keep whichever copy of the prices is newer: the shared record or the site's own snapshot */if(d&&(!MKT||String(d.updated||'')>=String(MKT.updated||'')))MKT=d;if(view()==='market')market()},()=>{});
   DB.collection('board').onSnapshot(s=>{splitBoard(s.docs.map(d=>({id:d.id,...d.data()})));BOARD_READY=true;refresh('board')},()=>{});
   refresh('state');
 }
