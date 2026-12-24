@@ -843,7 +843,7 @@ const KB_TH='_ๅ/-ภถุึคตจขชๆไำพะัีรนยบ�
 const swapLayout=q=>{let o='';for(const ch of q){let i=KB_TH.indexOf(ch);if(i>=0){o+=KB_EN[i];continue}i=KB_EN.indexOf(ch);o+=i>=0?KB_TH[i]:ch}return o};
 const hit1=(t,ts,q)=>q.split(/\s+/).filter(Boolean).every(w=>t.includes(w)||ts.includes(sq(w)));
 const hit=(fields,q)=>{const t=fields.join(' ').toLowerCase(),ts=sq(t);if(hit1(t,ts,q))return true;const q2=swapLayout(q).toLowerCase();return q2!==q&&/[a-z\u0e00-\u0e7f]{3}/.test(q2)&&hit1(t,ts,q2)};
-const pic=p=>p&&p.image?`<img src="${esc(p.image)}" alt="${esc(p.brand+' '+p.name)}" loading="lazy" decoding="async">`:`<span class="none">No photo yet</span>`;
+const pic=p=>p&&p.image?`<img src="${esc(p.image)}" alt="${esc(fullName(p.brand,p.title||p.name))}" loading="lazy" decoding="async">`:`<span class="none">No photo yet</span>`;
 const regYear=r=>{const m=String(r||'').match(/^\s*\d{2}-\d-(\d{2})\d{5,}/);return m?'BE 25'+m[1]+' ('+(2500+ +m[1]-543)+')':''};
 const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
 function packTxt(v){return String(v).replace(/แพ[็๊่]?[คก]\s*(\d+)/g,'pack of $1').replace(/ซอง/g,'sachet').replace(/ถุงเติม/g,'refill')}
@@ -864,6 +864,32 @@ let BASE=[], ALL=[], PR=[], GROUPS=[], EDITS={}, BOARD=[], FOLDERS_SAVED=[], BOA
 let DB=null, USER=null, ASSETS=null, ME=null, CAN={edit:false,write:null}, EDIT_ID=null;
 /* the survey wrote some sizes with the SPF/PA rating in the name and some without; they are the same product */
 const gname=n=>String(n||'').replace(/\s*•\s*(ขวดปั๊ม|ถุงเติม|แพ็ก|แพ็ค|รีฟิล)[^•]*$/,'').replace(/(เอสพีเอฟ|SPF)\s*\d*\s*\+*/gi,' ').replace(/(พีเอ|PA)\s*\+{1,4}/g,' ').replace(/\s+/g,' ').trim();
+/* Product names are shown as the Thai FDA lists them (D.fda[number].th). The survey's own name stays in p.name and g.survey: sizes are grouped, edited and still searchable by it.
+   A number that belongs to another product or still waits for its label gives no name. */
+const fdaName=p=>{
+  const n=String(p.registrationNumber||'').trim(), f=(D.fda||{})[n];
+  if(!f||!f.th||(f.mismatch||[]).includes(p.id)||p.regStatus==='unverified')return'';
+  const t=f.th.replace(/\u0e3a/g,'').replace(/[.\s]+$/,''); /* stray dots typed into the FDA record */
+  /* one number for two colours, "… (สีฟ้า) / … (สีม่วง)": keep the one this product is */
+  return t.split(' / ').find((x,i,a)=>a.length>1&&(m=>m&&String(p.name).includes(m[1]))(x.match(/\(([^)]+)\)$/)))||t};
+/* what sets products apart when the FDA gives them one name: the scent or colour, else what is left after their shared words */
+const tellApart=names=>{
+  const cut=a=>{let i=0;while(a.every(x=>i<x.length&&x[i]===a[0][i]))i++;return i};
+  const rev=x=>[...x].reverse().join(''), pre=cut(names), end=cut(names.map(rev));
+  return names.map(n=>(n.match(/(?:^|\s)((?:กลิ่น|สี)\S.*)$/)||[])[1]||n.slice(pre,Math.max(pre,n.length-end)).trim()||n)};
+function nameGroups(){
+  ALL.forEach(p=>{p.fdaName=fdaName(p);p.title=p.fdaName||p.name});
+  const most=L=>{const c=new Map();L.forEach(r=>c.set(r.fdaName,(c.get(r.fdaName)||0)+1));return[...c].sort((a,b)=>b[1]-a[1])[0]?.[0]||''};
+  const same=new Map();
+  GROUPS.forEach(g=>{g.survey=g.name;const L=g.rows.filter(r=>r.fdaName), n=most(L.filter(r=>!regEnded(r)))||most(L);
+    if(n){g.name=n;const k=g.cat+'|'+n;same.set(k,[...(same.get(k)||[]),g])}});
+  const tail=new Map();
+  same.forEach(L=>{const T=L.length>1?tellApart(L.map(g=>g.survey)):sq(L[0].name)===sq(L[0].brand)?[L[0].survey]:[]; /* the FDA lists some by the brand alone (ก.ย. 15) */
+    T.forEach((t,i)=>{tail.set(L[i],' · '+t);L[i].name+=' · '+t})});
+  GROUPS.forEach(g=>{if(g.name!==g.survey)g.rows.forEach(r=>{r.title=r.fdaName?r.fdaName+(tail.get(g)||''):g.name})});
+}
+/* brand and name on one line, without writing the brand twice (เทพไทย, ก.ย.15) */
+const fullName=(b,n)=>sq(String(n)).startsWith(sq(String(b)))?String(n):b+' '+n;
 function merge(){
   ALL=BASE.map(p=>{
     const e=EDITS[p.id]; if(!e)return p;
@@ -896,6 +922,7 @@ function merge(){
     return{...g,brand,image:own?own.image:'',checks,score,types:new Set(rows.map(packType)),launch:rows.some(r=>r.launch&&String(r.date||'').startsWith('2026')),
       minPrice:prices.length?Math.min(...prices):null,order:Math.min(...rows.map(r=>r.row??9999))};
   });
+  nameGroups();
 }
 
 /* ---------- catalog (home) ---------- */
@@ -992,11 +1019,13 @@ const smartPred=q=>{const P=parseQ(q);if(!P.brands.size&&!P.cats.size)return{P,f
   return{P,f:(fields,brand,cat,loose)=>(!P.brands.size||P.brands.has(bkey(brand)))&&(!P.cats.size||P.cats.has(cat))&&(loose||!P.rest||hit(fields,P.rest))}};
 let Q_LOOSE=false;
 const qLabel=P=>{const b=[...new Set([...P.brands].map(k=>{const g=GROUPS.find(g=>bkey(g.brand)===k);return (g?g.brand:k).replace(/ brand$/i,'').replace(/ guard$/i,'').replace(/ การ์ด$/,'')}))].filter((x,i,arr)=>!(/[\u0e00-\u0e7f]/.test(x)&&arr.some(y=>/^[A-Za-z]/.test(y)))),c=[...P.cats].map(x=>CAT_EN[x]||x);return [...b,...c,...(P.rest?['“'+P.rest+'”']:[])].join(' · ')};
+/* two words or more, written as they stand in a product's name, find that product even when one of them is also a category (โลชั่น, สบู่) */
+const nameHas=(g,q)=>/\S\s+\S/.test(q)&&[g.name,g.survey,...g.rows.map(r=>r.title)].some(n=>sq(g.brand+' '+n).includes(sq(q)));
 function groupsFiltered(ignoreCat,loose){
   const q=st.q.trim().toLowerCase();const SP=q?smartPred(q):null;
   const out=GROUPS.filter(g=>(ignoreCat||st.cat==='all'||g.cat===st.cat)&&(!st.brand||g.brand===st.brand)&&(st.type==='all'||g.types.has(st.type))&&
     (st.info==='all'||(st.info==='complete'&&g.score===4)||(st.info==='incomplete'&&g.score<4)||(st.info==='nophoto'&&!g.checks.Photo))&&
-    (!q||SP.f([g.brand,...brandTerms(g.brand),g.name,CAT_EN[g.cat],...g.rows.flatMap(r=>[r.brand,r.size,r.registrationNumber,...(r.variants||[])])],g.brand,g.cat,loose)));
+    (!q||SP.f([g.brand,...brandTerms(g.brand),g.name,g.survey,CAT_EN[g.cat],...g.rows.flatMap(r=>[r.brand,r.title,r.size,r.registrationNumber,...(r.variants||[])])],g.brand,g.cat,loose)||nameHas(g,q)));
   if(!loose&&!out.length&&SP&&SP.P.rest&&(SP.P.brands.size||SP.P.cats.size)){const o2=groupsFiltered(ignoreCat,true);Q_LOOSE=o2.length>0;return o2}
   if(!loose)Q_LOOSE=false;return out;
 }
@@ -1056,14 +1085,14 @@ function fdaBox(rows,focus){
 function detail(keyOrId){
   let g=GROUPS.find(x=>x.key===keyOrId), focus=null;
   if(!g){const p=ALL.find(x=>x.id===keyOrId);if(!p)return;focus=p.id;
-    g=GROUPS.find(x=>x.rows.some(r=>r.id===p.id))||{key:p.id,cat:p.cat,brand:p.brand,name:p.name,rows:[p],image:p.image,checks:{}}}
+    g=GROUPS.find(x=>x.rows.some(r=>r.id===p.id))||{key:p.id,cat:p.cat,brand:p.brand,name:p.title,survey:p.name,rows:[p],image:p.image,checks:{}}}
   const desc=g.rows.find(r=>r.description)?.description, notes=[...new Set(g.rows.map(r=>r.note).filter(Boolean))];
   const srcs=[...new Set(g.rows.flatMap(r=>[r.descriptionSource,r.registrationSource,...(r.sources||[])]).filter(u=>safeUrl(u)))];
   const launch=g.rows.find(r=>r.launch);
   $('#dlg-body').innerHTML=`<button class="close" id="x" aria-label="Close">×</button><div class="dlg">
     ${(()=>{const fr=focus&&ALL.find(x=>x.id===focus);const rep=fr&&fr.image?fr:g.rows.find(r=>r.image===g.image);return`<div class="ph dph"><div id="dlg-ph">${pic(rep||g)}</div><span class="dcap" id="dlg-cap">${rep&&rep.image?'Photo: '+esc([...new Set(g.rows.filter(r=>r.image===rep.image).map(r=>packTxt(r.size)))].join(' · ')):''}</span></div>`})()}
     <div class="info"><span class="small" style="color:var(--olive);font-weight:600">${esc(g.brand)} · ${esc(CAT_EN[g.cat])}</span>
-      <h2 id="dlg-title">${esc(g.name)}</h2>${desc?`<p class="lead">${esc(desc)}</p>`:''}
+      <h2 id="dlg-title">${esc(g.name)}</h2>${g.survey!==g.name?`<p class="small muted" style="margin:6px 0 0">ชื่อในแบบสำรวจ: ${esc(g.survey)}</p>`:''}${desc?`<p class="lead">${esc(desc)}</p>`:''}
       ${launch?`<p class="small" style="margin:8px 0 0"><span class="tag dark">Launch</span> ${esc(launch.launch)}${launch.date?' · '+esc(month(launch.date)):''}</p>`:''}
       ${(()=>{const seen=new Set();const ws=g.rows.map(r=>r.webCheck).filter(w=>w&&!seen.has(w.text)&&seen.add(w.text));return ws.map(w=>`<div class="research"><div class="rh"><b>Launch check</b><span class="tag ${WC[w.status][0]}">${WC[w.status][1]}</span><span class="small muted">checked ${esc(month(w.checked))}</span></div><p>${esc(w.text)}</p>${w.links.length?`<div class="links">${w.links.map(l=>link(l.url,l.label)).join('')}</div>`:''}</div>`).join('')})()}
       <div class="checks">${Object.entries(g.checks).map(([k,v])=>`<span class="tag ${v?'ok':'warn'}">${v?'✓':'–'} ${k}</span>`).join('')}</div>
@@ -1072,7 +1101,7 @@ function detail(keyOrId){
         const sizes=[...new Set(g.rows.map(r=>packTxt(r.size)))];
         return`<div class="gal-h"><b>Photos we found · ${m.size}</b><span class="small muted">Sizes sold: ${esc(sizes.join(' · '))}</span></div>`+(m.size?`<div class="gal">${[...m.entries()].map(([img,rs])=>`<button class="gal-i" data-img="${esc(rs[0].id)}" aria-label="Show photo for ${esc(rs.map(r=>packTxt(r.size)).join(', '))}"><span class="gi"><img src="${esc(img)}" alt="" loading="lazy"></span><span class="gc">${esc([...new Set(rs.map(r=>packTxt(r.size)))].join(' · '))}</span></button>`).join('')}</div>`:'<p class="small muted" style="margin:6px 0 0">No photo found for this product yet.</p>')})()}
       <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Size</th><th>Packaging</th><th class="r">Ref. price</th><th>Reg. no.</th>${CAN.edit?'<th></th>':''}</tr></thead><tbody>
-      ${g.rows.map(r=>{const rp=pubPrice(r);return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
+      ${g.rows.map(r=>{const rp=pubPrice(r);return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.fdaName&&r.title!==g.name?`<div class="small muted" style="min-width:170px">ชื่อใน อย.: ${esc(r.title)}</div>`:''}${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
         <td>${r.variants?.length?esc(r.variants.map(packTxt).join(', ')):esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}</td>
         <td class="r">${rp?`฿${fmt(rp.amount)}${link(rp.source,'store page')?`<div class="small">${link(rp.source,'store page')}</div>`:''}`:'<span class="muted">—</span>'}</td>
         <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}${regNote(r)&&!(regEnded(r)&&fdaLink(r))?`<div class="small" style="color:var(--amber-fg)">${regNote(r)}</div>`:''}${fdaLink(r)?`<div class="small">${fdaLink(r)}</div>`:''}`:'<span class="muted">—</span>'}</td>
@@ -1122,6 +1151,7 @@ const WC={confirmed:['ok','Confirmed online'],conflict:['warn','Online sources d
 const gimg=p=>p.image||(GROUPS.find(g=>g.rows.includes(p))||{}).image||'';
 /* a highlight card shows the photo the team uploaded for its catalog row (h-6-589 -> row 6-589), else its own */
 const hlImg=h=>{const r=ALL.find(p=>p.id===String(h.id||'').replace(/^h-/,''));const up=r&&r.edit&&safeUrl(r.edit.imageUrl);return up?r.image:safeUrl(h.image)||(r&&r.image&&r.photoReview!=='wrong'?r.image:'')};
+const hlName=h=>{const r=ALL.find(p=>p.id===String(h.id||'').replace(/^h-/,''));return fullName(h.brand,r&&r.fdaName?r.title:h.name)};
 function trends(){
   const LR=PR.filter(p=>p.launch&&p.date), years=[...new Set(LR.map(p=>p.date.slice(0,4)))].sort().reverse();
   if(!years.includes(lYear))lYear=years[0]||'2026';
@@ -1137,13 +1167,13 @@ function trends(){
     <div class="timeline" id="tl"></div></section>
   <section><div class="sh"><div><div class="eyebrow">Shelf highlights</div><h2>Highlights</h2></div></div>
     <div class="hlgrid">${H.filter(h=>h.kind!=='pending').map(h=>`<article class="hlcard">
-      <div class="ph">${hlImg(h)?`<img src="${esc(hlImg(h))}" alt="${esc(h.brand+' '+h.name)}" loading="lazy">`:'<span class="none">No photo yet</span>'}</div>
+      <div class="ph">${hlImg(h)?`<img src="${esc(hlImg(h))}" alt="${esc(hlName(h))}" loading="lazy">`:'<span class="none">No photo yet</span>'}</div>
       <div class="hlbody"><div class="pills" style="gap:4px"><span class="tag ${h.kind==='pending'?'warn':'dark'}">${esc(KIND[h.kind]||h.kind)}</span>${h.date?`<span class="tag plain">${esc(month(h.date))}</span>`:''}</div>
-      <h3>${esc(h.brand)} ${esc(h.name)}</h3><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span>
+      <h3>${esc(hlName(h))}</h3><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span>
       ${h.note?`<p>${esc(h.note)}</p>`:''}<div class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</div></div></article>`).join('')}</div>
     ${(()=>{const P=H.filter(h=>h.kind==='pending');return P.length?`<details class="hlpend"><summary>Still to confirm · รอยืนยัน <span class="tag warn">${P.length}</span></summary>
       <p class="small muted">Not yet confirmed by the team. Each one moves up to Highlights once it is confirmed.</p>
-      <ul>${P.map((h,i)=>`<li style="--i:${Math.min(i,20)}"><b>${esc(h.brand)} ${esc(h.name)}</b><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span><span class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</span></li>`).join('')}</ul></details>`:''})()}</section>
+      <ul>${P.map((h,i)=>`<li style="--i:${Math.min(i,20)}"><b>${esc(hlName(h))}</b><span class="small muted">${esc(CAT_EN[h.cat])} · ${esc(packTxt(h.size))}</span><span class="links">${(h.sources||[]).map(u=>srcLink(u)).join('')}</span></li>`).join('')}</ul></details>`:''})()}</section>
   <section><div class="sh"><div><div class="eyebrow">Market news</div><h2>Related news</h2></div></div>
     <div class="boxes">${D.news.map(n=>`<article class="box"><span class="small muted">${esc(month(n.date))} · ${esc(n.source)}</span><h3>${esc(n.titleEn||n.title)}</h3><p>${esc(n.summaryEn||n.summary)}</p><div class="links">${srcLink(n.url,'Read the article')}</div></article>`).join('')}</div></section></div>`;
   const drawL=()=>{
@@ -1153,7 +1183,7 @@ function trends(){
     $('#lsum').innerHTML=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,n])=>stat(n,esc(CAT_EN[c]))).join('')||'';
     const by={};rows.forEach(p=>(by[p.date]=by[p.date]||[]).push(p));
     $('#tl').innerHTML=rows.length?Object.entries(by).map(([m,ps])=>{const[y,mm]=m.split('-');return`<div class="trow"><div><h3>${mm?MONF[+mm-1]:'Month not known'}</h3><span class="small muted">${y} · ${ps.length} ${ps.length===1?'item':'items'}</span></div>
-      <div class="titems">${ps.map(p=>{const t=launchType(p.launch);return`<button class="titem" data-id="${esc(p.id)}"><span class="th">${gimg(p)?`<img src="${esc(gimg(p))}" alt="" loading="lazy">`:''}</span><span><b>${esc(p.brand)} ${esc(p.name)}</b><span class="small muted">${esc(CAT_EN[p.cat])} · ${esc(sizeLabel(p))}</span><span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"><span class="tag ${t[1]}">${t[0]}</span>${p.launchSource==='web'?'<span class="tag plain">Found online</span>':''}${p.webCheck?`<span class="tag ${WC[p.webCheck.status][0]}">${WC[p.webCheck.status][1]}</span>`:''}<span class="small muted">${esc(p.launch)}</span></span></span></button>`}).join('')}</div></div>`}).join('')
+      <div class="titems">${ps.map(p=>{const t=launchType(p.launch);return`<button class="titem" data-id="${esc(p.id)}"><span class="th">${gimg(p)?`<img src="${esc(gimg(p))}" alt="" loading="lazy">`:''}</span><span><b>${esc(fullName(p.brand,p.title))}</b><span class="small muted">${esc(CAT_EN[p.cat])} · ${esc(sizeLabel(p))}</span><span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"><span class="tag ${t[1]}">${t[0]}</span>${p.launchSource==='web'?'<span class="tag plain">Found online</span>':''}${p.webCheck?`<span class="tag ${WC[p.webCheck.status][0]}">${WC[p.webCheck.status][1]}</span>`:''}<span class="small muted">${esc(p.launch)}</span></span></span></button>`}).join('')}</div></div>`}).join('')
       :'<p class="empty">No launches recorded for this year.</p>';
   };
   {const tv=$('#tv');if(tv&&matchMedia('(prefers-reduced-motion: no-preference)').matches){tv.autoplay=true;tv.play().catch(()=>{})}}
@@ -1589,7 +1619,7 @@ function board(){
     <label class="field" for="np"><span>Related product</span><input id="np" list="plist" placeholder="Type a product name"></label>
     <div class="field"><span>Colour</span><div class="swatches">${NOTE_COLORS.map(([v,l],i)=>`<input type="radio" name="nc" id="nc${i}" value="${v}"${i?'':' checked'}><label for="nc${i}" style="background:${v}" title="${l}"><span hidden>${l}</span></label>`).join('')}</div></div>
     <button class="btn" type="submit">Add task</button>
-    <datalist id="plist">${ALL.map(p=>`<option value="${esc(p.brand+' '+p.name+' · '+p.size)}">`).join('')}</datalist>
+    <datalist id="plist">${ALL.map(p=>`<option value="${esc(fullName(p.brand,p.title)+' · '+p.size)}">`).join('')}</datalist>
   </form>`:''}
   <div id="bdash"></div>
   <div class="sh"><div><div class="eyebrow">Board</div><h2>Tasks</h2></div></div>
@@ -1599,7 +1629,7 @@ function board(){
     $('#addf').onsubmit=async e=>{
       e.preventDefault();
       const title=$('#nt').value.trim(); if(!title)return;
-      const pv=$('#np').value.trim(), prod=ALL.find(p=>p.brand+' '+p.name+' · '+p.size===pv);
+      const pv=$('#np').value.trim(), prod=ALL.find(p=>fullName(p.brand,p.title)+' · '+p.size===pv);
       const now=new Date().toISOString(), btn=e.submitter; if(btn)btn.disabled=true;
       try{await DB.collection('board').add({title,note:$('#nn').value.trim(),type:$('#ntype').value.trim(),productId:prod?prod.id:'',color:document.querySelector('input[name=nc]:checked').value,status:'todo',createdBy:ME||'',createdAt:now,updatedAt:now});
         $('#nt').value='';$('#nn').value='';$('#np').value='';toast('Task added')}
@@ -1758,7 +1788,7 @@ function drawBoard(){
         <h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}
         ${Array.isArray(t.log)&&t.log.length?`<details class="nlog"><summary>Progress log · ${t.log.length} ${t.log.length===1?'month':'months'}</summary>${t.log.map(l=>`<p><b>${esc(l.month)}</b> ${esc(l.text)}</p>`).join('')}</details>`:''}
         ${Array.isArray(t.links)&&t.links.length?`<div class="nlinks docs">${docLinks(t)}</div>`:''}
-        ${p?`<button class="prod" data-prod="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${esc(p.brand+' '+p.name+' '+p.size)}</span></button>`:''}
+        ${p?`<button class="prod" data-prod="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${esc(fullName(p.brand,p.title)+' '+p.size)}</span></button>`:''}
         <div class="foot"><span>${t.createdBy?`<span data-uid="${esc(t.createdBy)}">a teammate</span> · ${esc(when(t.createdAt))}`:esc(t.source||'a teammate')}</span>
         ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-edit="1" aria-label="Edit task" title="แก้ไขชื่อ รายละเอียด วันที่ และ Progress log">✎</button><button data-attach="1" aria-label="Edit folder and attachments" title="ย้ายโฟลเดอร์ / แนบไฟล์">📎</button><button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div>${canW&&EDIT_OPEN===t.id?editForm(t):canW&&ATTACH_OPEN===t.id?attachForm(t):''}</article>`};
     if(!ts.length&&(id!=='done'||!canW&&!folderNames().length)){body.innerHTML=`<p class="empty">${id==='todo'?(canW?'No tasks yet. Add the first one above.':'No tasks yet.'):'Drag a note here.'}</p>`;continue}
@@ -1821,7 +1851,7 @@ function drawReview(){
       return`<div class="rv-card${p.photoReview==='ok'?' ok':p.photoReview==='wrong'?' bad':''}${RV_SEL===p.id?' sel':''}" data-id="${esc(p.id)}" tabindex="0">
       ${RV_SEL===p.id&&CAN.edit?'<span class="rv-paste">📋 Ctrl+V เพื่อวางรูปใหม่</span>':''}
       <div class="rv-im">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<span class="small muted">No photo</span>'}</div>
-      <div class="rv-tx"><b>${esc(p.brand)} ${esc(p.name)}</b><span class="rv-size">${esc(packTxt(p.size))}</span>${(p.variants||[]).length?`<span class="small">Pack: ${esc(p.variants.join(', '))}</span>`:''}<span class="small muted">${esc(CAT_EN[p.cat]||'')} · ID ${esc(p.id)}</span>
+      <div class="rv-tx"><b>${esc(fullName(p.brand,p.title))}</b><span class="rv-size">${esc(packTxt(p.size))}</span>${(p.variants||[]).length?`<span class="small">Pack: ${esc(p.variants.join(', '))}</span>`:''}<span class="small muted">${esc(CAT_EN[p.cat]||'')} · ID ${esc(p.id)}</span>
       ${same.length?`<span class="rv-warn">Same photo as: ${esc([...new Set(same)].join(', '))}</span>`:p.photoCheck?`<span class="rv-warn">${esc(p.photoCheck)}</span>`:''}</div>
       ${CAN.edit&&DB?`<div class="rv-b">${p.image?`<button class="btn" data-rv="ok" title="รูปตรงกับรายละเอียด">✓ ตรง</button><button class="btn ghost" data-rv="wrong" title="รูปไม่ตรง">✗ ไม่ตรง</button>`:''}<button class="btn ghost" data-rv="edit" title="เปิดแก้ไข / อัปโหลดรูปใหม่">✎</button></div>`:''}
       </div>`}).join('')}</div>${list.length>120?`<p class="small muted">Showing 120 of ${fmt(list.length)}. Pick a category to see the rest, or review these first.</p>`:''}`:'<p class="empty">Nothing here. 🎉</p>'}`;
@@ -1933,10 +1963,10 @@ function edList(){
     const lab=(rows,name)=>{const n=rows.filter(p=>missingOf(p).length).length;return`${name} · ${rows.length} rows${n?` · ${n} not complete`:' · all complete ✓'}`};
     sel.innerHTML=`<option value="all">${esc(lab(ALL,'All categories'))}</option>`+cats.map(c=>`<option value="${esc(c)}"${edCat===c?' selected':''}>${esc(lab(ALL.filter(p=>p.cat===c),CAT_EN[c]||c))}</option>`).join('');
     if(edCat!=='all'&&!cats.includes(edCat))edCat='all';sel.value=edCat}
-  const list=ALL.filter(p=>(edCat==='all'||p.cat===edCat)&&(edFilter==='all'||(edFilter==='todo'&&missingOf(p).length)||(edFilter==='edited'&&p.edit)||(edFilter==='photo'&&(p.photoCheck||!p.image))||(edFilter==='reg'&&!p.registrationNumber)||(edFilter==='price'&&!(p.referencePrice&&p.referencePrice.amount))||(edFilter==='desc'&&!String(p.description||'').trim())||(edFilter==='hidden'&&p.hidden))&&(!q||SP.f([p.brand,...brandTerms(p.brand),p.name,p.size,p.id,CAT_EN[p.cat]],p.brand,p.cat)));
+  const list=ALL.filter(p=>(edCat==='all'||p.cat===edCat)&&(edFilter==='all'||(edFilter==='todo'&&missingOf(p).length)||(edFilter==='edited'&&p.edit)||(edFilter==='photo'&&(p.photoCheck||!p.image))||(edFilter==='reg'&&!p.registrationNumber)||(edFilter==='price'&&!(p.referencePrice&&p.referencePrice.amount))||(edFilter==='desc'&&!String(p.description||'').trim())||(edFilter==='hidden'&&p.hidden))&&(!q||SP.f([p.brand,...brandTerms(p.brand),p.title,p.name,p.size,p.id,CAT_EN[p.cat]],p.brand,p.cat)));
   box.innerHTML=list.length?list.slice(0,200).map(p=>`<button class="ed-item" data-id="${esc(p.id)}" aria-current="${p.id===EDIT_ID}">
     <span class="th">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:''}</span>
-    <span style="min-width:0"><b>${esc(p.brand)} ${esc(p.name)}</b><small>${esc(packTxt(p.size))} · ${esc(CAT_EN[p.cat])}</small>${edFilter==='todo'?`<small class="miss">Missing: ${esc(missingOf(p).join(', '))}</small>`:''}</span>
+    <span style="min-width:0"><b>${esc(fullName(p.brand,p.title))}</b><small>${esc(packTxt(p.size))} · ${esc(CAT_EN[p.cat])}</small>${edFilter==='todo'?`<small class="miss">Missing: ${esc(missingOf(p).join(', '))}</small>`:''}</span>
     ${p.edit?'<span class="tag dark">Edited</span>':!p.image?'<span class="tag warn">No photo</span>':p.photoCheck?'<span class="tag warn">Check photo</span>':''}</button>`).join('')+(list.length>200?`<p class="small muted" style="padding:10px 12px">Showing 200 of ${fmt(list.length)}. Search to narrow the list.</p>`:'')
     :'<p class="empty">No rows found</p>';
   const k=$('#k-ed'); if(k)k.textContent=Object.keys(EDITS).length;
@@ -1944,7 +1974,7 @@ function edList(){
 function edHist(){
   const h=$('#edhist'); if(!h)return;
   const rows=Object.entries(EDITS).sort((a,b)=>String(b[1].updatedAt).localeCompare(String(a[1].updatedAt))).slice(0,10);
-  h.innerHTML=rows.length?rows.map(([id,e])=>{const p=ALL.find(x=>x.id===id);return p?`<li><button data-id="${esc(id)}">${esc(p.brand+' '+p.name+' '+p.size)}</button><span class="small muted"><span data-uid="${esc(e.updatedBy||'')}">a teammate</span> · ${esc(when(e.updatedAt))}</span></li>`:''}).join('')
+  h.innerHTML=rows.length?rows.map(([id,e])=>{const p=ALL.find(x=>x.id===id);return p?`<li><button data-id="${esc(id)}">${esc(fullName(p.brand,p.title)+' '+p.size)}</button><span class="small muted"><span data-uid="${esc(e.updatedBy||'')}">a teammate</span> · ${esc(when(e.updatedAt))}</span></li>`:''}).join('')
     :`<li class="muted">${DB_STATE==='loading'?'Loading…':'No edits yet.'}</li>`;
   fillNames(h);
 }
@@ -1961,10 +1991,10 @@ function pick(id){
       <span class="small muted" id="edimgmsg">${p.photoCheck?esc(p.photoCheck)+'. Upload the right photo for this size.':!p.image?'No photo for this size yet.':p.edit?.imageUrl?'Uploaded photo.':'Survey photo.'}</span></div>
     <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <div><span class="small muted">${esc(CAT_EN[p.cat])} · sheet row ${esc(p.row??'–')} · ID ${esc(p.id)}</span>
-      <h2 class="serif" style="font-size:28px;line-height:1.15;margin-top:2px">${esc(p.brand)} ${esc(p.name)}</h2></div>
+      <h2 class="serif" style="font-size:28px;line-height:1.15;margin-top:2px">${esc(fullName(p.brand,p.title))}</h2></div>
       <div class="g2"><label class="field" for="f-brand"><span>Brand</span><input id="f-brand" value="${esc(p.brand)}"${dis}></label>
       <label class="field" for="f-size"><span>Size</span><input id="f-size" value="${esc(p.size)}"${dis}></label></div>
-      <label class="field" for="f-name"><span>Product name</span><input id="f-name" value="${esc(p.name)}" list="f-names"${dis}><datalist id="f-names">${[...new Set(ALL.filter(x=>x.cat===p.cat&&bkey(x.brand)===bkey(p.brand)).map(x=>x.name.trim()))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><small class="muted" style="display:block;margin-top:3px">ใช้ชื่อเดียวกับสินค้าอีกขนาด เพื่อรวมเป็นการ์ดเดียว</small></label></div></div>
+      <label class="field" for="f-name"><span>Product name</span><input id="f-name" value="${esc(p.name)}" list="f-names"${dis}><datalist id="f-names">${[...new Set(ALL.filter(x=>x.cat===p.cat&&bkey(x.brand)===bkey(p.brand)).map(x=>x.name.trim()))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><small class="muted" style="display:block;margin-top:3px">ใช้ชื่อเดียวกับสินค้าอีกขนาด เพื่อรวมเป็นการ์ดเดียว${p.fdaName?'<br>หน้าเว็บโชว์ชื่อตาม อย. ส่วนช่องนี้ใช้รวมขนาดและค้นหา':''}</small></label></div></div>
     <div class="g2"><label class="field" for="f-cat"><span>Category · หมวดสินค้า</span><select id="f-cat" class="select"${dis}>${D.categories.map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?' selected':''}>${esc(CAT_EN[c.id]||c.id)} · ${esc(c.label)}</option>`).join('')}</select></label>
       <div class="field"><span>New product · สินค้าใหม่</span>
         <label class="checkrow" for="f-new" style="margin:0"><input type="checkbox" id="f-new"${p.launch?' checked':''}${dis}> Mark as a new launch (shows on Trends)</label></div></div>
@@ -2051,7 +2081,7 @@ function drawPacks(){
     const byB={};gs.forEach(g=>(byB[g.brand]=byB[g.brand]||[]).push(g));
     html+=`<section class="pk-cat"><div class="sh"><div><div class="eyebrow">${fmt(all.length)} packs · ${fmt(ph)} with photo · ${fmt(rg)} with FDA no.</div><h2>${esc(CAT_EN[c.id])}</h2></div></div>`+
       Object.entries(byB).sort((a,b)=>a[0].localeCompare(b[0])).map(([b,list])=>`<div class="pk-brand"><h3>${esc(b)}</h3>`+list.map(g=>`<div class="pk-form"><div><b>${esc(g.name)}</b><span class="small muted">${g.rows.length} ${g.rows.length===1?'pack':'packs'}${g.launch?' · New 2026':''}</span></div>
-        <div class="pk-tiles">${g.show.map(r=>{const rp=pubPrice(r),ry=regYear(r.registrationNumber);return`<div class="pk"><button class="pk-b" type="button" data-id="${esc(r.id)}"><span class="im${r.photoCheck?' flag':''}">${r.image?`<img src="${esc(r.image)}" alt="${esc(r.brand+' '+r.name+' '+r.size)}" loading="lazy">`:'<span class="none">No photo for this pack</span>'}</span>
+        <div class="pk-tiles">${g.show.map(r=>{const rp=pubPrice(r),ry=regYear(r.registrationNumber);return`<div class="pk"><button class="pk-b" type="button" data-id="${esc(r.id)}"><span class="im${r.photoCheck?' flag':''}">${r.image?`<img src="${esc(r.image)}" alt="${esc(fullName(r.brand,r.title)+' '+r.size)}" loading="lazy">`:'<span class="none">No photo for this pack</span>'}</span>
           <span class="tx"><b>${esc(sizeLabel(r))}</b><span class="muted">${esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}${rp?' · ฿'+fmt(rp.amount):''}</span><span class="muted num">${r.registrationNumber?esc(r.registrationNumber)+(ry?' · '+ry.slice(0,7):''):'No FDA no.'}</span>${regNote(r)&&!(regEnded(r)&&fdaLink(r))?`<span style="color:var(--amber-fg)">${regNote(r)}</span>`:''}${r.photoCheck?'<span class="muted" style="color:var(--amber-fg)">Photo to check</span>':''}</span></button>${fdaLink(r)}</div>`}).join('')}</div></div>`).join('')+`</div>`).join('')+`</section>`;
   }
   $('#pkbody').innerHTML=html||'<p class="empty">Nothing matches these filters.</p>';
@@ -2062,7 +2092,7 @@ function drawPacks(){
 const PDF_PAGE={catalog:'Catalog',packs:'Pack summary',trends:'Trends',market:'Market overview',board:'Project board',events:'Event survey results',admin:'Admin',audit:'Audit log'};
 const thDate=()=>new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
 const pdfSize=r=>[r.size,...(r.variants||[])].filter(Boolean).join(' · ')||'—';
-const PDF_COLS='<colgroup><col style="width:38mm"><col style="width:16mm"><col style="width:31mm"></colgroup>', PACKWORD=/แพ[็๊่]?[คก]|รีฟิล|refill|ถุงเติม|ซอง/i;
+const PDF_COLS='<colgroup><col style="width:36mm"><col style="width:16mm"><col style="width:35mm"></colgroup>', PACKWORD=/แพ[็๊่]?[คก]|รีฟิล|refill|ถุงเติม|ซอง/i;
 const pdfType=r=>({single:'ชิ้นเดี่ยว',pack:'แพ็ก',refill:'รีฟิล'}[packType(r)]);
 function pdfTop(page){return`<div class="rp-top"><span>Research &amp; Market Information · ${esc(page)}</span><span>ข้อมูล ณ วันที่ ${esc(thDate())}</span></div>`}
 /* forms: [{g, rows}] in the order shown on screen */
@@ -2075,16 +2105,16 @@ function pdfProducts(forms,{title,sub,filters,notes=[]}){
   const secs=cats.map((c,ci)=>{const fs=forms.filter(f=>f.g.cat===c);
     const body=fs.map(({g,rows})=>{n++;const ph=rows.find(r=>r.image&&!r.photoCheck)||rows.find(r=>r.image)||(g.image?g:null);
       return`<tr class="f"><td class="n">${n}</td><td class="rp-ph">${ph?`<img src="${esc(ph.image)}" alt="">`:'<span class="none"></span>'}</td><td class="rp-b">${esc(g.brand)}</td><td>${esc(g.name)}</td>
-        <td class="rp-pk" colspan="3"><table>${PDF_COLS}${rows.map(r=>{const rp=pubPrice(r),sz=pdfSize(r);return`<tr><td>${esc(sz)}${PACKWORD.test(sz)?'':`<span class="rp-m"> · ${pdfType(r)}</span>`}</td><td class="n rp-num">${rp?'฿'+fmt(rp.amount):'<span class="rp-m">—</span>'}</td><td class="rp-num">${r.registrationNumber?esc(r.registrationNumber)+(regNote(r)?` <span class="rp-m" style="white-space:nowrap">(${regNote(r)})</span>`:''):'<span class="rp-m">—</span>'}</td></tr>`}).join('')}</table></td></tr>`}).join('');
+        <td class="rp-pk" colspan="3"><table>${PDF_COLS}${rows.map(r=>{const rp=pubPrice(r),sz=pdfSize(r);return`<tr><td>${esc(sz)}${PACKWORD.test(sz)?'':`<span class="rp-m"> · ${pdfType(r)}</span>`}</td><td class="n rp-num">${rp?'฿'+fmt(rp.amount):'<span class="rp-m">—</span>'}</td><td class="rp-num">${r.registrationNumber?esc(r.registrationNumber)+(regNote(r)?`<br><span class="rp-m">(${regNote(r)})</span>`:''):'<span class="rp-m">—</span>'}</td></tr>`}).join('')}</table></td></tr>`}).join('');
     return`<section><h3 class="rp-h3">${ci+1}. ${esc(CAT[c]||c)} <span>(${esc(CAT_EN[c]||c)})</span></h3><p class="rp-cap">${fs.length} สูตร · ${fs.reduce((a,f)=>a+f.rows.length,0)} ขนาดและแพ็ก</p>
-      <table class="rp"><colgroup><col style="width:8mm"><col style="width:16mm"><col style="width:24mm"><col><col style="width:38mm"><col style="width:16mm"><col style="width:31mm"></colgroup>
+      <table class="rp"><colgroup><col style="width:8mm"><col style="width:16mm"><col style="width:23mm"><col><col style="width:36mm"><col style="width:16mm"><col style="width:35mm"></colgroup>
       <thead><tr><th class="n">ลำดับ</th><th>รูป</th><th>แบรนด์</th><th>สูตร / ชื่อสินค้า</th><th>ขนาด / แพ็ก</th><th class="n">ราคาอ้างอิง</th><th>เลขจดแจ้ง อย.</th></tr></thead><tbody>${body}</tbody></table></section>`}).join('');
   return pdfTop(PDF_PAGE[view()])+`<h1 class="rp-t">${esc(title)}</h1><p class="rp-sub">${esc(sub)}</p>
     <p class="rp-filter">${filters.map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</p>
     ${forms.length?`<div class="rp-kf">${kf.map(([v,l])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join('')}</div>
     <h2 class="rp-h">สรุปตามหมวด</h2><table class="rp"><thead><tr><th class="n">ลำดับ</th><th>หมวดสินค้า</th><th>Category</th><th class="n">สูตร</th><th class="n">ขนาด/แพ็ก</th><th class="n">แบรนด์</th></tr></thead><tbody>${sum}
     <tr class="tot"><td></td><td>รวม</td><td></td><td class="n">${fmt(forms.length)}</td><td class="n">${fmt(packsN)}</td><td class="n">${fmt(brandsN)}</td></tr></tbody></table>
-    <ol class="rp-notes">${['นับเป็นรายสูตร: ขนาดและแพ็กของสูตรเดียวกันอยู่ในแถวเดียวกัน (ใช้เลขจดแจ้ง อย. เดียวกัน)','ราคาอ้างอิงเป็นราคาชิ้นเดี่ยวบนชั้นวาง ไม่รวมราคาแพ็กหรือโปรโมชัน',...notes].map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+    <ol class="rp-notes">${['นับเป็นรายสูตร: ขนาดและแพ็กของสูตรเดียวกันอยู่ในแถวเดียวกัน (ใช้เลขจดแจ้ง อย. เดียวกัน)','ชื่อสินค้าเขียนตามข้อมูลของ อย. ตัวที่ยังไม่มีข้อมูลหรือรอเทียบฉลากใช้ชื่อจากแบบสำรวจ','ราคาอ้างอิงเป็นราคาชิ้นเดี่ยวบนชั้นวาง ไม่รวมราคาแพ็กหรือโปรโมชัน',...notes].map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
     <h2 class="rp-h"${forms.length>10?' style="break-before:page"':''}>รายละเอียดรายหมวด</h2>${secs}`:'<p class="rp-sub">ไม่มีสินค้าตรงกับตัวกรองนี้</p>'}`;
 }
 function pdfReport(){
@@ -2099,7 +2129,7 @@ function pdfReport(){
     return{name:pkOnly==='noreg'?'Packs without FDA no.':pkOnly==='nophoto'?'Packs needing a photo':pkOnly==='ended'?'Packs with an expired FDA no.':'Pack summary',
       html:pdfProducts(forms,{title:pkOnly==='noreg'?'สรุปสินค้าที่ยังไม่มีเลขจดแจ้ง อย.':pkOnly==='nophoto'?'สรุปแพ็กที่ยังไม่มีรูปสินค้า':pkOnly==='ended'?'สรุปสินค้าที่เลขจดแจ้ง อย. หมดอายุหรือถูกยกเลิก':'สรุปขนาดและแพ็กสินค้าทั้งหมด',
         sub:'จากการสำรวจสินค้าบนชั้นวาง กลุ่มผลิตภัณฑ์ดูแลผิวและของใช้ส่วนตัว ปี 2026',filters:[['หมวด',catTh(pkCat)],['แบรนด์',pkBrand||'ทุกแบรนด์'],['แสดง',only]],
-        notes:sib.map(g=>{const has=g.rows.filter(r=>r.registrationNumber),no=g.rows.filter(r=>!r.registrationNumber);return`ไม่นับ ${g.brand} ${g.name} ${no.map(r=>r.size).join(', ')} เพราะสูตรเดียวกันขนาด ${has.map(r=>r.size).join(', ')} มีเลขจดแจ้ง ${has[0].registrationNumber} แล้ว`})})};
+        notes:sib.map(g=>{const has=g.rows.filter(r=>r.registrationNumber),no=g.rows.filter(r=>!r.registrationNumber);return`ไม่นับ ${fullName(g.brand,g.name)} ${no.map(r=>r.size).join(', ')} เพราะสูตรเดียวกันขนาด ${has.map(r=>r.size).join(', ')} มีเลขจดแจ้ง ${has[0].registrationNumber} แล้ว`})})};
   }
   if(v==='catalog'){
     const ci=c=>D.categories.findIndex(x=>x.id===c);
