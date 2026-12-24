@@ -415,8 +415,8 @@ details.box summary{cursor:pointer}
 .pk-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .pk{border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;min-width:0}
 .pk-b{border:0;border-radius:inherit;background:none;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;flex:1 0 auto;width:100%;min-width:0}
-.endl{color:var(--amber-fg);text-underline-offset:2px}
-.pk .endl{padding:3px 9px 10px;margin-top:-6px;font-size:11.5px;line-height:1.45}
+.fdal{color:var(--muted);text-underline-offset:2px}.fdal:hover{color:var(--olive)}.fdal.end{color:var(--amber-fg)}
+.pk .fdal{padding:3px 9px 10px;margin-top:-6px;font-size:11.5px;line-height:1.45}
 .pk:hover{border-color:var(--line-2)}
 .pk .im{position:relative;height:104px;border-bottom:1px solid var(--line);background:#fff;border-radius:10px 10px 0 0}
 .pk .im img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
@@ -853,8 +853,9 @@ const REG_NOTE={expired:'สิ้นอายุแล้ว',unverified:'ร�
 /* the number exists but is no longer in force: the FDA record (D.fda) says expired, void or cancelled, or the row was marked expired */
 const regEnded=r=>{const n=String(r.registrationNumber||'').trim();if(!n)return'';const s=((D.fda||{})[n]||{}).status||'';if(s){const m=s.match(/^(สิ้นอายุ|สิ้นสภาพ|ยกเลิก)/);return m?m[0]+'แล้ว':''}return r.regStatus==='expired'?REG_NOTE.expired:''};
 const regNote=r=>r.registrationNumber&&(regEnded(r)||REG_NOTE[r.regStatus])||'';
-/* a number that has ended links to its own page on the FDA site, for everyone; other FDA links stay on the Admin page */
-const endLink=(r,l)=>{const n=String(r.registrationNumber||'').trim(),u=regEnded(r)&&safeUrl(((D.fda||{})[n]||{}).url);return u?`<a class="endl" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(`${regNote(r)} ${n} ดูที่เว็บ อย.`)}">${l||esc(regNote(r))+' · ดูที่เว็บ อย.'} ↗</a>`:''};
+/* every number links to its own page on the FDA site. A cosmetics number typed by the team that we have not looked up yet gets the same address the FDA uses; an incomplete one gets no link. */
+const fdaUrl=n=>safeUrl(((D.fda||{})[n]||{}).url)||(/^\d\d-\d-(\d{7}|\d{10})$/.test(n)?`https://cosmetica.fda.moph.go.th/CMT_SEARCH_FRONT_NEW/DetailNotify?regnos=${n.replace(/\D/g,'')}&checkpage=2`:'');
+const fdaLink=(r,l)=>{const n=String(r.registrationNumber||'').trim(),u=n&&fdaUrl(n),e=regEnded(r),t=l||(e?e+' · ':'')+'ดูที่เว็บ อย.';return u?`<a class="fdal${e?' end':''}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(`${t} ${n}`)}">${esc(t)} ↗</a>`:''};
 function packType(p){const t=[p.name,p.size,...(p.variants||[]),p.note||'',p.status||''].join(' ');if(/ถุงเติม|refill|รีฟิล/i.test(t))return'refill';if((p.variants||[]).length||/\dx|x\s?\d|แพ[็๊่]?[คก]|pack/i.test(p.size))return'pack';return'single'}
 
 let D, CAT={};
@@ -1050,7 +1051,7 @@ function fdaBox(rows,focus){
     const bad=rs.some(r=>(f.mismatch||[]).includes(r.id)),wait=bad||rs.some(r=>r.regStatus==='unverified');
     return`<details class="fda"${i?'':' open'}><summary><b>ข้อมูลจาก อย.</b><span class="num">${esc(n)}</span>${list.length>1?`<span class="muted">${esc([...new Set(rs.map(r=>packTxt(r.size)))].join(' · '))}</span>`:''}${wait?`<span class="tag warn">${bad?'ชื่อไม่ตรงกับสินค้า · ':''}รอเทียบฉลาก</span>`:''}</summary>
       <dl>${FDA_ROWS.filter(([k])=>f[k]).map(([k,l])=>`<dt>${esc(!cos&&FDA_OTHER[k]||l)}</dt><dd>${cell(k,f[k])}</dd>`).join('')}</dl>
-      <p class="fn">ตรวจเมื่อ ${esc(f.checked||D.fdaChecked||'')}${(x=>x?' · '+x:'')(endLink(rs[0],'ดูข้อมูลเต็มที่เว็บ อย.')||link(f.url,'ดูข้อมูลเต็มที่เว็บ อย.'))}</p></details>`}).join('');
+      <p class="fn">ตรวจเมื่อ ${esc(f.checked||D.fdaChecked||'')}${(x=>x?' · '+x:'')(fdaLink(rs[0],'ดูข้อมูลเต็มที่เว็บ อย.'))}</p></details>`}).join('');
 }
 function detail(keyOrId){
   let g=GROUPS.find(x=>x.key===keyOrId), focus=null;
@@ -1074,7 +1075,7 @@ function detail(keyOrId){
       ${g.rows.map(r=>{const rp=pubPrice(r);return`<tr class="${r.id===focus?'hl':''}"><td><b>${esc(packTxt(r.size))}</b>${r.edit?`<div class="small muted">edited by <span data-uid="${esc(r.edit.updatedBy||'')}">a teammate</span></div>`:''}</td>
         <td>${r.variants?.length?esc(r.variants.map(packTxt).join(', ')):esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}</td>
         <td class="r">${rp?`฿${fmt(rp.amount)}${link(rp.source,'store page')?`<div class="small">${link(rp.source,'store page')}</div>`:''}`:'<span class="muted">—</span>'}</td>
-        <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}${regNote(r)?`<div class="small" style="color:var(--amber-fg)">${endLink(r)||regNote(r)}</div>`:''}`:'<span class="muted">—</span>'}</td>
+        <td>${r.registrationNumber?`<span class="num">${esc(r.registrationNumber)}</span>${r.regInferred?'<div class="small muted">same formula, from another size</div>':''}${regYear(r.registrationNumber)?`<div class="small muted">notified ${regYear(r.registrationNumber)}</div>`:''}${regNote(r)&&!(regEnded(r)&&fdaLink(r))?`<div class="small" style="color:var(--amber-fg)">${regNote(r)}</div>`:''}${fdaLink(r)?`<div class="small">${fdaLink(r)}</div>`:''}`:'<span class="muted">—</span>'}</td>
         ${CAN.edit?`<td><button class="btn sm ghost" data-edit="${esc(r.id)}">Edit</button></td>`:''}</tr>`}).join('')}
       </tbody></table></div>
       ${notes.length?`<p class="small muted" style="margin:12px 0 0">Survey notes: ${notes.map(esc).join(' · ')}</p>`:''}
@@ -2051,7 +2052,7 @@ function drawPacks(){
     html+=`<section class="pk-cat"><div class="sh"><div><div class="eyebrow">${fmt(all.length)} packs · ${fmt(ph)} with photo · ${fmt(rg)} with FDA no.</div><h2>${esc(CAT_EN[c.id])}</h2></div></div>`+
       Object.entries(byB).sort((a,b)=>a[0].localeCompare(b[0])).map(([b,list])=>`<div class="pk-brand"><h3>${esc(b)}</h3>`+list.map(g=>`<div class="pk-form"><div><b>${esc(g.name)}</b><span class="small muted">${g.rows.length} ${g.rows.length===1?'pack':'packs'}${g.launch?' · New 2026':''}</span></div>
         <div class="pk-tiles">${g.show.map(r=>{const rp=pubPrice(r),ry=regYear(r.registrationNumber);return`<div class="pk"><button class="pk-b" type="button" data-id="${esc(r.id)}"><span class="im${r.photoCheck?' flag':''}">${r.image?`<img src="${esc(r.image)}" alt="${esc(r.brand+' '+r.name+' '+r.size)}" loading="lazy">`:'<span class="none">No photo for this pack</span>'}</span>
-          <span class="tx"><b>${esc(sizeLabel(r))}</b><span class="muted">${esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}${rp?' · ฿'+fmt(rp.amount):''}</span><span class="muted num">${r.registrationNumber?esc(r.registrationNumber)+(ry?' · '+ry.slice(0,7):''):'No FDA no.'}</span>${regNote(r)&&!endLink(r)?`<span style="color:var(--amber-fg)">${regNote(r)}</span>`:''}${r.photoCheck?'<span class="muted" style="color:var(--amber-fg)">Photo to check</span>':''}</span></button>${endLink(r)}</div>`}).join('')}</div></div>`).join('')+`</div>`).join('')+`</section>`;
+          <span class="tx"><b>${esc(sizeLabel(r))}</b><span class="muted">${esc({single:'Single item',pack:'Pack',refill:'Refill'}[packType(r)])}${rp?' · ฿'+fmt(rp.amount):''}</span><span class="muted num">${r.registrationNumber?esc(r.registrationNumber)+(ry?' · '+ry.slice(0,7):''):'No FDA no.'}</span>${regNote(r)&&!(regEnded(r)&&fdaLink(r))?`<span style="color:var(--amber-fg)">${regNote(r)}</span>`:''}${r.photoCheck?'<span class="muted" style="color:var(--amber-fg)">Photo to check</span>':''}</span></button>${fdaLink(r)}</div>`}).join('')}</div></div>`).join('')+`</div>`).join('')+`</section>`;
   }
   $('#pkbody').innerHTML=html||'<p class="empty">Nothing matches these filters.</p>';
 }
