@@ -1775,10 +1775,11 @@ function insightFrom(sheets,file){
       const a=parseInt(r[S.age],10), age=a>=5&&a<=110?a:0, pv=provOf(r[S.pv]);if(r[S.pv]&&!pv)badProv++;
       const prod=[];
       cols.forEach(([i,h])=>{const v=r[i];if(!v)return;
-        if(h==='อาหารเสริม'){const c=/แคลเซียม|calcium/i.test(v),z=/ซิงค์|ซิงก์|zinc/i.test(v),d=/วิตามิน\s*ซี|vit\w*\s*\.?\s*c\b/i.test(v);
-          if(c)prod.push(ix('pc','แคลเซียม'),-1);if(z)prod.push(ix('pc','วิตามินซี+ซิงค์'),-1);else if(d)prod.push(ix('pc','วิตามินซี'),-1);if(c||z||d)return}
-        (PRIV.test(v)||v.length>40?['']:v.split('+')).forEach(b=>{b=b.trim().replace(/\s+/g,' ');prod.push(ix('pc',h),b?ix('br',b):-1)})});
-      const fm=S.fm>=0&&r[S.fm]&&!PRIV.test(r[S.fm])?r[S.fm].split('+').map(x=>x.trim()).filter(Boolean).map(x=>ix('fm',x)):[], mo=S.mo>=0?parseInt(r[S.mo],10)||0:0;
+        if(h==='อาหารเสริม'){const got=new Set(); /* a comma separates products, a plus sign is part of the name: วิตามินซี+ซิงค์ */
+          v.split(',').forEach(t=>{const z=/ซิงค์|ซิงก์|zinc/i.test(t);if(/แคลเซียม|calcium/i.test(t))got.add('แคลเซียม');if(z)got.add('วิตามินซี+ซิงค์');else if(/วิตามิน\s*ซี|vit\w*\s*\.?\s*c\b/i.test(t))got.add('วิตามินซี')});
+          got.forEach(t=>prod.push(ix('pc',t),-1));if(got.size)return}
+        (PRIV.test(v)||v.length>40?['']:v.split(/[+,]/).filter((b,i)=>!i||b.trim())).forEach(b=>{b=b.trim().replace(/\s+/g,' ');prod.push(ix('pc',h),b?ix('br',b):-1)})});
+      const fm=S.fm>=0&&r[S.fm]&&!PRIV.test(r[S.fm])?r[S.fm].split(/[+,]/).map(x=>x.trim()).filter(Boolean).map(x=>ix('fm',x)):[], mo=S.mo>=0?parseInt(r[S.mo],10)||0:0;
       rows.push([ix('ev',picked.length>1?`${ev} (${S.name.replace(/^Y\./,'')})`:ev),SEX_OF(r[S.sex]),age?ageBand(age):-1,GEN_OF(r[S.gen],age),pv?ix('pv',pv):-1,prod,fm,mo])})});
   if(!rows.length)throw new Error('empty');
   return{rec:{v:1,at:new Date().toISOString(),src:String(file||'').slice(0,80),left,...D,rows},skipped:[...skipped],badProv,sheets:picked.map(s=>s.name)};
@@ -1803,7 +1804,7 @@ const insCanLoad=()=>ROLE==='admin'||!SB&&CAN.edit;
 function insUp(){if(!insCanLoad())return'';const n=INS_NEW;
   return`<section class="insup" id="insup"><div class="box"><h3>${INS?'Update from the survey Excel · อัปเดตข้อมูล':'Choose the survey Excel · เลือกไฟล์ Excel ผลสำรวจ'}</h3>
    <p class="small muted" style="margin:0">เลือกไฟล์ฐานข้อมูลลูกค้า (.xlsx) เว็บจะอ่านไฟล์ในเครื่องนี้ แล้วเก็บเฉพาะ เพศ ช่วงอายุ Gen จังหวัด งานที่เก็บ และสินค้าที่ใช้ ส่วนชื่อ เบอร์โทร ที่อยู่ และอีเมลจะไม่ถูกส่งออกจากเครื่อง</p>
-   <label class="btn${INS||n?' ghost':''}" style="align-self:flex-start;margin-top:4px">Choose Excel file<input type="file" id="insfile" accept=".xlsx" class="vh"></label><div id="insmsg" class="small" aria-live="polite">${n?`<p style="margin:4px 0"><b>${fmt(n.rec.rows.length)} คน</b> จาก ${n.rec.ev.length} งาน · ${n.rec.pc.length} สินค้า · ${n.rec.pv.length} จังหวัด (ชีต ${esc(n.sheets.join(', '))})</p>
+   <label class="btn${INS||n?' ghost':''}" style="align-self:flex-start;margin-top:4px">Choose Excel file<input type="file" id="insfile" accept=".xlsx" class="vh"></label><div id="insmsg" class="small" aria-live="polite">${n?`<p style="margin:4px 0">${n.rec.left.consent?`ในไฟล์มี ${fmt(n.rec.rows.length+n.rec.left.consent)} คน ใช้ได้ `:''}<b>${fmt(n.rec.rows.length)} คน</b> จาก ${n.rec.ev.length} งาน · ${n.rec.pc.length} สินค้า · ${n.rec.pv.length} จังหวัด (ชีต ${esc(n.sheets.join(', '))})</p>
     <p class="muted" style="margin:4px 0">${n.rec.left.consent?`ไม่นับ ${fmt(n.rec.left.consent)} คนที่ตอบไม่ยินยอม PDPA · `:''}สินค้าที่อ่านได้: ${n.rec.pc.map(esc).join(', ')}${n.skipped.length?` · คอลัมน์ที่ไม่ได้เก็บ: ${n.skipped.map(esc).join(', ')}`:''}${n.badProv?` · อ่านชื่อจังหวัดไม่ออก ${fmt(n.badProv)} คน`:''}</p>
     <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="inssave">Save ${fmt(n.rec.rows.length)} people</button><button type="button" class="btn ghost" id="insno">Cancel</button></div>`:''}</div></div></section>`}
 function insUpWire(){const inp=$('#insfile');if(!inp)return;const say=t=>{$('#insmsg').textContent=t};
@@ -1862,7 +1863,7 @@ function insDraw(first){
   const miss=k=>f[k].length?P.filter(p=>inHit(p,f,k)&&!IN_K[k](p,f).some(Boolean)).length:0, noAge=miss('age'), noSex=miss('sex'), noPv=miss('pv');
   const gaps=[[noAge,'age'],[noSex,'gender'],[noPv,'province']].filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person fits':'people fit'} the rest but ${m===1?'has':'have'} no ${l} on record`);
   const top=k=>byN(tally(G,p=>IN_K[k](p,f)))[0];
-  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(n)}</b> <span>${n===1?'person':'people'}${any?` of ${fmt(P.length)} (${pct(n,P.length)})`:''}</span></p>
+  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(n)}</b> <span>${n===1?'person':'people'}${any?` of ${fmt(P.length)} (${pct(n,P.length)})`:''}</span></p>${!any&&INS.left&&INS.left.consent?`<p class="small muted">The file has ${fmt(P.length+INS.left.consent)} people. ${fmt(INS.left.consent)} of them did not consent (PDPA) and are not counted here.</p>`:''}
    ${n&&n<30?`<p class="inwarn">${n<10?'Too few people to read percentages. Use these as single answers.':'A small group. Read the percentages as hints, not as proof.'}</p>`:''}${gaps.length?`<p class="small muted" style="margin:6px 0 0">${gaps.join('; ')}.</p>`:''}`;
   crowdDraw(P.map(p=>inHit(p,f)),first);
   const B=$('#inbody');
