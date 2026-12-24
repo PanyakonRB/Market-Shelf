@@ -728,15 +728,16 @@ html:not(.staff) nav.tabs a[href="#admin"],html:not(.staff) nav.tabs a[href="#au
 .hlpend li .links a{font-size:12px;margin-right:8px}
 /* ---------- soap bubbles, line drawings and phone polish (Dec 2026) ----------
    Drawings and charts work without motion; every animation below sits behind prefers-reduced-motion. */
-.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pill .ico{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
-.sart{position:absolute;top:16px;right:16px;width:44px;height:44px;fill:rgba(255,255,255,.5);stroke:var(--tfg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.78;pointer-events:none;overflow:visible}
-.sart.c24{stroke-width:1.05}.sart .nf{fill:none}
-html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,255,255,.1)}
-@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--shine:.3}html:not([data-theme="light"]) .sart{fill:rgba(255,255,255,.1)}}
-@media (min-width:761px) and (max-width:1000px){[data-design="bento"] .stats{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}[data-design="bento"] .stat{padding:18px}[data-design="bento"] .stat b{font-size:31px}.sart{width:36px;height:36px}}
-.sart *{transform-box:fill-box;transform-origin:center}
-.sart .a-spin{transform-box:view-box;transform-origin:24px 24px}
+.icn{width:20px;height:20px;flex:none}
+.ico{width:30px;height:30px;flex:none;object-fit:contain}
+.pill:has(.ico){display:inline-flex;align-items:center;gap:6px}.pill .ico{width:28px;height:28px;margin:-6px 0 -6px -6px}
+/* the tile's icon is a deeper shade of the tile itself */
+.sart{position:absolute;top:16px;right:16px;width:40px;height:40px;color:var(--ti,var(--olive));pointer-events:none}
+.sart.pk1{top:12px;right:14px;width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(40,32,90,.18))}
+.stats .stat:nth-child(4n+1),.catpad>*{--ti:#5b5bd6}.stats .stat:nth-child(4n+2){--ti:#e06c2b}.stats .stat:nth-child(4n+3){--ti:#1a9d68}.stats .stat:nth-child(4n){--ti:#cf8a00}
+html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .stats .stat:nth-child(4n+1){--ti:#a9a9ff}html[data-theme="dark"] .stats .stat:nth-child(4n+2){--ti:#ff9f6b}html[data-theme="dark"] .stats .stat:nth-child(4n+3){--ti:#6fd6a5}html[data-theme="dark"] .stats .stat:nth-child(4n){--ti:#f0c24f}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--shine:.3}html:not([data-theme="light"]) .stats .stat:nth-child(4n+1){--ti:#a9a9ff}html:not([data-theme="light"]) .stats .stat:nth-child(4n+2){--ti:#ff9f6b}html:not([data-theme="light"]) .stats .stat:nth-child(4n+3){--ti:#6fd6a5}html:not([data-theme="light"]) .stats .stat:nth-child(4n){--ti:#f0c24f}}
+@media (min-width:761px) and (max-width:1000px){[data-design="bento"] .stats{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}[data-design="bento"] .stat{padding:18px}[data-design="bento"] .stat b{font-size:31px}.sart{width:34px;height:34px}.sart.pk1{width:46px;height:46px}}
 .ring{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .ring svg{width:46px;height:46px;transform:rotate(-90deg);flex:none}
 .ring circle{fill:none;stroke-width:4}.ring .t{stroke:var(--line)}
@@ -744,11 +745,11 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
 .ring b{display:block;color:var(--fg);font:800 15px/1.15 var(--bdisp,inherit);font-variant-numeric:tabular-nums}
 .rings{display:flex;flex-wrap:wrap;gap:8px 18px}
 .catn{display:flex;align-items:center;gap:10px}
-.catn .ico{width:38px;height:38px;padding:8px;border-radius:13px;background:var(--sage-soft);color:var(--olive)}
+.catn .ico{width:52px;height:52px;filter:drop-shadow(0 5px 6px rgba(40,32,90,.18))}
 .catpad,.hpage,#fmore,.addtog,.bmore,.amore,.acct{display:none}
 .acctm{display:contents}
 .seg [aria-pressed="true"] .muted{color:inherit;opacity:.8}
-.lockb{position:relative;width:148px;height:148px;margin:34px auto 0;display:grid;place-items:center;color:var(--olive)}.lockb .ico{position:relative;width:52px;height:52px;stroke-width:1.3}
+.lockb{position:relative;width:148px;height:148px;margin:34px auto 0;display:grid;place-items:center;color:var(--olive)}.lockb .icn{position:relative;width:60px;height:60px}
 .lockb::before,.lockb::after{content:"";position:absolute;border-radius:50%;background:color-mix(in srgb,var(--surface) 50%,transparent);box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--olive) 40%,transparent),inset 4px 3px 9px var(--t2),inset -4px -4px 9px var(--t1)}
 .lockb::before{width:34px;height:34px;right:-24px;top:6px}.lockb::after{width:18px;height:18px;right:-32px;top:52px}
 .stack i:first-child{border-radius:4px 0 0 4px}.stack i:last-child{border-radius:0 4px 4px 0}
@@ -768,11 +769,11 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
 .bbl{position:absolute;inset:0;border-radius:50%;font-size:14px}
 .bb[aria-pressed="true"] .bbl{box-shadow:inset 0 0 0 2.5px var(--olive),inset .5em .4em 1.6em var(--t2),inset -.5em -.5em 1.6em var(--t1),0 18px 40px -22px var(--olive)}
 .bbt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;text-align:center;pointer-events:none}
-.bbt .ico{width:1.5em;height:1.5em;color:var(--olive);margin-bottom:3px}
+.bbt .ico{width:4.1em;height:4.1em;margin:-.5em 0 .3em;filter:drop-shadow(0 .4em .45em rgba(40,32,90,.22))}
 .bbt b{font:800 1.6em/1.05 var(--bdisp,inherit);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .bbt span{font-size:.86em;font-weight:600}
 .bb.sm .bbt{inset:100% auto auto 50%;transform:translateX(-50%);width:max-content;padding-top:4px}.bb.sm .bbt .ico{display:none}
-.bb.sm .bbl .ico{position:absolute;inset:0;margin:auto;width:46%;height:46%;color:var(--olive)}.bb:not(.sm) .bbl .ico{display:none}
+.bb.sm .bbl .ico{position:absolute;inset:0;margin:auto;width:66%;height:66%}.bb:not(.sm) .bbl .ico{display:none}
 .box.sel{box-shadow:0 0 0 2px var(--olive)!important}
 /* launches by month: one product photo per launch, stacked above its month */
 .mch{padding-bottom:12px!important;margin-bottom:14px}
@@ -801,25 +802,10 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  .mcol:not(:disabled):hover>b{color:var(--olive)}
 }
 @media (prefers-reduced-motion:no-preference){
- .play .a-draw{stroke-dasharray:1;animation:aDraw .9s cubic-bezier(.4,0,.2,1) var(--d,.35s) both}
- .play .a-pop{animation:aPop .6s cubic-bezier(.3,1.6,.5,1) var(--d,.35s) both}
- .play .a-grow{transform-origin:50% 100%;animation:aGrow .7s cubic-bezier(.2,.8,.2,1) var(--d,.35s) both}
- .play .a-spin{animation:aSpin 1.4s cubic-bezier(.5,0,.2,1) var(--d,.3s) both}
- .play .a-spin2{animation:aSpin 1.5s cubic-bezier(.5,0,.2,1) var(--d,.3s) both}
- .play .a-sway{animation:aSway 1.1s ease-in-out var(--d,.3s)}
- .play .a-lid{animation:aLid 1.2s cubic-bezier(.3,1.2,.5,1) var(--d,.3s)}
- .play .a-look{animation:aLook 1.6s ease-in-out var(--d,.3s)}
- .play .a-write{animation:aWrite 1.4s ease-in-out var(--d,.3s)}
- .play .a-blink{animation:aBlink .7s steps(2,end) var(--d,.4s) 2}
+ .play .sart{animation:aHop .7s cubic-bezier(.3,1.4,.5,1) .25s both}
+ @keyframes aHop{0%{transform:scale(.6) rotate(-10deg)}45%{transform:scale(1.1) rotate(5deg)}}
  @keyframes aDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
  @keyframes aPop{from{transform:scale(0)}}
- @keyframes aGrow{from{transform:scaleY(.05)}}
- @keyframes aSpin{from{transform:rotate(-360deg)}}
- @keyframes aSway{25%{transform:rotate(-10deg)}60%{transform:rotate(8deg)}85%{transform:rotate(-3deg)}}
- @keyframes aLid{35%,60%{transform:translateY(-6px) rotate(-5deg)}}
- @keyframes aLook{20%,40%{transform:translateX(-5px)}60%,80%{transform:translateX(5px)}}
- @keyframes aWrite{20%{transform:translate(3px,1px) rotate(4deg)}40%{transform:translate(6px,0) rotate(-3deg)}60%{transform:translate(10px,1px) rotate(4deg)}80%{transform:translate(5px,0) rotate(-2deg)}}
- @keyframes aBlink{50%{opacity:.15}}
  .ring .v{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1) .15s}
  html.mo-on #app .ring:not(.in) .v{stroke-dasharray:0 100}
  .stack i{transform-origin:left center;transition:transform .8s cubic-bezier(.2,.7,.2,1) .2s}
@@ -839,7 +825,7 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  @keyframes bbIn{from{opacity:0}}
  .loadb i{animation:lbob 1.1s ease-in-out infinite alternate}.loadb i:nth-child(2){animation-delay:.18s}.loadb i:nth-child(3){animation-delay:.36s}
  @keyframes lbob{to{transform:translateY(-14px)}}
- .lockb{animation:lbob 2.6s ease-in-out infinite alternate}.lockb .a-lid{transform-box:fill-box;transform-origin:100% 100%;animation:aShk 2.6s ease 1s 2}@keyframes aShk{8%{transform:translateY(-1.5px) rotate(7deg)}16%,100%{transform:none}}
+ .lockb{animation:lbob 2.6s ease-in-out infinite alternate}.lockb .icn{animation:aShk 2.6s ease 1s 2}@keyframes aShk{4%{transform:rotate(-7deg)}9%{transform:rotate(6deg)}14%{transform:rotate(-3deg)}18%,100%{transform:none}}
  .toast:not([hidden]){animation:tIn .34s cubic-bezier(.2,1.2,.4,1)}@keyframes tIn{from{opacity:0;transform:translate(-50%,18px)}}
  .toast svg path{stroke-dasharray:1;animation:aDraw .5s .15s both}
  .ba s:has(i){text-decoration:none}
@@ -880,7 +866,6 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  html[data-design] header nav.tabs>.ind{border-radius:20px!important}
  html[data-design] header nav.tabs a svg{width:23px;height:23px;overflow:visible}
  nav.tabs .lg{display:none}
- nav.tabs svg *{transform-box:fill-box;transform-origin:center}
  body{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
  .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:max-content}
  /* page top */
@@ -892,8 +877,8 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  [data-design="bento"] .stat{min-height:98px;padding:14px;border-radius:22px;gap:12px}
  [data-design="bento"] .stat b{font-size:clamp(24px,7.4vw,30px)}
  .stat{min-width:0}.stat>span{font-size:12px;line-height:1.3}
- .sart{width:34px;height:34px;top:12px;right:12px}
- .phead .stats:has(>.stat:nth-child(3):last-child) .sart{width:28px;height:28px}
+ .sart{width:30px;height:30px;top:12px;right:12px}.sart.pk1{width:40px;height:40px;top:9px;right:9px}
+ .phead .stats:has(>.stat:nth-child(3):last-child) .sart{width:24px;height:24px}
  section+section{margin-top:34px}
  /* rows that swipe sideways */
  .swipe,#lsum{display:flex!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none;gap:10px;margin-inline:-16px!important;padding:3px 16px 14px;scroll-padding-inline:16px}
@@ -922,7 +907,7 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  .catpad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px;margin-top:20px}
  .catpad button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;line-height:1.2;font-weight:600;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
  .catpad .ci{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:var(--tfg)}
- .catpad .ico{width:28px;height:28px;stroke-width:1.6}
+ .catpad .ico{width:42px;height:42px;filter:drop-shadow(0 4px 4px rgba(40,32,90,.18))}
  .catpad button:nth-child(4n+1) .ci{background:var(--t1)}.catpad button:nth-child(4n+2) .ci{background:var(--t2)}.catpad button:nth-child(4n+3) .ci{background:var(--t3)}.catpad button:nth-child(4n) .ci{background:var(--t4)}
  .stage{margin-top:22px;padding-bottom:18px}.stage-cap{margin-top:10px;font-size:16px}
  #catalog-top{scroll-margin-top:56px}
@@ -981,7 +966,7 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  .pk-tiles{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 10px;scroll-padding-inline:16px}
  .pk-tiles::-webkit-scrollbar{display:none}.pk{flex:0 0 148px;scroll-snap-align:start;border:0;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.pk .im{border-radius:18px 18px 0 0;height:116px}
  #pkb{width:100%;height:42px;border-radius:14px}
- .rings{width:100%}.catn .ico{width:42px;height:42px}
+ .rings{width:100%}
  /* product window: a sheet from the bottom edge, swipe down to close */
  dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:calc(100% - 44px - env(safe-area-inset-top,0px));border-radius:28px 28px 0 0;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
  dialog::before{content:"";display:block;position:sticky;top:8px;z-index:4;width:42px;height:5px;margin:8px auto -13px;border-radius:9px;background:rgba(100,100,115,.4)}
@@ -1000,14 +985,34 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
  nav.tabs a svg{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}nav.tabs a[aria-current="page"] svg{transform:translateY(-1px) scale(1.06)}
  nav.tabs a:active svg{transform:scale(.82)}
  .acctm.open{transform-origin:100% 0;animation:aPop .28s cubic-bezier(.2,1.1,.4,1)}
- nav.tabs a[aria-current="page"] .a-draw{stroke-dasharray:1;animation:aDraw .7s cubic-bezier(.4,0,.2,1) .08s both}
- nav.tabs a[aria-current="page"] .a-pop{animation:aPop .45s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
- nav.tabs a[aria-current="page"] .a-grow{transform-origin:50% 100%;animation:aGrow .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
- nav.tabs a[aria-current="page"] .a-drop{transform-origin:50% 0;animation:aGrow .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
- nav.tabs a[aria-current="page"] .a-sway{animation:aSway .8s ease-in-out}
+ nav.tabs a[aria-current="page"] svg{animation:dockHop .5s cubic-bezier(.3,1.4,.5,1)}@keyframes dockHop{40%{transform:translateY(-5px) scale(1.12)}}
 }
 .pk-brand{content-visibility:auto;contain-intrinsic-size:auto 460px}
 @media screen and (max-width:760px){.pk-brand{margin-inline:-16px;padding-inline:16px;contain-intrinsic-size:auto 560px}}
+/* ---------- target insights ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+label.btn:focus-within{outline:2px solid var(--olive);outline-offset:2px}
+.insh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.insh h2{margin:0;font-size:20px}
+.insc{display:flex;flex-wrap:wrap;gap:10px 28px}.insf fieldset{border:0;margin:0;padding:0;min-width:0}.insf legend,.inss label>span:first-child{padding:0;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.insf .pill .num{opacity:.6;font-weight:500;margin-left:3px}.insf .pill:disabled{opacity:.38;cursor:default}
+.inss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px;align-items:start}.inss label{display:flex;flex-direction:column;min-width:0}.inss .select{width:100%;height:40px}
+.inon{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.inon .pill{white-space:normal;text-align:left}
+.insr{margin-top:14px!important}.insr .crowdbox{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 32px;align-items:center;padding:20px 26px}
+.crowd{height:236px}.crowd canvas{display:block;width:100%;height:100%}
+.crowdt p{margin:0}.crowdt .inq{font-weight:600;font-size:15px;color:var(--olive)}.crowdt .inn{margin-top:4px;font-size:15px;color:var(--muted)}
+.inn b{display:block;font:800 clamp(52px,7vw,84px)/1 var(--bdisp,inherit);letter-spacing:-.045em;color:var(--fg);margin-bottom:6px}
+.crowdt .inwarn{margin-top:12px;padding:8px 12px;border-radius:12px;background:var(--amber-bg);font-size:13px}
+.innote .linkbtn{white-space:nowrap}#inbody>section{margin-top:40px}
+.cbars.pc li{grid-template-columns:minmax(70px,38%) 1fr 76px}.cbars.pc b .muted{display:inline-block;min-width:32px;font-weight:400;overflow:visible}
+.indh{display:flex;align-items:center;gap:12px}.indh .ico{width:52px;height:52px;filter:drop-shadow(0 5px 6px rgba(40,32,90,.18))}.indh>span{display:flex;flex-direction:column}.indh .small{font-weight:400}
+.inshelf{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.inshelf p{margin:4px 0 10px}
+.inpk{display:flex;gap:8px;margin-bottom:12px}.inpk span{position:relative;width:64px;height:64px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}.inpk img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain}
+.lockbtns{display:inline-flex;gap:8px;margin-left:6px;vertical-align:middle}
+@media (max-width:1000px){.inss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){#inbody>section{margin-top:30px}.seg[role="tablist"] .lg{display:none}.insr .crowdbox{grid-template-columns:minmax(0,1fr);padding:16px 18px 20px}.crowd{height:190px}
+ .insf .insc{flex-direction:column}.insf .insc .pills{flex-wrap:wrap}.lockbtns{display:flex;margin:8px 0 0}
+ .t-in td:nth-child(4){grid-column:1/-1}.t-in td.r{text-align:left}}
+#pdfout .insf,#pdfout .crowd,#pdfout .insup,#pdfout .lockhere,#pdfout .linkbtn,#pdfout .ponly2,#pdfout .inpk{display:none!important}#pdfout .crowdbox{display:block!important}#pdfout .inn b{font-size:30px}
 #pdfout .sart,#pdfout .mch,#pdfout .bub,#pdfout .ppl,#pdfout .rings,#pdfout .addtog,#pdfout .bmore,#pdfout .spk i{display:none!important}
 .ponly{display:none}#pdfout .ponly{display:inline}
 #pdfout .pk-brand{content-visibility:visible}
@@ -1080,12 +1085,12 @@ html[data-theme="dark"]{--shine:.3}html[data-theme="dark"] .sart{fill:rgba(255,2
       <span class="hpage" id="hpage" aria-hidden="true"></span>
     </a>
     <nav class="tabs" aria-label="Main">
-      <a href="#trends"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="a-draw" pathLength="1" d="M3 17l6-6 4 4 8-8"/><path class="a-pop" style="--d:.45s" d="M15 7h6v6"/></svg>Trends</a>
-      <a href="#catalog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="a-pop" x="3" y="3" width="7" height="7" rx="1.5"/><rect class="a-pop" style="--d:.07s" x="14" y="3" width="7" height="7" rx="1.5"/><rect class="a-pop" style="--d:.21s" x="3" y="14" width="7" height="7" rx="1.5"/><rect class="a-pop" style="--d:.14s" x="14" y="14" width="7" height="7" rx="1.5"/></svg>Catalog</a>
-      <a href="#market"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="a-grow" d="M4 20V10"/><path class="a-grow" style="--d:.08s" d="M10 20V4"/><path class="a-grow" style="--d:.16s" d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Market<span class="lg"> overview</span></span></a>
-      <a href="#board"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="a-drop" x="3" y="4" width="5" height="16" rx="1.5"/><rect class="a-drop" style="--d:.08s" x="10" y="4" width="5" height="10" rx="1.5"/><rect class="a-drop" style="--d:.16s" x="17" y="4" width="4" height="13" rx="1.5"/></svg>Board</a>
-      <a href="#admin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path class="a-sway" d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Admin</a>
-      <a href="#audit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="a-draw" pathLength="1" d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Audit<span class="lg"> log</span></span></a>
+      <a href="#trends"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 12C2 7.29 2 4.93 3.46 3.46C4.93 2 7.29 2 12 2C16.71 2 19.07 2 20.54 3.46C22 4.93 22 7.29 22 12C22 16.71 22 19.07 20.54 20.54C19.07 22 16.71 22 12 22C7.29 22 4.93 22 3.46 20.54C2 19.07 2 16.71 2 12Z" opacity=".5"/><path d="M14.5 10.75C14.09 10.75 13.75 10.41 13.75 10C13.75 9.59 14.09 9.25 14.5 9.25H17C17.41 9.25 17.75 9.59 17.75 10V12.5C17.75 12.91 17.41 13.25 17 13.25C16.59 13.25 16.25 12.91 16.25 12.5V11.81L14.24 13.82C13.55 14.51 12.45 14.51 11.76 13.82L10.18 12.24C10.08 12.14 9.92 12.14 9.82 12.24L7.53 14.53C7.24 14.82 6.76 14.82 6.47 14.53C6.18 14.24 6.18 13.76 6.47 13.47L8.76 11.18C9.45 10.49 10.55 10.49 11.24 11.18L12.82 12.76C12.92 12.86 13.08 12.86 13.18 12.76L15.19 10.75H14.5Z"/></svg>Trends</a>
+      <a href="#catalog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g opacity=".5"><path d="M17.5 13C19.62 13 20.68 13.00 21.34 13.66C21.99 14.32 22 15.38 22 17.5C22 19.62 21.99 20.68 21.34 21.34C20.68 21.99 19.62 22 17.5 22C15.38 22 14.32 21.99 13.66 21.34C13.00 20.68 13 19.62 13 17.5C13 15.38 13.00 14.32 13.66 13.66C14.32 13.00 15.38 13 17.5 13Z"/><path d="M6.5 2C8.62 2 9.68 2.00 10.34 2.66C10.99 3.32 11 4.38 11 6.5C11 8.62 10.99 9.68 10.34 10.34C9.68 10.99 8.62 11 6.5 11C4.38 11 3.32 10.99 2.66 10.34C2.00 9.68 2 8.62 2 6.5C2 4.38 2.00 3.32 2.66 2.66C3.32 2.00 4.38 2 6.5 2Z"/></g><path d="M6.5 13C8.62 13 9.68 13.00 10.34 13.66C10.99 14.32 11 15.38 11 17.5C11 19.62 10.99 20.68 10.34 21.34C9.68 21.99 8.62 22 6.5 22C4.38 22 3.32 21.99 2.66 21.34C2.00 20.68 2 19.62 2 17.5C2 15.38 2.00 14.32 2.66 13.66C3.32 13.00 4.38 13 6.5 13Z"/><path d="M17.5 2C19.62 2 20.68 2.00 21.34 2.66C21.99 3.32 22 4.38 22 6.5C22 8.62 21.99 9.68 21.34 10.34C20.68 10.99 19.62 11 17.5 11C15.38 11 14.32 10.99 13.66 10.34C13.00 9.68 13 8.62 13 6.5C13 4.38 13.00 3.32 13.66 2.66C14.32 2.00 15.38 2 17.5 2Z"/></svg>Catalog</a>
+      <a href="#market"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 21.25C21.41 21.25 21.75 21.59 21.75 22C21.75 22.41 21.41 22.75 21 22.75H3C2.59 22.75 2.25 22.41 2.25 22C2.25 21.59 2.59 21.25 3 21.25H21Z"/><path d="M5 9C5.94 9 6.41 9.00 6.71 9.29C6.99 9.59 7 10.06 7 11V17C7 17.94 6.99 18.41 6.71 18.71C6.41 18.99 5.94 19 5 19C4.06 19 3.59 18.99 3.29 18.71C3.00 18.41 3 17.94 3 17V11C3 10.06 3.00 9.59 3.29 9.29C3.59 9.00 4.06 9 5 9Z"/><g opacity=".5"><path d="M12 5C12.94 5 13.41 5.00 13.71 5.29C13.99 5.59 14 6.06 14 7V17C14 17.94 13.99 18.41 13.71 18.71C13.41 18.99 12.94 19 12 19C11.06 19 10.59 18.99 10.29 18.71C10.00 18.41 10 17.94 10 17V7C10 6.06 10.00 5.59 10.29 5.29C10.59 5.00 11.06 5 12 5Z"/><path d="M19 2C19.94 2 20.41 2.00 20.71 2.29C20.99 2.59 21 3.06 21 4V17C21 17.94 20.99 18.41 20.71 18.71C20.41 18.99 19.94 19 19 19C18.06 19 17.59 18.99 17.29 18.71C17.00 18.41 17 17.94 17 17V4C17 3.06 17.00 2.59 17.29 2.29C17.59 2.00 18.06 2 19 2Z"/></g></svg><span>Market<span class="lg"> overview</span></span></a>
+      <a href="#board"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.99V9.99C21 7.17 21 5.76 20.12 4.88C19.35 4.11 18.18 4.01 16 4H8C5.82 4.01 4.65 4.11 3.88 4.88C3 5.76 3 7.17 3 9.99V15.99C3 18.83 3 20.24 3.88 21.12C4.76 21.99 6.17 21.99 9 21.99H15C17.83 21.99 19.24 21.99 20.12 21.12C21 20.24 21 18.83 21 15.99Z" opacity=".5"/><path d="M7.5 16.75C7.91 16.75 8.25 17.09 8.25 17.5C8.25 17.91 7.91 18.25 7.5 18.25H7C6.59 18.25 6.25 17.91 6.25 17.5C6.25 17.09 6.59 16.75 7 16.75H7.5Z"/><path d="M17 16.75C17.41 16.75 17.75 17.09 17.75 17.5C17.75 17.91 17.41 18.25 17 18.25H10.5C10.09 18.25 9.75 17.91 9.75 17.5C9.75 17.09 10.09 16.75 10.5 16.75H17Z"/><path d="M7.5 13.25C7.91 13.25 8.25 13.59 8.25 14C8.25 14.41 7.91 14.75 7.5 14.75H7C6.59 14.75 6.25 14.41 6.25 14C6.25 13.59 6.59 13.25 7 13.25H7.5Z"/><path d="M17 13.25C17.41 13.25 17.75 13.59 17.75 14C17.75 14.41 17.41 14.75 17 14.75H10.5C10.09 14.75 9.75 14.41 9.75 14C9.75 13.59 10.09 13.25 10.5 13.25H17Z"/><path d="M7.5 9.75C7.91 9.75 8.25 10.09 8.25 10.5C8.25 10.91 7.91 11.25 7.5 11.25H7C6.59 11.25 6.25 10.91 6.25 10.5C6.25 10.09 6.59 9.75 7 9.75H7.5Z"/><path d="M17 9.75C17.41 9.75 17.75 10.09 17.75 10.5C17.75 10.91 17.41 11.25 17 11.25H10.5C10.09 11.25 9.75 10.91 9.75 10.5C9.75 10.09 10.09 9.75 10.5 9.75H17Z"/><path d="M14.5 2C15.33 2 16 2.67 16 3.5V4.5C16 5.33 15.33 6 14.5 6H9.5C8.67 6 8 5.33 8 4.5V3.5C8 2.67 8.67 2 9.5 2H14.5Z"/></svg>Board</a>
+      <a href="#admin"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 12C1 6.81 1 4.22 2.61 2.61C4.22 1 6.81 1 12 1C17.19 1 19.78 1 21.39 2.61C23 4.22 23 6.81 23 12C23 17.19 23 19.78 21.39 21.39C19.78 23 17.19 23 12 23C6.81 23 4.22 23 2.61 21.39C1 19.78 1 17.19 1 12Z" opacity=".5"/><path d="M13.93 14.30C14.17 14.11 14.39 13.89 14.84 13.44L20.38 7.90C20.51 7.77 20.45 7.54 20.27 7.48C19.62 7.25 18.77 6.82 17.97 6.03C17.18 5.23 16.75 4.38 16.52 3.73C16.46 3.55 16.23 3.49 16.10 3.62L10.56 9.16C10.11 9.61 9.89 9.83 9.70 10.07C9.47 10.36 9.28 10.68 9.12 11.01C8.99 11.29 8.89 11.58 8.69 12.18L8.43 12.95L8.02 14.18L7.64 15.33C7.54 15.62 7.62 15.94 7.84 16.16C8.06 16.38 8.38 16.46 8.67 16.36L9.82 15.98L11.05 15.57L11.82 15.31L11.82 15.31C12.41 15.11 12.71 15.01 12.99 14.88C13.32 14.72 13.64 14.53 13.93 14.30Z"/><path d="M22.11 6.17C23.30 4.99 23.30 3.07 22.11 1.89C20.93 0.70 19.01 0.70 17.83 1.89L17.65 2.06C17.48 2.24 17.40 2.48 17.45 2.72C17.47 2.87 17.52 3.09 17.61 3.35C17.80 3.87 18.14 4.56 18.79 5.21C19.44 5.86 20.13 6.20 20.65 6.39C20.91 6.48 21.13 6.53 21.28 6.55C21.52 6.60 21.76 6.52 21.93 6.35L22.11 6.17Z"/></svg>Admin</a>
+      <a href="#audit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 12C2 7.29 2 4.93 3.46 3.46C4.93 2 7.29 2 12 2C16.71 2 19.07 2 20.54 3.46C22 4.93 22 7.29 22 12C22 16.71 22 19.07 20.54 20.54C19.07 22 16.71 22 12 22C7.29 22 4.93 22 3.46 20.54C2 19.07 2 16.71 2 12Z" opacity=".5"/><path d="M10.54 7.52C10.83 7.22 10.82 6.74 10.52 6.46C10.22 6.17 9.74 6.18 9.46 6.48L7.14 8.91L6.54 8.28C6.26 7.98 5.78 7.97 5.48 8.26C5.18 8.54 5.17 9.02 5.46 9.32L6.60 10.52C6.74 10.67 6.94 10.75 7.14 10.75C7.35 10.75 7.54 10.67 7.69 10.52L10.54 7.52Z"/><path d="M13 8.25C12.59 8.25 12.25 8.59 12.25 9C12.25 9.41 12.59 9.75 13 9.75H18C18.41 9.75 18.75 9.41 18.75 9C18.75 8.59 18.41 8.25 18 8.25H13Z"/><path d="M10.54 14.52C10.83 14.22 10.82 13.74 10.52 13.46C10.22 13.17 9.74 13.18 9.46 13.48L7.14 15.91L6.54 15.28C6.26 14.98 5.78 14.97 5.48 15.26C5.18 15.54 5.17 16.02 5.46 16.32L6.60 17.52C6.74 17.67 6.94 17.75 7.14 17.75C7.35 17.75 7.54 17.67 7.69 17.52L10.54 14.52Z"/><path d="M13 15.25C12.59 15.25 12.25 15.59 12.25 16C12.25 16.41 12.59 16.75 13 16.75H18C18.41 16.75 18.75 16.41 18.75 16C18.75 15.59 18.41 15.25 18 15.25H13Z"/></svg><span>Audit<span class="lg"> log</span></span></a>
     </nav>
     <div class="hfoot"><span id="authbox"></span><button class="pdfbtn" id="pdfbtn" type="button" title="Save this page as a PDF report" aria-label="Save this page as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9.5 14.5 2.5 2.5 2.5-2.5"/></svg>PDF</button><button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><span class="badge-survey"><i aria-hidden="true"></i>SURVEY 2026</span></div>
   </div>
@@ -1132,41 +1137,36 @@ const hit1=(t,ts,q)=>q.split(/\s+/).filter(Boolean).every(w=>t.includes(w)||ts.i
 const hit=(fields,q)=>{const t=fields.join(' ').toLowerCase(),ts=sq(t);if(hit1(t,ts,q))return true;const q2=swapLayout(q).toLowerCase();return q2!==q&&/[a-z\u0e00-\u0e7f]{3}/.test(q2)&&hit1(t,ts,q2)};
 const pic=p=>p&&p.image?`<img src="${esc(p.image)}" alt="${esc(fullName(p.brand,p.title||p.name))}" loading="lazy" decoding="async">`:`<span class="none">No photo yet</span>`;
 const regYear=r=>{const m=String(r||'').match(/^\s*\d{2}-\d-(\d{2})\d{5,}/);return m?'BE 25'+m[1]+' ('+(2500+ +m[1]-543)+')':''};
-/* ---------- line drawings ----------
-   CICO: one small icon per product category (24 units); ART: the drawings on the number tiles (48 units). a-* parts move once when the tile appears or is touched. */
-const CICO={
- 'Cooling Powder':'<path d="M7 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/><g class="a-spin2"><path d="M12 12v6M9.4 13.5l5.2 3M14.6 13.5l-5.2 3"/></g>',
- 'Liquid Wash':'<path d="M5 10h9v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M7.5 10V7h4v3"/><circle class="a-pop" style="--d:.2s" cx="18" cy="8" r="2.5"/><circle class="a-pop" style="--d:.35s" cx="18.5" cy="14.5" r="1.5"/><circle class="a-pop" style="--d:.5s" cx="15" cy="3.8" r="1.1"/>',
- 'Bar Soap':'<rect x="3" y="12" width="15" height="8" rx="4"/><path d="M8 16h5"/><circle class="a-pop" style="--d:.2s" cx="17.5" cy="7" r="2.6"/><circle class="a-pop" style="--d:.4s" cx="11.5" cy="6" r="1.6"/>',
- 'Mosquito Repellent':'<path d="M12 3 5 6v5.5c0 4.4 3 7.6 7 9.5 4-1.9 7-5.1 7-9.5V6z"/><g class="a-sway"><path d="M12 9.5V15"/><path d="M9 8.8l3 2 3-2M9 15.5l3-2 3 2M8.6 12h6.8"/></g>',
- 'Sun Spray':'<path d="M5 11h7v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M6.5 11V8.5h4V11M8.5 8.5v-2"/><path class="a-blink" d="M14 6.5h.01M17 4.5h.01M17 8.5h.01M20 3h.01M20 6.5h.01M20 10h.01"/>',
- 'Body Lotion':'<path d="M7 11h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M10 11V8h4v3"/><g class="a-lid"><path d="M12 8V5"/><path d="M7.5 5H14"/></g><path d="M9.7 15.8h4.6"/>',
- 'Body Sun':'<circle cx="12" cy="12" r="4"/><g class="a-spin2"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></g>',
- 'Toothpaste':'<path d="m3.6 16.4 10-10 4 4-10 10a1.4 1.4 0 0 1-2 0l-2-2a1.4 1.4 0 0 1 0-2z"/><path d="m15.6 8.4 2.6-2.6"/><path d="m16.6 4.2 3.2 3.2"/><path class="a-draw" pathLength="1" d="M13 20c2-1.6 3.4 1.2 5.4 0s1.6-1.2 2.6-1.2"/>',
- 'Facial Powder':'<circle class="a-pop" style="--d:.15s" cx="12" cy="8.5" r="5.5"/><path d="M10 6.6a3 3 0 0 1 2-1.2"/><path d="M4 16.5h16V18a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>',
- 'Hand Wash':'<path class="a-lid" d="M12 3s4 4.4 4 7.2a4 4 0 0 1-8 0C8 7.4 12 3 12 3z"/><path d="M3 17.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>'};
-const catIco=c=>CICO[c]?`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${CICO[c]}</svg>`:'';
+/* ---------- small pictures ----------
+   A product category is shown by a real pack from the survey, cut out (img/cat). ART: two-tone icons for the number tiles and the menu,
+   drawn in the tile's own deeper colour. Icons: Solar by 480 Design, CC BY 4.0. */
+const CAT_IMG=c=>`img/cat/${c.toLowerCase().replace(/ /g,'-')}.webp`;
+const catIco=c=>CAT_EN[c]?`<img class="ico" src="${CAT_IMG(c)}" alt="" decoding="async">`:'';
 const ART={
- box:'<path d="M8 17v15l16 8V25z"/><path d="M40 17v15l-16 8V25z"/><path class="a-lid" d="M8 17 24 9l16 8-16 8z"/>',
- cam:'<path d="M6 16h8l3-5h14l3 5h8v22H6z"/><circle class="a-pop" cx="24" cy="26" r="7"/><path d="M37 21h.01"/>',
- nocam:'<path d="M6 16h8l3-5h14l3 5h8v22H6z"/><circle cx="24" cy="26" r="7"/><path class="a-draw nf" pathLength="1" d="M7 8l34 34"/>',
- eye:'<path d="M5 24s7-12 19-12 19 12 19 12-7 12-19 12S5 24 5 24z"/><circle class="a-look" cx="24" cy="24" r="5"/>',
- stamp:'<path d="M12 6h17l8 8v28H12z"/><path class="nf" d="M29 6v8h8"/><path class="a-draw nf" pathLength="1" d="M18 28l5 5 9-10"/>',
- bldg:'<path d="M9 42V14l14-7v35"/><path d="M23 20h16v22"/><path class="nf" d="M5 42h38"/><path class="a-blink" d="M15 19h2M15 26h2M15 33h2"/><path class="a-blink" style="--d:.6s" d="M30 27h3M30 34h3"/>',
- line:'<path class="a-draw nf" pathLength="1" d="M6 35l10-10 8 7 16-19"/><path class="a-pop nf" style="--d:.95s" d="M31 12h9v9"/><path class="nf" d="M6 42h36"/>',
- clock:'<circle cx="24" cy="24" r="17"/><path class="a-spin nf" d="M24 24V13"/><path class="nf" d="M24 24l7 4"/>',
- todo:'<rect x="10" y="9" width="28" height="33" rx="5"/><path d="M19 12V6h10v6z"/><path class="a-draw nf" pathLength="1" d="M17 23h14"/><path class="a-draw nf" pathLength="1" style="--d:.7s" d="M17 31h9"/>',
- doing:'<circle cx="24" cy="24" r="17" stroke-dasharray="4 5"/><path class="a-spin nf" d="M24 7a17 17 0 0 1 17 17"/><path class="nf" d="M24 16v8l6 4"/>',
- done:'<circle cx="24" cy="24" r="17"/><path class="a-draw nf" pathLength="1" d="M15 25l6.5 6.5L33 18"/>',
- people:'<circle cx="18" cy="16" r="6.5"/><path d="M6 39c0-8 5-12 12-12s12 4 12 12z"/><g class="a-pop"><circle cx="34" cy="19" r="5"/><path d="M34 28c5.5 0 8.5 4 8.5 10H34"/></g>',
- stall:'<path d="M9 22v18h30V22"/><path d="M8 9h32l4 11H4z"/><path class="a-sway nf" d="M4 20a5 5 0 0 0 10 0 5 5 0 0 0 10 0 5 5 0 0 0 10 0 5 5 0 0 0 10 0"/><path d="M19 40V30h10v10"/>',
- woman:'<circle cx="22" cy="13" r="7"/><path d="M22 20 12 37h20z"/><path class="nf" d="M18 37v6M26 37v6"/><path class="a-pop" d="M38 15c-3-3-7 0-4.5 3.5L38 23l4.5-4.5C45 15 41 12 38 15z"/>',
- cake:'<path d="M9 26h30v15H9z"/><path class="nf" d="M9 32c3 3.5 6 3.5 10 0 3 3.5 7 3.5 10 0 3 3.5 7 3.5 10 0"/><path class="nf" d="M24 26v-8"/><path class="a-lid" d="M24 7c3.5 4 3.5 7 0 9-3.5-2-3.5-5 0-9z"/>',
- pencil:'<path class="nf" d="M8 42h32"/><path class="a-write" d="M12 35l1.5-8L31 9l7 7-18 17.5z"/>',
- star:'<path class="a-pop" d="M24 7l5.2 10.8 11.8 1.6-8.6 8.2 2.1 11.8L24 33.7l-10.5 5.7 2.1-11.8L7 19.4l11.8-1.6z"/>',
- tag:'<path class="a-sway" d="M8 9h16l17 17-15 15L8 24z"/><path d="M16 17h.01"/>',
- grid:'<rect class="a-pop" style="--d:.2s" x="8" y="8" width="14" height="14" rx="4"/><rect class="a-pop" style="--d:.3s" x="27" y="8" width="14" height="14" rx="4"/><rect class="a-pop" style="--d:.4s" x="8" y="27" width="14" height="14" rx="4"/><rect class="a-pop" style="--d:.5s" x="27" y="27" width="14" height="14" rx="4"/>'};
-const art=k=>ART[k]?`<svg class="sart" viewBox="0 0 48 48" aria-hidden="true">${ART[k]}</svg>`:CICO[k]?`<svg class="sart c24" viewBox="0 0 24 24" aria-hidden="true">${CICO[k]}</svg>`:'';
+ box:'<path d="M12 2C12.94 2.00 13.82 2.46 15.58 3.38L17.58 4.43C19.68 5.54 20.76 6.10 21.36 7.07C21.38 7.09 21.39 7.12 21.40 7.14C21.99 8.15 22 9.42 22 11.94V12.06C22 14.58 21.99 15.85 21.40 16.86C20.80 17.87 19.73 18.44 17.58 19.57L15.58 20.62C13.82 21.54 12.94 22 12 22V12L2.64 7.07C3.24 6.10 4.32 5.54 6.42 4.43L8.42 3.38C10.18 2.46 11.06 2 12 2Z" opacity=".5"/><path d="M17.58 4.43L15.58 3.38C13.82 2.46 12.94 2 11.99 2C11.06 2 10.18 2.46 8.42 3.38L6.42 4.43C4.32 5.54 3.24 6.10 2.64 7.07L11.99 12L21.36 7.07C20.76 6.10 19.68 5.54 17.58 4.43Z" opacity=".5"/><path d="M17.02 8.65L21.04 6.64C21.18 6.80 21.30 6.96 21.40 7.14C21.55 7.39 21.66 7.66 21.75 7.96L17.75 9.96V13C17.75 13.41 17.41 13.75 17 13.75C16.59 13.75 16.25 13.41 16.25 13V10.71L12.75 12.46V21.90C12.49 21.97 12.25 22 12 22C11.88 22 11.76 21.99 11.65 21.98C11.59 21.97 11.54 21.96 11.49 21.95C11.48 21.95 11.47 21.95 11.47 21.95C11.43 21.94 11.40 21.94 11.37 21.93C11.33 21.92 11.29 21.91 11.25 21.90C10.53 21.73 9.71 21.30 8.42 20.62L6.42 19.57C4.27 18.44 3.20 17.87 2.60 16.86C2.00 15.85 2 14.58 2 12.06V11.94C2 9.42 2.00 8.15 2.60 7.14C2.70 6.96 2.82 6.80 2.96 6.64L12 11.16L15.39 9.47L6.32 4.48C6.36 4.47 6.39 4.45 6.42 4.43L7.92 3.65L17.02 8.65Z"/>',
+ cam:'<path d="M9.78 21H14.22C17.34 21 18.90 21 20.02 20.26C20.51 19.95 20.93 19.54 21.25 19.06C22 17.96 22 16.43 22 13.36C22 10.30 22 8.77 21.25 7.67C20.93 7.19 20.51 6.78 20.02 6.46C19.30 5.99 18.40 5.82 17.02 5.76C16.36 5.76 15.80 5.27 15.67 4.64C15.47 3.68 14.62 3 13.63 3H10.37C9.38 3 8.53 3.68 8.33 4.64C8.20 5.27 7.64 5.76 6.98 5.76C5.60 5.82 4.70 5.99 3.98 6.46C3.49 6.78 3.07 7.19 2.75 7.67C2 8.77 2 10.30 2 13.36C2 16.43 2 17.96 2.75 19.06C3.07 19.54 3.49 19.95 3.98 20.26C5.10 21 6.66 21 9.78 21Z" opacity=".5"/><path d="M17.56 9.27C17.10 9.27 16.72 9.64 16.72 10.09C16.72 10.54 17.10 10.91 17.56 10.91H18.67C19.13 10.91 19.50 10.54 19.50 10.09C19.50 9.64 19.13 9.27 18.67 9.27H17.56Z"/><path fill-rule="evenodd" d="M12.00 9.27C9.70 9.27 7.83 11.10 7.83 13.36C7.83 15.62 9.70 17.45 12.00 17.45C14.30 17.45 16.17 15.62 16.17 13.36C16.17 11.10 14.30 9.27 12.00 9.27ZM12.00 10.91C10.62 10.91 9.50 12.01 9.50 13.36C9.50 14.72 10.62 15.82 12.00 15.82C13.38 15.82 14.50 14.72 14.50 13.36C14.50 12.01 13.38 10.91 12.00 10.91Z" clip-rule="evenodd"/>',
+ nocam:'<path d="M21.99 12.70C21.99 14.17 21.99 15.42 21.90 16.44C21.81 17.63 21.61 18.62 21.16 19.45C20.97 19.81 20.73 20.14 20.43 20.43C19.60 21.27 18.54 21.64 17.20 21.82C15.88 22 14.20 22 12.05 22H11.95C9.80 22 8.12 22 6.80 21.82C5.46 21.64 4.40 21.27 3.57 20.43C2.83 19.70 2.45 18.78 2.24 17.64C2.05 16.52 2.01 15.13 2.00 13.40C2 12.96 2 12.49 2 12.00V11.95C1.99 9.80 1.99 8.12 2.18 6.80C2.36 5.46 2.73 4.40 3.57 3.57C4.40 2.73 5.46 2.36 6.80 2.18C7.97 2.02 9.47 2.00 11.30 2.00C11.69 1.99 12 2.31 12 2.70C12 3.08 11.69 3.40 11.30 3.40C9.45 3.40 8.07 3.41 6.99 3.56C5.80 3.72 5.08 4.02 4.55 4.55C4.02 5.08 3.72 5.80 3.56 6.99C3.40 8.20 3.40 9.79 3.40 12C3.40 12.27 3.40 12.53 3.40 12.78L4.33 11.97C5.17 11.23 6.45 11.27 7.25 12.07L11.24 16.06C11.88 16.70 12.88 16.78 13.62 16.26L13.90 16.07C14.97 15.32 16.41 15.41 17.37 16.28L20.01 18.65C20.27 18.09 20.43 17.36 20.51 16.33C20.59 15.36 20.60 14.18 20.60 12.70C20.60 12.31 20.92 12 21.30 12C21.69 12 22.00 12.31 21.99 12.70Z" opacity=".5"/><path fill-rule="evenodd" d="M17.5 11C15.38 11 14.32 11 13.66 10.34C13 9.68 13 8.62 13 6.5C13 4.38 13 3.32 13.66 2.66C14.32 2 15.38 2 17.5 2C19.62 2 20.68 2 21.34 2.66C22 3.32 22 4.38 22 6.5C22 8.62 22 9.68 21.34 10.34C20.68 11 19.62 11 17.5 11ZM16.03 3.97C15.74 3.68 15.26 3.68 14.97 3.97C14.68 4.26 14.68 4.74 14.97 5.03L16.44 6.5L14.97 7.97C14.68 8.26 14.68 8.74 14.97 9.03C15.26 9.32 15.74 9.32 16.03 9.03L17.5 7.56L18.97 9.03C19.26 9.32 19.74 9.32 20.03 9.03C20.32 8.74 20.32 8.26 20.03 7.97L18.56 6.5L20.03 5.03C20.32 4.74 20.32 4.26 20.03 3.97C19.74 3.68 19.26 3.68 18.97 3.97L17.5 5.44L16.03 3.97Z" clip-rule="evenodd"/>',
+ eye:'<path d="M2 12C2 13.64 2.42 14.19 3.27 15.30C4.97 17.50 7.82 20 12 20C16.18 20 19.03 17.50 20.73 15.30C21.58 14.19 22 13.64 22 12C22 10.36 21.58 9.81 20.73 8.70C19.03 6.50 16.18 4 12 4C7.82 4 4.97 6.50 3.27 8.70C2.42 9.81 2 10.36 2 12Z" opacity=".5"/><path d="M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12Z"/>',
+ stamp:'<path d="M9.59 3.20C9.35 3.41 9.23 3.51 9.10 3.60C8.80 3.80 8.46 3.94 8.11 4.01C7.96 4.04 7.80 4.05 7.48 4.08L7.48 4.08C6.68 4.14 6.28 4.17 5.94 4.29C5.17 4.56 4.56 5.17 4.29 5.94C4.17 6.28 4.14 6.68 4.08 7.48L4.08 7.48C4.05 7.80 4.04 7.96 4.01 8.11C3.94 8.46 3.80 8.80 3.60 9.10C3.51 9.23 3.41 9.35 3.20 9.59L3.20 9.59C2.68 10.20 2.42 10.51 2.27 10.83C1.91 11.57 1.91 12.43 2.27 13.17C2.42 13.49 2.68 13.80 3.20 14.41L3.20 14.41C3.41 14.65 3.51 14.77 3.60 14.90C3.80 15.20 3.94 15.54 4.01 15.89C4.04 16.04 4.05 16.20 4.08 16.52L4.08 16.52C4.14 17.32 4.17 17.72 4.29 18.06C4.56 18.83 5.17 19.44 5.94 19.71C6.28 19.83 6.68 19.86 7.48 19.92L7.48 19.92C7.80 19.95 7.96 19.96 8.11 19.99C8.46 20.06 8.80 20.20 9.10 20.40C9.23 20.49 9.35 20.59 9.59 20.80C10.20 21.32 10.51 21.58 10.83 21.73C11.57 22.09 12.43 22.09 13.17 21.73C13.49 21.58 13.80 21.32 14.41 20.80C14.65 20.59 14.77 20.49 14.90 20.40C15.20 20.20 15.54 20.06 15.89 19.99C16.04 19.96 16.20 19.95 16.52 19.92L16.52 19.92C17.32 19.86 17.72 19.83 18.06 19.71C18.83 19.44 19.44 18.83 19.71 18.06C19.83 17.72 19.86 17.32 19.92 16.52L19.92 16.52C19.95 16.20 19.96 16.04 19.99 15.89C20.06 15.54 20.20 15.20 20.40 14.90C20.49 14.77 20.59 14.65 20.80 14.41C21.32 13.80 21.58 13.49 21.73 13.17C22.09 12.43 22.09 11.57 21.73 10.83C21.58 10.51 21.32 10.20 20.80 9.59C20.59 9.35 20.49 9.23 20.40 9.10C20.20 8.80 20.06 8.46 19.99 8.11C19.96 7.96 19.95 7.80 19.92 7.48L19.92 7.48C19.86 6.68 19.83 6.28 19.71 5.94C19.44 5.17 18.83 4.56 18.06 4.29C17.72 4.17 17.32 4.14 16.52 4.08L16.52 4.08C16.20 4.05 16.04 4.04 15.89 4.01C15.54 3.94 15.20 3.80 14.90 3.60C14.77 3.51 14.65 3.41 14.41 3.20C13.80 2.68 13.49 2.42 13.17 2.27C12.43 1.91 11.57 1.91 10.83 2.27C10.51 2.42 10.20 2.68 9.59 3.20L9.59 3.20Z" opacity=".5"/><path d="M16.37 9.86C16.69 9.55 16.69 9.03 16.37 8.71C16.06 8.39 15.54 8.39 15.22 8.71L10.37 13.56L8.78 11.97C8.46 11.65 7.94 11.65 7.63 11.97C7.31 12.29 7.31 12.80 7.63 13.12L9.80 15.29C10.12 15.61 10.63 15.61 10.95 15.29L16.37 9.86Z"/>',
+ bldg:'<path d="M20.91 5.89C21.25 6.39 21.25 7.10 21.25 8.50V21.25H21.75C22.16 21.25 22.5 21.59 22.5 22C22.5 22.41 22.16 22.75 21.75 22.75H1.75C1.34 22.75 1 22.41 1 22C1 21.59 1.34 21.25 1.75 21.25H2.25V8.50C2.25 7.10 2.25 6.39 2.59 5.89C2.73 5.67 2.92 5.48 3.14 5.34C3.58 5.04 5.68 5.01 6.76 5.00C6.75 5.29 6.75 5.60 6.75 5.91L6.75 5.99V7.25H4.25C3.84 7.25 3.5 7.59 3.5 7.99C3.5 8.41 3.84 8.75 4.25 8.75H6.75V10.25H4.25C3.84 10.25 3.5 10.59 3.5 11C3.5 11.41 3.84 11.75 4.25 11.75H6.75V13.25H4.25C3.84 13.25 3.5 13.59 3.5 14C3.5 14.41 3.84 14.75 4.25 14.75H6.75V21.25H16.75V14.75H19.25C19.66 14.75 20 14.41 20 14C20 13.59 19.66 13.25 19.25 13.25H16.75V11.75H19.25C19.66 11.75 20 11.41 20 11C20 10.59 19.66 10.25 19.25 10.25H16.75V8.75H19.25C19.66 8.75 20 8.41 20 7.99C20 7.59 19.66 7.25 19.25 7.25H16.75V5.99L16.75 5.91V5.91C16.75 5.60 16.75 5.29 16.75 5.00C17.83 5.01 19.92 5.04 20.36 5.34C20.58 5.48 20.77 5.67 20.91 5.89Z" opacity=".5"/><path fill-rule="evenodd" d="M10.75 2H12.75C14.64 2 15.58 2 16.16 2.59C16.75 3.17 16.75 4.11 16.75 6V21.25H18.25H21.25H21.75C22.16 21.25 22.5 21.59 22.5 22C22.5 22.41 22.16 22.75 21.75 22.75H1.75C1.34 22.75 1 22.41 1 22C1 21.59 1.34 21.25 1.75 21.25H2.25H5.25H6.75V6C6.75 4.11 6.75 3.17 7.34 2.59C7.92 2 8.86 2 10.75 2ZM11.75 18.25C12.16 18.25 12.5 18.59 12.5 19V21.25H11V19C11 18.59 11.34 18.25 11.75 18.25ZM9.75 14C9.34 14 9 14.34 9 14.75C9 15.16 9.34 15.5 9.75 15.5H13.75C14.16 15.5 14.5 15.16 14.5 14.75C14.5 14.34 14.16 14 13.75 14H9.75ZM9 11.75C9 11.34 9.34 11 9.75 11H13.75C14.16 11 14.5 11.34 14.5 11.75C14.5 12.16 14.16 12.5 13.75 12.5H9.75C9.34 12.5 9 12.16 9 11.75ZM9.75 8.5C9.34 8.5 9 8.84 9 9.25C9 9.66 9.34 10 9.75 10H13.75C14.16 10 14.5 9.66 14.5 9.25C14.5 8.84 14.16 8.5 13.75 8.5H9.75ZM9 6.25C9 5.84 9.34 5.5 9.75 5.5H13.75C14.16 5.5 14.5 5.84 14.5 6.25C14.5 6.66 14.16 7 13.75 7H9.75C9.34 7 9 6.66 9 6.25Z" clip-rule="evenodd"/>',
+ line:'<path d="M2 12C2 7.29 2 4.93 3.46 3.46C4.93 2 7.29 2 12 2C16.71 2 19.07 2 20.54 3.46C22 4.93 22 7.29 22 12C22 16.71 22 19.07 20.54 20.54C19.07 22 16.71 22 12 22C7.29 22 4.93 22 3.46 20.54C2 19.07 2 16.71 2 12Z" opacity=".5"/><path d="M14.5 10.75C14.09 10.75 13.75 10.41 13.75 10C13.75 9.59 14.09 9.25 14.5 9.25H17C17.41 9.25 17.75 9.59 17.75 10V12.5C17.75 12.91 17.41 13.25 17 13.25C16.59 13.25 16.25 12.91 16.25 12.5V11.81L14.24 13.82C13.55 14.51 12.45 14.51 11.76 13.82L10.18 12.24C10.08 12.14 9.92 12.14 9.82 12.24L7.53 14.53C7.24 14.82 6.76 14.82 6.47 14.53C6.18 14.24 6.18 13.76 6.47 13.47L8.76 11.18C9.45 10.49 10.55 10.49 11.24 11.18L12.82 12.76C12.92 12.86 13.08 12.86 13.18 12.76L15.19 10.75H14.5Z"/>',
+ clock:'<path d="M12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22Z" opacity=".5"/><path fill-rule="evenodd" d="M12 7.25C12.41 7.25 12.75 7.59 12.75 8V11.69L15.03 13.97C15.32 14.26 15.32 14.74 15.03 15.03C14.74 15.32 14.26 15.32 13.97 15.03L11.47 12.53C11.33 12.39 11.25 12.20 11.25 12V8C11.25 7.59 11.59 7.25 12 7.25Z" clip-rule="evenodd"/>',
+ todo:'<path d="M21 15.99V9.99C21 7.17 21 5.76 20.12 4.88C19.35 4.11 18.18 4.01 16 4H8C5.82 4.01 4.65 4.11 3.88 4.88C3 5.76 3 7.17 3 9.99V15.99C3 18.83 3 20.24 3.88 21.12C4.76 21.99 6.17 21.99 9 21.99H15C17.83 21.99 19.24 21.99 20.12 21.12C21 20.24 21 18.83 21 15.99Z" opacity=".5"/><path d="M7.5 16.75C7.91 16.75 8.25 17.09 8.25 17.5C8.25 17.91 7.91 18.25 7.5 18.25H7C6.59 18.25 6.25 17.91 6.25 17.5C6.25 17.09 6.59 16.75 7 16.75H7.5Z"/><path d="M17 16.75C17.41 16.75 17.75 17.09 17.75 17.5C17.75 17.91 17.41 18.25 17 18.25H10.5C10.09 18.25 9.75 17.91 9.75 17.5C9.75 17.09 10.09 16.75 10.5 16.75H17Z"/><path d="M7.5 13.25C7.91 13.25 8.25 13.59 8.25 14C8.25 14.41 7.91 14.75 7.5 14.75H7C6.59 14.75 6.25 14.41 6.25 14C6.25 13.59 6.59 13.25 7 13.25H7.5Z"/><path d="M17 13.25C17.41 13.25 17.75 13.59 17.75 14C17.75 14.41 17.41 14.75 17 14.75H10.5C10.09 14.75 9.75 14.41 9.75 14C9.75 13.59 10.09 13.25 10.5 13.25H17Z"/><path d="M7.5 9.75C7.91 9.75 8.25 10.09 8.25 10.5C8.25 10.91 7.91 11.25 7.5 11.25H7C6.59 11.25 6.25 10.91 6.25 10.5C6.25 10.09 6.59 9.75 7 9.75H7.5Z"/><path d="M17 9.75C17.41 9.75 17.75 10.09 17.75 10.5C17.75 10.91 17.41 11.25 17 11.25H10.5C10.09 11.25 9.75 10.91 9.75 10.5C9.75 10.09 10.09 9.75 10.5 9.75H17Z"/><path d="M14.5 2C15.33 2 16 2.67 16 3.5V4.5C16 5.33 15.33 6 14.5 6H9.5C8.67 6 8 5.33 8 4.5V3.5C8 2.67 8.67 2 9.5 2H14.5Z"/>',
+ doing:'<path d="M14.00 17.75C14.41 17.75 14.75 18.09 14.75 18.5C14.75 18.91 14.41 19.25 14.00 19.25H10.00C9.59 19.25 9.25 18.91 9.25 18.5C9.25 18.09 9.59 17.75 10.00 17.75H14.00Z"/><path fill-rule="evenodd" d="M12.00 2C16.13 2 18.20 1.99 18.80 3.30C18.85 3.41 18.90 3.53 18.93 3.65C19.34 5.03 17.88 6.64 14.96 9.86L13.00 12H11.00L9.04 9.86C6.12 6.64 4.66 5.03 5.07 3.65C5.10 3.53 5.15 3.41 5.20 3.30C5.80 1.99 7.87 2 12.00 2ZM10.00 4.75C9.59 4.75 9.25 5.09 9.25 5.5C9.25 5.91 9.59 6.25 10.00 6.25H14.00C14.41 6.25 14.75 5.91 14.75 5.5C14.75 5.09 14.41 4.75 14.00 4.75H10.00Z" clip-rule="evenodd"/><path d="M5.20 20.70C5.80 22 7.87 22 12 22C16.13 22 18.20 22 18.80 20.70C18.85 20.59 18.90 20.47 18.93 20.35C19.34 18.97 17.88 17.36 14.96 14.14L13 12H11L9.04 14.14C6.12 17.36 4.66 18.97 5.07 20.35C5.10 20.47 5.15 20.59 5.20 20.70Z" opacity=".5"/>',
+ done:'<path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z" opacity=".5"/><path d="M16.03 8.97C16.32 9.26 16.32 9.74 16.03 10.03L11.03 15.03C10.74 15.32 10.26 15.32 9.97 15.03L7.97 13.03C7.68 12.74 7.68 12.26 7.97 11.97C8.26 11.68 8.74 11.68 9.03 11.97L10.5 13.44L12.73 11.20L14.97 8.97C15.26 8.68 15.74 8.68 16.03 8.97Z"/>',
+ people:'<g opacity=".5"><path d="M16 14C18.76 14 21 15.34 21 17C21 18.66 18.76 20 16 20C13.24 20 11 18.66 11 17C11 15.34 13.24 14 16 14Z"/><path d="M15 3C16.66 3 18 4.34 18 6C18 7.66 16.66 9 15 9C13.34 9 12 7.66 12 6C12 4.34 13.34 3 15 3Z"/></g><path d="M9 13.00C12.87 13.00 16 14.79 16 17.00C16 19.21 12.87 21.00 9 21.00C5.13 21.00 2 19.21 2 17.00C2 14.79 5.13 13.00 9 13.00Z"/><path d="M9 2C11.21 2 13 3.79 13 6C13 8.21 11.21 10 9 10C6.79 10 5 8.21 5 6C5 3.79 6.79 2 9 2Z"/>',
+ stall:'<path d="M2 21.25H9.5V18.5C9.5 17.57 9.50 17.10 9.70 16.75C9.83 16.52 10.02 16.33 10.25 16.20C10.60 16.00 11.07 16 12 16C12.93 16 13.40 16.00 13.75 16.20C13.98 16.33 14.17 16.52 14.30 16.75C14.50 17.10 14.5 17.57 14.5 18.5V21.25H22C22.41 21.25 22.75 21.59 22.75 22C22.75 22.41 22.41 22.75 22 22.75H2C1.59 22.75 1.25 22.41 1.25 22C1.25 21.59 1.59 21.25 2 21.25Z"/><path d="M16.53 2C17.73 2 18.33 2.00 18.82 2.30C19.30 2.60 19.57 3.14 20.11 4.21L21.51 7.76C21.83 8.58 22.12 9.55 21.57 10.24C21.21 10.70 20.64 10.99 20 11C18.90 11 18 10.10 18 9C18 10.10 17.10 10.99 16 11C14.90 11 14 10.10 14 9C14 10.10 13.10 10.99 12 11C10.90 11 10 10.10 10 9C10 10.10 9.10 10.99 8 11C6.90 11 6 10.10 6 9C6 10.10 5.10 10.99 4 11C3.36 11 2.79 10.70 2.43 10.24C1.88 9.55 2.17 8.58 2.49 7.76L3.89 4.21C4.43 3.14 4.70 2.60 5.18 2.30C5.67 2.00 6.27 2 7.47 2H16.53Z"/><path fill-rule="evenodd" d="M4 11C5.10 10.99 5.99 10.10 5.99 9C5.99 10.10 6.90 11 7.99 11C9.10 11 9.99 10.10 9.99 9C9.99 10.10 10.90 11 11.99 11C13.10 11 13.99 10.10 13.99 9C13.99 10.10 14.90 11 15.99 11C17.10 11 17.99 10.10 17.99 9C17.99 10.10 18.90 11 19.99 11L20 21.25L14.5 21.25V18.5C14.5 17.57 14.5 17.10 14.30 16.75C14.17 16.52 13.98 16.33 13.75 16.20C13.40 16 12.93 16 12 16C11.07 16 10.60 16 10.25 16.20C10.02 16.33 9.83 16.52 9.70 16.75C9.5 17.10 9.5 17.57 9.5 18.5V21.25L4 21.25L4 11Z" clip-rule="evenodd" opacity=".5"/>',
+ woman:'<path fill-rule="evenodd" d="M17.5 15C19.15 15 19.97 15.00 20.49 15.51C20.99 16.03 21 16.85 21 18.5C21 20.15 20.99 20.97 20.49 21.49C19.97 21.99 19.15 22 17.5 22C15.85 22 15.03 21.99 14.51 21.49C14.00 20.97 14 20.15 14 18.5C14 16.85 14.00 16.03 14.51 15.51C15.03 15.00 15.85 15 17.5 15ZM20 17.86C19.99 16.73 18.62 15.93 17.5 17.01C16.38 15.93 15.00 16.73 15 17.86C15 18.88 15.82 19.47 16.53 19.98C16.60 20.03 16.67 20.08 16.74 20.13C16.99 20.32 17.25 20.5 17.5 20.5C17.75 20.5 18.00 20.32 18.26 20.13C18.33 20.08 18.40 20.03 18.47 19.98C19.18 19.47 20 18.88 20 17.86Z" clip-rule="evenodd"/><path d="M11 2C13.21 2 15 3.79 15 6C15 8.21 13.21 10 11 10C8.79 10 7 8.21 7 6C7 3.79 8.79 2 11 2Z"/><path d="M14.59 21.56C14.57 21.54 14.54 21.51 14.51 21.49C14 20.97 14 20.15 14 18.5C14 16.85 14 16.03 14.51 15.51C15.03 15 15.85 15 17.5 15C17.65 15 17.79 15 17.93 15.00C16.55 13.66 13.96 12.75 11 12.75C6.58 12.75 3 14.76 3 17.25C3 19.74 3 21.75 11 21.75C12.44 21.75 13.62 21.68 14.59 21.56Z" opacity=".5"/>',
+ cake:'<path fill-rule="evenodd" d="M4 21.5V14C4 12.11 4 11.17 4.59 10.59C5.17 10 6.11 10 8 10H16C17.89 10 18.83 10 19.41 10.59C20 11.17 20 12.11 20 14V21.5H4Z" clip-rule="evenodd" opacity=".5"/><path d="M22 20.75C22.41 20.75 22.75 21.09 22.75 21.50C22.75 21.91 22.41 22.25 22 22.25H2C1.59 22.25 1.25 21.91 1.25 21.50C1.25 21.09 1.59 20.75 2 20.75H22Z"/><path d="M17.83 13.73C18.59 13.70 19.35 13.96 20 14.47V16.25C19.79 16.25 19.58 16.16 19.43 15.99C18.96 15.44 18.37 15.21 17.88 15.22C17.40 15.24 16.95 15.48 16.67 16.04C16.66 16.06 16.65 16.08 16.63 16.11C15.44 17.96 12.56 17.96 11.37 16.11C11.36 16.09 11.35 16.08 11.35 16.07C10.73 14.98 9.27 14.98 8.65 16.07L8.65 16.07C8.11 17.03 7.14 17.51 6.12 17.47C5.38 17.45 4.63 17.15 4 16.60V14.75C4.20 14.75 4.41 14.83 4.55 14.99L4.79 15.27C5.23 15.75 5.74 15.96 6.17 15.98C6.66 15.99 7.09 15.77 7.35 15.33C8.53 13.24 11.43 13.22 12.63 15.29C13.23 16.23 14.75 16.23 15.36 15.30C15.89 14.29 16.82 13.76 17.83 13.73Z"/><path d="M8 5.50C8.41 5.50 8.75 5.84 8.75 6.25V9.99H8C7.73 9.99 7.48 10.00 7.25 10.00V6.25C7.25 5.84 7.59 5.50 8 5.50Z"/><path d="M16 5.50C16.41 5.50 16.75 5.84 16.75 6.25V9.99L16.75 10.00C16.52 10.00 16.27 9.99 16 9.99H15.25V6.25C15.25 5.84 15.59 5.50 16 5.50Z"/><path d="M12 5.50C12.41 5.50 12.75 5.84 12.75 6.25V9.99H11.25V6.25C11.25 5.84 11.59 5.50 12 5.50Z"/><path d="M7.99 1.70C8.44 1.70 8.80 2.06 8.80 2.50C8.80 2.94 8.44 3.30 7.99 3.30C7.56 3.30 7.20 2.94 7.20 2.50C7.20 2.06 7.56 1.70 7.99 1.70Z"/><path d="M11.99 1.70C12.44 1.70 12.80 2.06 12.80 2.50C12.80 2.94 12.44 3.30 11.99 3.30C11.56 3.30 11.20 2.94 11.20 2.50C11.20 2.06 11.56 1.70 11.99 1.70Z"/><path d="M15.99 1.70C16.44 1.70 16.80 2.06 16.80 2.50C16.80 2.94 16.44 3.30 15.99 3.30C15.56 3.30 15.20 2.94 15.20 2.50C15.20 2.06 15.56 1.70 15.99 1.70Z"/>',
+ pencil:'<path d="M1 12C1 6.81 1 4.22 2.61 2.61C4.22 1 6.81 1 12 1C17.19 1 19.78 1 21.39 2.61C23 4.22 23 6.81 23 12C23 17.19 23 19.78 21.39 21.39C19.78 23 17.19 23 12 23C6.81 23 4.22 23 2.61 21.39C1 19.78 1 17.19 1 12Z" opacity=".5"/><path d="M13.93 14.30C14.17 14.11 14.39 13.89 14.84 13.44L20.38 7.90C20.51 7.77 20.45 7.54 20.27 7.48C19.62 7.25 18.77 6.82 17.97 6.03C17.18 5.23 16.75 4.38 16.52 3.73C16.46 3.55 16.23 3.49 16.10 3.62L10.56 9.16C10.11 9.61 9.89 9.83 9.70 10.07C9.47 10.36 9.28 10.68 9.12 11.01C8.99 11.29 8.89 11.58 8.69 12.18L8.43 12.95L8.02 14.18L7.64 15.33C7.54 15.62 7.62 15.94 7.84 16.16C8.06 16.38 8.38 16.46 8.67 16.36L9.82 15.98L11.05 15.57L11.82 15.31L11.82 15.31C12.41 15.11 12.71 15.01 12.99 14.88C13.32 14.72 13.64 14.53 13.93 14.30Z"/><path d="M22.11 6.17C23.30 4.99 23.30 3.07 22.11 1.89C20.93 0.70 19.01 0.70 17.83 1.89L17.65 2.06C17.48 2.24 17.40 2.48 17.45 2.72C17.47 2.87 17.52 3.09 17.61 3.35C17.80 3.87 18.14 4.56 18.79 5.21C19.44 5.86 20.13 6.20 20.65 6.39C20.91 6.48 21.13 6.53 21.28 6.55C21.52 6.60 21.76 6.52 21.93 6.35L22.11 6.17Z"/>',
+ star:'<path d="M18.48 16.77C17.85 16.92 17.18 17 16.5 17C11.81 17 8 13.19 8 8.50C8 8.02 8.04 7.54 8.12 7.08C8.08 7.12 8.04 7.15 8.00 7.18C7.72 7.39 7.37 7.47 6.68 7.63L6.04 7.77C3.58 8.33 2.35 8.61 2.06 9.55C1.76 10.49 2.60 11.47 4.28 13.43L4.71 13.94C5.19 14.49 5.43 14.77 5.54 15.12C5.64 15.46 5.61 15.83 5.53 16.58L5.47 17.25C5.22 19.87 5.09 21.18 5.86 21.76C6.62 22.34 7.77 21.81 10.08 20.75L10.67 20.48C11.33 20.18 11.65 20.02 12 20.02C12.35 20.02 12.67 20.18 13.33 20.48L13.92 20.75C16.23 21.81 17.38 22.34 18.14 21.76C18.91 21.18 18.78 19.87 18.53 17.25L18.48 16.77Z"/><path d="M9.15 5.41L8.83 5.99C8.47 6.64 8.29 6.96 8.00 7.18C8.04 7.15 8.08 7.12 8.12 7.08C8.04 7.54 7.99 8.02 7.99 8.50C7.99 13.19 11.81 17 16.50 17C17.18 17 17.85 16.92 18.48 16.77L18.46 16.58C18.39 15.83 18.36 15.46 18.46 15.12C18.57 14.77 18.81 14.49 19.29 13.94L19.72 13.43C21.40 11.47 22.24 10.49 21.94 9.55C21.65 8.61 20.42 8.33 17.96 7.77L17.32 7.63C16.62 7.47 16.28 7.39 15.99 7.18C15.71 6.96 15.53 6.64 15.17 5.99L14.85 5.41C13.58 3.14 12.95 2 11.99 2C11.05 2 10.42 3.14 9.15 5.41Z" opacity=".5"/>',
+ tag:'<path d="M17.97 6.56L16.14 4.73L16.14 4.73C14.59 3.18 13.82 2.41 12.82 2.12C11.81 1.84 10.75 2.08 8.62 2.57L7.39 2.86C5.60 3.27 4.70 3.48 4.09 4.09C3.48 4.70 3.27 5.60 2.86 7.39L2.86 7.39L2.57 8.62C2.08 10.75 1.84 11.81 2.12 12.82C2.41 13.82 3.18 14.59 4.73 16.14L6.56 17.97L6.56 17.97C9.25 20.66 10.59 22 12.26 22C13.93 22 15.28 20.66 17.97 17.97L17.97 17.97L17.97 17.97C20.66 15.28 22 13.93 22 12.26C22 10.59 20.66 9.25 17.97 6.56L17.97 6.56Z" opacity=".5"/><path d="M11.15 14.33C10.47 13.66 10.48 12.69 10.88 11.92C10.68 11.63 10.71 11.23 10.97 10.97C11.23 10.71 11.63 10.68 11.92 10.88C12.26 10.70 12.64 10.60 13.01 10.61C13.42 10.61 13.75 10.95 13.75 11.36C13.75 11.78 13.41 12.11 12.99 12.11C12.82 12.11 12.58 12.18 12.38 12.38C11.99 12.77 12.10 13.16 12.21 13.27C12.32 13.38 12.70 13.48 13.09 13.09C13.88 12.31 15.23 12.05 16.10 12.91C16.77 13.59 16.76 14.55 16.36 15.32C16.56 15.61 16.53 16.01 16.27 16.27C16.01 16.53 15.61 16.56 15.32 16.36C14.86 16.61 14.35 16.70 13.85 16.60C13.44 16.51 13.18 16.12 13.27 15.71C13.35 15.30 13.75 15.04 14.15 15.13C14.33 15.16 14.61 15.10 14.86 14.86C15.25 14.47 15.15 14.08 15.04 13.97C14.93 13.87 14.54 13.76 14.15 14.15C13.37 14.94 12.01 15.20 11.15 14.33Z"/><path d="M10.02 10.29C10.80 9.51 10.80 8.25 10.02 7.46C9.24 6.68 7.97 6.68 7.19 7.46C6.41 8.25 6.41 9.51 7.19 10.29C7.97 11.07 9.24 11.07 10.02 10.29Z"/>',
+ grid:'<g opacity=".5"><path d="M17.5 13C19.62 13 20.68 13.00 21.34 13.66C21.99 14.32 22 15.38 22 17.5C22 19.62 21.99 20.68 21.34 21.34C20.68 21.99 19.62 22 17.5 22C15.38 22 14.32 21.99 13.66 21.34C13.00 20.68 13 19.62 13 17.5C13 15.38 13.00 14.32 13.66 13.66C14.32 13.00 15.38 13 17.5 13Z"/><path d="M6.5 2C8.62 2 9.68 2.00 10.34 2.66C10.99 3.32 11 4.38 11 6.5C11 8.62 10.99 9.68 10.34 10.34C9.68 10.99 8.62 11 6.5 11C4.38 11 3.32 10.99 2.66 10.34C2.00 9.68 2 8.62 2 6.5C2 4.38 2.00 3.32 2.66 2.66C3.32 2.00 4.38 2 6.5 2Z"/></g><path d="M6.5 13C8.62 13 9.68 13.00 10.34 13.66C10.99 14.32 11 15.38 11 17.5C11 19.62 10.99 20.68 10.34 21.34C9.68 21.99 8.62 22 6.5 22C4.38 22 3.32 21.99 2.66 21.34C2.00 20.68 2 19.62 2 17.5C2 15.38 2.00 14.32 2.66 13.66C3.32 13.00 4.38 13 6.5 13Z"/><path d="M17.5 2C19.62 2 20.68 2.00 21.34 2.66C21.99 3.32 22 4.38 22 6.5C22 8.62 21.99 9.68 21.34 10.34C20.68 10.99 19.62 11 17.5 11C15.38 11 14.32 10.99 13.66 10.34C13.00 9.68 13 8.62 13 6.5C13 4.38 13.00 3.32 13.66 2.66C14.32 2.00 15.38 2 17.5 2Z"/>',
+ lock:'<path d="M2 16C2 13.17 2 11.76 2.88 10.88C3.76 10 5.17 10 8 10H16C18.83 10 20.24 10 21.12 10.88C22 11.76 22 13.17 22 16C22 18.83 22 20.24 21.12 21.12C20.24 22 18.83 22 16 22H8C5.17 22 3.76 22 2.88 21.12C2 20.24 2 18.83 2 16Z" opacity=".5"/><path d="M12 14C13.10 14 14 14.90 14 16C14 17.10 13.10 18 12 18C10.90 18 10 17.10 10 16C10 14.90 10.90 14 12 14Z"/><path d="M12 1.25C15.73 1.25 18.75 4.27 18.75 8V10.05C18.31 10.02 17.82 10.01 17.25 10.00V8C17.25 5.10 14.90 2.75 12 2.75C9.10 2.75 6.75 5.10 6.75 8V10.00C6.18 10.01 5.69 10.02 5.25 10.05V8C5.25 4.27 8.27 1.25 12 1.25Z"/>',
+ target:'<path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z" opacity=".5"/><path d="M12 18.25C12.41 18.25 12.75 18.59 12.75 19V21.97C12.50 21.99 12.25 22 12 22C11.75 22 11.50 21.99 11.25 21.97V19C11.25 18.59 11.59 18.25 12 18.25Z"/><path d="M12 9.25C12.41 9.25 12.75 9.59 12.75 10V11.25H14C14.41 11.25 14.75 11.59 14.75 12C14.75 12.41 14.41 12.75 14 12.75H12.75V14C12.75 14.41 12.41 14.75 12 14.75C11.59 14.75 11.25 14.41 11.25 14V12.75H10C9.59 12.75 9.25 12.41 9.25 12C9.25 11.59 9.59 11.25 10 11.25H11.25V10C11.25 9.59 11.59 9.25 12 9.25Z"/><path d="M5 11.25C5.41 11.25 5.75 11.59 5.75 12C5.75 12.41 5.41 12.75 5 12.75H2.03C2.01 12.50 2 12.25 2 12C2 11.75 2.01 11.50 2.03 11.25H5Z"/><path d="M21.97 11.25C21.99 11.50 22 11.75 22 12C22 12.25 21.99 12.50 21.97 12.75H19C18.59 12.75 18.25 12.41 18.25 12C18.25 11.59 18.59 11.25 19 11.25H21.97Z"/><path d="M12 2C12.25 2 12.50 2.01 12.75 2.03V5C12.75 5.41 12.41 5.75 12 5.75C11.59 5.75 11.25 5.41 11.25 5V2.03C11.50 2.01 11.75 2 12 2Z"/>',
+ pin:'<path d="M12 2C7.58 2 4 6.00 4 10.5C4 14.96 6.55 19.81 10.54 21.67C11.47 22.11 12.53 22.11 13.46 21.67C17.45 19.81 20 14.96 20 10.5C20 6.00 16.42 2 12 2Z" opacity=".5"/><circle cx="12" cy="10" r="3"/>'};
+const ico=(k,c='')=>`<svg class="icn ${c}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ART[k]}</svg>`;
+const art=k=>ART[k]?ico(k,'sart'):CAT_EN[k]?`<img class="sart pk1" src="${CAT_IMG(k)}" alt="" decoding="async">`:'';
 const stat=(n,l,a)=>`<div class="stat"><b>${n}</b><span>${l}</span>${a?art(a):''}</div>`;
 /* a share of a whole as a ring, with the number beside it */
 const ring=(n,d,l)=>{const p=d?Math.floor(100*n/d):0;return`<span class="ring" data-in><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.5"/>${p?`<circle class="v" cx="18" cy="18" r="15.5" pathLength="100" style="--p:${p}"/>`:''}</svg><span><b>${p}%</b>${l}</span></span>`};
@@ -1272,7 +1272,7 @@ function catalog(){
       <aside class="side"><h4>Categories</h4><div class="cats" id="side"></div>
         <div class="src"><b>Data source</b>2026 personal care shelf survey, Thailand · <span id="srcn">${fmt(GROUPS.length)} products in ${fmt(PR.length)} sizes and packs, from ${fmt(BASE.length)} survey rows</span> · reviewed November 2026</div></aside>
       <div>
-        <div class="filters" id="filters"><button type="button" id="fmore" aria-expanded="false" aria-controls="filters"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Filters<b id="fnum" hidden></b></button>
+        <div class="filters" id="filters"><button type="button" id="fmore" aria-expanded="false" aria-controls="filters"><svg class="fico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Filters<b id="fnum" hidden></b></button>
         <div class="tool"><div class="seg" id="types" role="group" aria-label="Packaging">${[['all','All packaging'],['single','Single item'],['pack','Pack'],['refill','Refill']].map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('')}</div>
           <a class="btn ghost sm" id="tosum" href="#packs" title="Every size and pack on one page, with photo and FDA no. status"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>Pack summary</a>
           <select class="select" id="brand" aria-label="Brand"><option value="">All brands</option>${brands.map(b=>`<option${b===st.brand?' selected':''}>${esc(b)}</option>`).join('')}</select></div>
@@ -1631,7 +1631,8 @@ const GENDER=[['หญิง','Female'],['ชาย','Male'],['LGBTQ','LGBTQ+']]
 const EV_PDF={'โรงพยาบาลรามาธิบดี':'survey-ramathibodi.pdf','เกษตรแฟร์ศรีราชา':'survey-kaset-fair-sriracha.pdf','ธงฟ้าบางเสาธง':'survey-tea-tree-thongfah.pdf','Tea Tree อนุสาวรีย์':'survey-tea-tree-anusawari.pdf'};
 let EV=null, evSel='booth', evProd='';
 const barCompact=(rows,col)=>{const m=Math.max(...rows.map(r=>r[1]));return`<ul class="cbars">${rows.map(([l,n],i)=>`<li><span>${esc(l)}</span><span class="track"><i style="width:${100*n/m}%${col?';background:'+(typeof col==='function'?col(l,i):col):''}"></i></span><b class="num">${n}</b></li>`).join('')}</ul>`};
-const projTabs=a=>`<div class="wrap" style="padding-top:18px"><div class="seg" role="tablist" aria-label="Project views"><a role="tab" href="#board" aria-selected="${a==='board'}" aria-pressed="${a==='board'}">Tasks & work summary</a><a role="tab" href="#events" aria-selected="${a==='events'}" aria-pressed="${a==='events'}">Event survey results</a></div></div>`;
+const PTABS=[['board','Tasks<span class="lg"> &amp; work summary</span>'],['events','Event <span class="lg">survey </span>results'],['insight','Target insights']];
+const projTabs=a=>`<div class="wrap" style="padding-top:18px"><div class="seg" role="tablist" aria-label="Project views">${PTABS.map(([k,l])=>`<a role="tab" href="#${k}" aria-selected="${a===k}" aria-pressed="${a===k}">${l}</a>`).join('')}</div></div>`;
 const pct=(n,d)=>!d?'–':n&&Math.round(100*n/d)===0?'<1%':Math.round(100*n/d)+'%';
 function stackBar(obj,keys,label){
   const tot=keys.reduce((a,[k])=>a+(+obj[k]||0),0); if(!tot)return'<p class="small muted">No answers recorded.</p>';
@@ -1645,7 +1646,9 @@ const barList=(rows,max,fmt=v=>v)=>`<ul class="bars">${rows.map(([l,v,t])=>`<li 
 const EV_DOC='private/events';
 const evAllowed=()=>DB&&(SB?['editor','admin'].includes(ROLE):CAN.edit);
 let EV_LOADING=false,EV_MISSING=false;
-const evMsg=(t,extra='')=>{$('#app').innerHTML=shell('Team board','Project board',t)+projTabs('events')+(extra?`<div class="wrap content">${extra}</div>`:'')};
+const evMsg=(t,extra='',tab='events')=>{$('#app').innerHTML=shell('Team board','Project board',t)+projTabs(tab)+(extra?`<div class="wrap content">${extra}</div>`:'')};
+const lockedPage=(tab,t)=>evMsg(t,
+    `<div class="notice">${SB&&!SB_EMAIL?'Sign in with an Editor or Admin account to see this page. · เข้าสู่ระบบด้วยบัญชี Editor หรือ Admin':'Your role cannot see this page. Ask an Admin to change your role to Editor. · ขอให้ Admin เปลี่ยนสิทธิ์เป็น Editor'}</div><div class="lockb" aria-hidden="true"><span class="bbl"></span>${ico('lock')}</div>`,tab);
 const evValid=d=>d&&typeof d==='object'&&d.booth&&Array.isArray(d.events)&&Array.isArray(d.other);
 async function loadEvents(){
   if(EV_LOADING)return;EV_LOADING=true;
@@ -1670,8 +1673,7 @@ function evUploadWire(){
 }
 function events(){
   if(!ACCESS_READY){evMsg('Checking your access…');return}
-  if(!evAllowed()){EV=null;evMsg('🔒 Event survey results are for Editors and Admins only. · หน้านี้ดูได้เฉพาะ Editor และ Admin',
-    `<div class="notice">${SB&&!SB_EMAIL?'Sign in with an Editor or Admin account to see this page. · เข้าสู่ระบบด้วยบัญชี Editor หรือ Admin':'Your role cannot see this page. Ask an Admin to change your role to Editor. · ขอให้ Admin เปลี่ยนสิทธิ์เป็น Editor'}</div><div class="lockb" aria-hidden="true"><span class="bbl"></span><svg class="ico" viewBox="0 0 24 24"><path class="a-lid" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5.5" y="11" width="13" height="9.5" rx="2.5"/><path d="M12 14.8v2"/></svg></div>`);return}
+  if(!evAllowed()){EV=null;lockedPage('events','Event survey results are for Editors and Admins only. · หน้านี้ดูได้เฉพาะ Editor และ Admin');return}
   if(!EV){if(EV_MISSING){EV_MISSING=false;evMsg('The event survey summary is not in the database yet. · ยังไม่มีข้อมูลผลสำรวจในฐานข้อมูล',evUpload());evUploadWire();return}
     evMsg('Loading the event survey summary…');loadEvents();return}
   const B=EV.booth, booth=EV.events.filter(e=>!EV.other.includes(e.name)), other=EV.events.filter(e=>EV.other.includes(e.name));
@@ -1682,7 +1684,7 @@ function events(){
   const chip=(v,l,n)=>`<button data-ev="${esc(v)}" aria-pressed="${evSel===v}">${esc(l)}${n!=null?` <span class="muted">${n}</span>`:''}</button>`;
   $('#app').innerHTML=shell('Team board · Event MKT 2026','Project board',`Event survey results: who bought at our event booths in 2026 and what they bought, from the customer survey sheet. Counts only; no names or contact details are kept on this page.`,
     stat(fmt(B.n),'Booth respondents','people')+stat(booth.length,'Booth events','stall')+stat(pct(B.gender['หญิง']||0,Object.values(B.gender).reduce((a,b)=>a+b,0)),'Women','woman')+stat(B.ageMedian||'–','Median age','cake'))+projTabs('events')+
-  `<div class="wrap content">
+  `<div class="wrap content"><div class="lockhere">${lockNote()}</div>
   <section><div class="sh"><div><div class="eyebrow">Choose an event</div><h2>${esc(S.name)}</h2></div><span class="small muted">${fmt(S.n)} respondents${EV_PDF[S.name]?' · '+`<a href="${esc(docPath(EV_PDF[S.name]))}" target="_blank" rel="noopener">Event report (PDF)</a>`:''}</span></div>
    <div class="seg wrapseg" id="evseg">${chip('booth','All booth events',B.n)}${booth.map(e=>chip(e.name,e.name,e.n)).join('')}</div>
    <div class="small muted" style="margin:8px 0 0">Other surveys: <span class="seg wrapseg" style="display:inline-flex;vertical-align:middle">${other.map(e=>chip(e.name,e.name,e.n)).join('')}</span></div></section>
@@ -1718,8 +1720,211 @@ function events(){
   drawProd(P);
   $('#app').onclick=e=>{const pb=e.target.closest('[data-prod-c]');if(pb){evProd=pb.dataset.prodC;drawProd(evProd);if(innerWidth<760)$('#evdetail').scrollIntoView({behavior:'smooth',block:'start'});return}
     const b=e.target.closest('[data-ev]');if(b){evSel=b.dataset.ev;events();scrollTo({top:0,behavior:'smooth'})}};
-  evUploadWire();
+  evUploadWire();if(PRIV_OPEN===null&&ROLE==='admin')lockCheck();
 }
+
+/* ---------- target insights: choose a group of people, see what the surveys already say about them ----------
+   One line per respondent, without names, contacts or addresses, made in the browser from the survey Excel and kept in
+   docs 'private/insight', which private.sql lets only Editors and Admins read. Nothing personal is uploaded or put in the repository. */
+const INS_DOC='private/insight';
+const AGES=['<18','18–24','25–34','35–44','45–54','55–64','65+'], ageBand=n=>n<18?0:n<25?1:n<35?2:n<45?3:n<55?4:n<65?5:6;
+const PROV77='กรุงเทพ กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยโสธร ยะลา ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อำนาจเจริญ อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี'.split(' ');
+/* typed names vary: doubled vowel marks, "จังหวัด", a few spellings */
+const provOf=v=>{let t=String(v??'').normalize('NFC').replace(/([\u0e31\u0e34-\u0e3a\u0e47-\u0e4e])\1+/g,'$1').replace(/\s+/g,'').replace(/^(จังหวัด|จ\.)/,'');
+  t={'กรุงเทพมหานคร':'กรุงเทพ','กรุงเทพฯ':'กรุงเทพ','กทม':'กรุงเทพ','กทม.':'กรุงเทพ','กาฬสินธิ์':'กาฬสินธุ์','อยุธยา':'พระนครศรีอยุธยา','โคราช':'นครราชสีมา','ศรีษะเกษ':'ศรีสะเกษ'}[t]||t;return PROV77.includes(t)?t:''};
+const SEX_OF=v=>{const t=String(v??'').trim().toLowerCase();return/^(หญิง|ญ|female|f)$/.test(t)?0:/^(ชาย|ช|male|m)$/.test(t)?1:/lgbt|ทางเลือก|อื่น/.test(t)?2:-1};
+const GEN_OF=(v,a)=>{const t=String(v??'').trim().toUpperCase().replace(/^GEN\s*/,'')[0];let i='BXYZ'.indexOf(t||'?');if(i<0&&a)i=a>=62?0:a>=46?1:a>=30?2:3;return i};
+/* reads the cells of an .xlsx file: a zip of XML files, opened with what the browser already has */
+async function xlsxOpen(buf){
+  const v=new DataView(buf), u8=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('notxlsx');
+  const files={};let p=v.getUint32(e+16,true);
+  for(let i=0,n=v.getUint16(e+10,true);i<n&&v.getUint32(p,true)===0x02014b50;i++){
+    const nl=v.getUint16(p+28,true);files[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={m:v.getUint16(p+10,true),c:v.getUint32(p+20,true),o:v.getUint32(p+42,true)};
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  if(!files['xl/workbook.xml'])throw new Error('notxlsx');
+  const xml=async name=>{const f=files[name];if(!f)return null;const s=f.o+30+v.getUint16(f.o+26,true)+v.getUint16(f.o+28,true), raw=u8.subarray(s,s+f.c);
+    const t=f.m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(raw);
+    return new DOMParser().parseFromString(t,'application/xml')};
+  const tags=(d,t)=>d?[...d.getElementsByTagNameNS('*',t)]:[];
+  const text=el=>tags(el,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const sst=tags(await xml('xl/sharedStrings.xml'),'si').map(text);
+  const rel=Object.fromEntries(tags(await xml('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/')]));
+  const col=r=>[...r.replace(/\d+/g,'')].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;
+  return Promise.all(tags(await xml('xl/workbook.xml'),'sheet').map(async s=>{
+    const id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id');
+    return{name:s.getAttribute('name'),rows:tags(await xml(rel[id]),'row').map(r=>{const o=[];tags(r,'c').forEach((c,i)=>{const t=c.getAttribute('t'),x=tags(c,'v')[0],val=t==='s'?sst[+(x||{}).textContent]:t==='inlineStr'?text(c):x?x.textContent:'';
+      const s=String(val??'').trim();if(s&&t!=='e')o[c.getAttribute('r')?col(c.getAttribute('r')):i]=s});return o})}}));
+}
+/* survey sheet → one anonymous line per person: [survey, gender, age band, generation, province, [product,brand,…], [formulas], months of use]; -1 means not recorded */
+function insightFrom(sheets,file){
+  const NEVER=/ชื่อ|นามสกุล|เบอร์|โทร|mail|ที่อยู่|ไลน์|line|รหัส|หมายเหตุ|remark|note|วันที่|ลายเซ็น|อายุ|จังหวัด|facebook|ig\b/i, PRIV=/\d{5,}|@/;
+  const picked=[];
+  sheets.forEach(s=>{const hr=s.rows.slice(0,10).findIndex(r=>r.includes('ประเภทงาน')&&r.includes('เพศ')&&r.includes('จังหวัด'));if(hr<0)return;
+    const H=s.rows[hr], at=h=>H.findIndex(x=>x&&x.toLowerCase()===h), ev=at('ประเภทงาน');
+    const cols=[];H.forEach((h,i)=>{if(i>ev&&h&&!/^สูตร|^ระยะเวลา/.test(h)&&!NEVER.test(h))cols.push([i,h.replace(/\s+/g,' ')])});
+    if(cols.length>=5)picked.push({name:s.name,body:s.rows.slice(hr+1),ev,cols,sex:at('เพศ'),age:at('อายุ'),gen:at('gen'),ok:at('pdpa'),pv:at('จังหวัด'),fm:H.findIndex(h=>/^สูตร/.test(h||'')),mo:H.findIndex(h=>/^ระยะเวลา/.test(h||''))})});
+  if(!picked.length)throw new Error('nosheet');
+  const D={ev:[],pv:[],pc:[],br:[],fm:[]}, ix=(k,v)=>{let i=D[k].indexOf(v);if(i<0)i=D[k].push(v)-1;return i};
+  const rows=[], left={consent:0}, skipped=new Set();let badProv=0;
+  picked.forEach(S=>{
+    /* a product column this page does not know yet is taken only when it holds short brand names, never numbers or addresses */
+    const cols=S.cols.filter(([i,h])=>{if(CAT_TH[h])return true;const vals=S.body.map(r=>r[i]).filter(Boolean),ok=vals.length&&new Set(vals).size<=60&&!vals.some(v=>PRIV.test(v)||v.length>40);if(!ok&&vals.length)skipped.add(h);return ok});
+    S.body.forEach(r=>{const ev=(r[S.ev]||'').replace(/\s+/g,' ');if(!ev)return;
+      if(S.ok>=0&&/ไม่/.test(r[S.ok]||'')){left.consent++;return}
+      const a=parseInt(r[S.age],10), age=a>=5&&a<=110?a:0, pv=provOf(r[S.pv]);if(r[S.pv]&&!pv)badProv++;
+      const prod=[];
+      cols.forEach(([i,h])=>{const v=r[i];if(!v)return;
+        if(h==='อาหารเสริม'){const c=/แคลเซียม|calcium/i.test(v),z=/ซิงค์|ซิงก์|zinc/i.test(v),d=/วิตามิน\s*ซี|vit\w*\s*\.?\s*c\b/i.test(v);
+          if(c)prod.push(ix('pc','แคลเซียม'),-1);if(z)prod.push(ix('pc','วิตามินซี+ซิงค์'),-1);else if(d)prod.push(ix('pc','วิตามินซี'),-1);if(c||z||d)return}
+        (PRIV.test(v)||v.length>40?['']:v.split('+')).forEach(b=>{b=b.trim().replace(/\s+/g,' ');prod.push(ix('pc',h),b?ix('br',b):-1)})});
+      const fm=S.fm>=0&&r[S.fm]&&!PRIV.test(r[S.fm])?r[S.fm].split('+').map(x=>x.trim()).filter(Boolean).map(x=>ix('fm',x)):[], mo=S.mo>=0?parseInt(r[S.mo],10)||0:0;
+      rows.push([ix('ev',picked.length>1?`${ev} (${S.name.replace(/^Y\./,'')})`:ev),SEX_OF(r[S.sex]),age?ageBand(age):-1,GEN_OF(r[S.gen],age),pv?ix('pv',pv):-1,prod,fm,mo])})});
+  if(!rows.length)throw new Error('empty');
+  return{rec:{v:1,at:new Date().toISOString(),src:String(file||'').slice(0,80),left,...D,rows},skipped:[...skipped],badProv,sheets:picked.map(s=>s.name)};
+}
+const insValid=d=>d&&d.v===1&&Array.isArray(d.rows)&&['ev','pv','pc','br','fm'].every(k=>Array.isArray(d[k]));
+let INS=null, INS_P=[], INS_WAIT=false, INS_NONE=false, INS_NEW=null, PRIV_OPEN=null, inFocus='';
+const IN0=()=>({pv:[],age:[],sex:[],pc:[],br:[],ev:[]});let inF=IN0();
+function insUse(d){INS=d;INS_P=d.rows.map(r=>{const pr=new Map();for(let i=0;i<r[5].length;i+=2){const c=d.pc[r[5][i]];if(!pr.has(c))pr.set(c,[]);if(r[5][i+1]>=0)pr.get(c).push(d.br[r[5][i+1]])}
+  return{ev:d.ev[r[0]],sex:(GENDER[r[1]]||[''])[0],age:AGES[r[2]]||'',gen:(GENS[r[3]]||[''])[0],pv:d.pv[r[4]]||'',pr,fm:(r[6]||[]).map(i=>d.fm[i]),mo:r[7]||0}})}
+/* the lock: asks the database as a stranger would, with no sign-in. A row that comes back means anyone can read it. */
+async function privOpen(){const c=window.MS_SUPABASE||{};if(!SB||!c.url)return false;
+  const r=await fetch(`${c.url}/rest/v1/docs?collection=eq.private&select=id&limit=1`,{headers:{apikey:c.anonKey},cache:'no-store'});if(!r.ok)return r.status===401||r.status===403?false:Promise.reject(new Error('probe'));return(await r.json()).length>0}
+const lockNote=()=>PRIV_OPEN&&ROLE==='admin'?`<div class="notice locknote"><b>ข้อมูลผลสำรวจยังไม่ได้ล็อก</b> · คนที่ไม่ได้เข้าสู่ระบบยังอ่านได้ วิธีล็อก: กดคัดลอก SQL › เปิด Supabase › SQL Editor › New query › วาง › Run แล้วกลับมากดตรวจอีกครั้ง <span class="lockbtns"><button type="button" class="btn sm" data-lock="copy">คัดลอก SQL</button><button type="button" class="btn ghost sm" data-lock="again">ตรวจอีกครั้ง</button></span></div>`:'';
+async function lockCheck(){try{PRIV_OPEN=await privOpen()}catch(e){PRIV_OPEN=null}if(PRIV_OPEN&&['events','insight'].includes(view()))document.querySelectorAll('.lockhere').forEach(x=>x.innerHTML=lockNote())}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-lock]');if(!b)return;
+  if(b.dataset.lock==='copy'){try{const t=await(await fetch('private.sql',{cache:'no-store'})).text();if(!/create policy/.test(t))throw 0;await navigator.clipboard.writeText(t);toast('คัดลอก SQL แล้ว วางใน Supabase ได้เลย',1)}catch(x){toast('คัดลอกไม่ได้ เปิดไฟล์ private.sql ใน repo แทน')}return}
+  b.disabled=true;PRIV_OPEN=null;await lockCheck();if(PRIV_OPEN===false){toast('ล็อกแล้ว คนนอกอ่านไม่ได้',1);document.querySelectorAll('.lockhere').forEach(x=>x.innerHTML='')}else{b.disabled=false;toast(PRIV_OPEN?'ยังไม่ได้ล็อก ลองรัน SQL อีกครั้ง':'ตรวจไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่')}});
+async function loadInsight(){if(INS_WAIT)return;INS_WAIT=true;let bad=false;
+  try{const s=await DB.doc(INS_DOC).get();if(s.exists&&insValid(s.data()))insUse(s.data())}catch(e){bad=true}
+  INS_WAIT=false;INS_NONE=!INS&&(bad?'err':'none');if(view()==='insight')insight()}
+const insCanLoad=()=>ROLE==='admin'||!SB&&CAN.edit;
+function insUp(){if(!insCanLoad())return'';const n=INS_NEW;
+  return`<section class="insup" id="insup"><div class="box"><h3>${INS?'Update from the survey Excel · อัปเดตข้อมูล':'Choose the survey Excel · เลือกไฟล์ Excel ผลสำรวจ'}</h3>
+   <p class="small muted" style="margin:0">เลือกไฟล์ฐานข้อมูลลูกค้า (.xlsx) เว็บจะอ่านไฟล์ในเครื่องนี้ แล้วเก็บเฉพาะ เพศ ช่วงอายุ Gen จังหวัด งานที่เก็บ และสินค้าที่ใช้ ส่วนชื่อ เบอร์โทร ที่อยู่ และอีเมลจะไม่ถูกส่งออกจากเครื่อง</p>
+   <label class="btn${INS||n?' ghost':''}" style="align-self:flex-start;margin-top:4px">Choose Excel file<input type="file" id="insfile" accept=".xlsx" class="vh"></label><div id="insmsg" class="small" aria-live="polite">${n?`<p style="margin:4px 0"><b>${fmt(n.rec.rows.length)} คน</b> จาก ${n.rec.ev.length} งาน · ${n.rec.pc.length} สินค้า · ${n.rec.pv.length} จังหวัด (ชีต ${esc(n.sheets.join(', '))})</p>
+    <p class="muted" style="margin:4px 0">${n.rec.left.consent?`ไม่นับ ${fmt(n.rec.left.consent)} คนที่ตอบไม่ยินยอม PDPA · `:''}สินค้าที่อ่านได้: ${n.rec.pc.map(esc).join(', ')}${n.skipped.length?` · คอลัมน์ที่ไม่ได้เก็บ: ${n.skipped.map(esc).join(', ')}`:''}${n.badProv?` · อ่านชื่อจังหวัดไม่ออก ${fmt(n.badProv)} คน`:''}</p>
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="inssave">Save ${fmt(n.rec.rows.length)} people</button><button type="button" class="btn ghost" id="insno">Cancel</button></div>`:''}</div></div></section>`}
+function insUpWire(){const inp=$('#insfile');if(!inp)return;const say=t=>{$('#insmsg').textContent=t};
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;say('Reading the file…');
+    try{if(f.size>40e6)throw new Error('big');if(!window.DecompressionStream)throw new Error('old');INS_NEW=insightFrom(await xlsxOpen(await f.arrayBuffer()),f.name);const box=$('#insup');box.outerHTML=insUp();insUpWire();$('#inssave').focus()}
+    catch(e){inp.value='';say({notxlsx:'ไฟล์นี้ไม่ใช่ .xlsx ถ้าเป็นไฟล์ .xls หรือ .csv ให้บันทึกเป็น .xlsx ก่อน',nosheet:'ไม่พบชีตที่มีคอลัมน์ เพศ จังหวัด ประเภทงาน และสินค้า',empty:'ไม่พบรายชื่อผู้ตอบในชีต',big:'ไฟล์ใหญ่เกิน 40 MB',old:'เบราว์เซอร์นี้เก่าเกินไป ลองเปิดด้วย Chrome รุ่นล่าสุด'}[e.message]||'อ่านไฟล์นี้ไม่ได้ ลองเปิดใน Excel แล้วบันทึกใหม่')}};
+  if(!INS_NEW)return;
+  $('#insno').onclick=()=>{INS_NEW=null;$('#insup').outerHTML=insUp();insUpWire()};
+  $('#inssave').onclick=async()=>{const b=$('#inssave');b.disabled=true;b.textContent='Saving…';
+    try{ /* nothing is saved until the database refuses a stranger */
+      let open=await privOpen();
+      if(!open&&SB){const [a,c]=await Promise.all([DB.doc(INS_DOC).get(),DB.doc(EV_DOC).get()]);if(!a.exists&&!c.exists){await DB.doc(INS_DOC).set({v:0});open=await privOpen()}}
+      if(open){PRIV_OPEN=true;if(!INS)INS_NONE='none';insight();$('.lockhere').scrollIntoView({block:'center'});toast('ยังไม่ได้บันทึก ต้องล็อกฐานข้อมูลก่อน');return}
+      await DB.doc(INS_DOC).set(INS_NEW.rec);insUse(INS_NEW.rec);INS_NEW=null;inF=IN0();insight();scrollTo({top:0,behavior:'instant'});toast('บันทึกข้อมูลแล้ว',1)
+    }catch(e){b.disabled=false;b.textContent='Save again';toast('บันทึกไม่สำเร็จ ลองอีกครั้ง')}}}
+/* a person is in the group when every chosen filter fits; inside one filter, any of the choices is enough */
+const IN_K={pv:p=>[p.pv],age:p=>[p.age],sex:p=>[p.sex],pc:p=>[...p.pr.keys()],ev:p=>[p.ev],br:(p,f)=>[...new Set([...p.pr].filter(([c])=>!f.pc.length||f.pc.includes(c)).flatMap(x=>x[1]))]};
+const inHit=(p,f,skip)=>Object.keys(IN_K).every(k=>k===skip||!f[k].length||IN_K[k](p,f).some(v=>f[k].includes(v)));
+const tally=(L,fn)=>{const m={};L.forEach(p=>fn(p).forEach(v=>{if(v)m[v]=(m[v]||0)+1}));return m};
+const byN=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'th'));
+const inName=(k,v)=>k==='sex'?(SEXL.find(x=>x[0]===v)||[,v])[1]:v;
+/* many surveys chosen at once usually means all but one or two were kept */
+const evSay=f=>{const o=INS.ev.filter(e=>!f.ev.includes(e));return o.length&&o.length<3?`without ${o.join(' and ')}`:`${f.ev.length} surveys`};
+const inSay=f=>['sex','age','pv','pc','br','ev'].filter(k=>f[k].length).map(k=>k==='ev'&&f.ev.length>3?evSay(f):({pc:'use ',age:'age '}[k]||'')+f[k].map(v=>k==='pc'?(CAT_TH[v]||v).toLowerCase():k==='age'?v:inName(k,v)).join(' or ')).join(' · ').replace(/^without/,'everyone without').replace(/^[a-z]/,c=>c.toUpperCase());
+const SEXL=[['หญิง','Women'],['ชาย','Men'],['LGBTQ','LGBTQ+']];
+/* bars with the count and, once there are ten people or more, their share */
+const inBars=(rows,tot)=>{const m=Math.max(...rows.map(r=>r[1]));return`<ul class="cbars pc">${rows.map(([l,n])=>`<li><span title="${esc(l)}">${esc(l)}</span><span class="track"><i style="width:${100*n/m}%"></i></span><b class="num">${fmt(n)}${tot>=10?` <span class="muted">${pct(n,tot)}</span>`:''}</b></li>`).join('')}</ul>`};
+const INS_SHELF={'แป้งเย็น':'Cooling Powder','เจลอาบน้ำ':'Liquid Wash','สบู่ก้อน':'Bar Soap','สเปรย์กันแดด':'Sun Spray','โลชั่นทาผิว':'Body Lotion','กันแดดตัว':'Body Sun','สเปรย์กันยุง':'Mosquito Repellent'};
+function insight(){
+  if(!ACCESS_READY){evMsg('Checking your access…','','insight');return}
+  if(!evAllowed()){INS=null;INS_P=[];lockedPage('insight','Target insights are for Editors and Admins only. · หน้านี้ดูได้เฉพาะ Editor และ Admin');return}
+  if(!INS){if(INS_NONE){const m=INS_NONE;INS_NONE=false;evMsg(m==='err'?'Could not load the survey answers. Check the connection and reload the page.':'Choose a target group and see what our surveys already know about it.',`<div class="lockhere">${lockNote()}</div>`+(m==='err'?'':insCanLoad()?insUp():'<div class="notice">ยังไม่มีข้อมูล ให้ Admin เลือกไฟล์ Excel ผลสำรวจในหน้านี้หนึ่งครั้ง</div>'),'insight');insUpWire();if(PRIV_OPEN===null&&ROLE==='admin')lockCheck();return}
+    evMsg('Loading the survey answers…','','insight');loadInsight();return}
+  const d=INS;
+  $('#app').innerHTML=shell('Team board · Target insights','Project board','Choose the target group for the next project and see what our surveys already say about them. No names or contact details are kept here.',
+    stat(fmt(INS_P.length),'People in the data','people')+stat(d.ev.length,'Surveys and events','stall')+stat(d.pv.length,'Provinces','pin')+stat(d.pc.length,'Products asked about','box'))+projTabs('insight')+
+  `<div class="wrap content"><div class="lockhere">${lockNote()}</div>
+   <section class="insf" id="insf" aria-label="Target group"></section>
+   <section class="insr"><div class="box crowdbox"><div class="crowd"><canvas id="crowd" aria-hidden="true"></canvas></div><div class="crowdt" id="inhead" aria-live="polite"></div></div></section>
+   <div id="inbody"></div>
+   <p class="small muted" style="margin-top:14px">Source: ${esc(d.src||'survey Excel')}, saved ${esc(when(d.at))}.${d.left&&d.left.consent?` ${fmt(d.left.consent)} people who did not consent (PDPA) are left out, so numbers here can be lower than in Event survey results.`:''} Someone who answered at two events is counted twice.</p>${insUp()}</div>`;
+  insUpWire();insDraw(true);if(PRIV_OPEN===null&&ROLE==='admin')lockCheck();
+}
+function insDraw(first){
+  const P=INS_P, f=inF, G=P.filter(p=>inHit(p,f)), n=G.length, any=Object.values(f).some(a=>a.length);
+  const cnt=k=>tally(P.filter(p=>inHit(p,f,k)),p=>IN_K[k](p,f));
+  /* filters */
+  const chips=(k,vals)=>{const c=cnt(k);return vals.map(v=>`<button type="button" class="pill" data-in-k="${k}" data-in-v="${esc(v)}" aria-pressed="${f[k].includes(v)}"${c[v]||f[k].includes(v)?'':' disabled'}>${esc(inName(k,v))} <span class="num">${fmt(c[v]||0)}</span></button>`).join('')};
+  const pick=(k,l,t,name=v=>v)=>{const c=byN(cnt(k)).filter(([v])=>!f[k].includes(v));return`<label><span>${l}</span><select class="select" data-in-s="${k}"><option value="">${f[k].length?'Add another':t}</option>${c.map(([v,m])=>`<option value="${esc(v)}">${esc(name(v))} (${fmt(m)})</option>`).join('')}</select>${k==='ev'&&f.ev.length>3?`<span class="inon"><button type="button" class="pill" data-in-drop="ev" aria-pressed="true" aria-label="Use all surveys again">${esc(evSay(f).replace(/^w/,'W'))} ×</button></span>`:f[k].length?`<span class="inon">${f[k].map(v=>`<button type="button" class="pill" data-in-k="${k}" data-in-v="${esc(v)}" aria-pressed="true" aria-label="Remove ${esc(name(v))}">${esc(name(v))} ×</button>`).join('')}</span>`:''}</label>`};
+  const act=document.activeElement, keep=act&&act.closest&&act.closest('#insf')?act.dataset.inK?`[data-in-k="${act.dataset.inK}"][data-in-v="${CSS.escape(act.dataset.inV)}"]`:act.dataset.inS?`[data-in-s="${act.dataset.inS}"]`:'':'';
+  $('#insf').innerHTML=`<div class="box"><div class="insh"><h2>Target group</h2><button type="button" class="linkbtn" id="inclr"${any?'':' hidden'}>Clear all</button></div>
+   <div class="insc"><fieldset><legend>Gender</legend><div class="pills">${chips('sex',SEXL.map(g=>g[0]))}</div></fieldset><fieldset><legend>Age</legend><div class="pills">${chips('age',AGES)}</div></fieldset></div>
+   <div class="inss">${pick('pv','Province','All provinces')}${pick('pc','Product they use','Any product',v=>CAT_TH[v]?`${CAT_TH[v]} · ${v}`:v)}${pick('br','Brand','Any brand')}${pick('ev','Survey','All surveys')}</div></div>`;
+  if(keep){const k=$('#insf').querySelector(keep)||$('#insf').querySelector(`[data-in-s="${act.dataset.inK}"]`);k&&k.focus({preventScroll:true})}
+  /* headline */
+  const miss=k=>f[k].length?P.filter(p=>inHit(p,f,k)&&!IN_K[k](p,f).some(Boolean)).length:0, noAge=miss('age'), noSex=miss('sex'), noPv=miss('pv');
+  const gaps=[[noAge,'age'],[noSex,'gender'],[noPv,'province']].filter(x=>x[0]).map(([m,l])=>`${fmt(m)} more ${m===1?'person fits':'people fit'} the rest but ${m===1?'has':'have'} no ${l} on record`);
+  const top=k=>byN(tally(G,p=>IN_K[k](p,f)))[0];
+  $('#inhead').innerHTML=`<p class="inq">${any?esc(inSay(f)):'Everyone in the surveys'}</p><p class="inn"><b class="num">${fmt(n)}</b> <span>${n===1?'person':'people'}${any?` of ${fmt(P.length)} (${pct(n,P.length)})`:''}</span></p>
+   ${n&&n<30?`<p class="inwarn">${n<10?'Too few people to read percentages. Use these as single answers.':'A small group. Read the percentages as hints, not as proof.'}</p>`:''}${gaps.length?`<p class="small muted" style="margin:6px 0 0">${gaps.join('; ')}.</p>`:''}`;
+  crowdDraw(P.map(p=>inHit(p,f)),first);
+  const B=$('#inbody');
+  if(!n){ /* say which choice empties the group */
+    const outs=Object.keys(IN_K).filter(k=>f[k].length).map(k=>[k,P.filter(p=>inHit(p,f,k)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+    B.innerHTML=`<section><div class="box"><h3>No one in the data fits all of these</h3><p class="small muted" style="margin:0">${outs.length?'Remove one choice to see the nearest group.':'Clear the filters and start with one choice.'}</p><div class="pills">${outs.map(([k,m])=>`<button type="button" class="pill" data-in-drop="${k}">Without ${{pv:'province',age:'age',sex:'gender',pc:'product',br:'brand',ev:'survey'}[k]}: ${fmt(m)} ${m===1?'person':'people'}</button>`).join('')}</div></div></section>`;insWire();return}
+  const prods=byN(tally(G,p=>[...p.pr.keys()])), F=prods.some(([c])=>c===inFocus)?inFocus:f.pc.find(c=>prods.some(x=>x[0]===c))||(prods[0]||[''])[0];
+  /* a survey that only talked to users of one product makes that product look universal */
+  const evs=byN(tally(G,p=>[p.ev])), evAll=tally(P,p=>[p.ev]);
+  const only=evs.filter(([e,m])=>m>=n*.1&&evAll[e]>=20).map(([e,m])=>{const all=P.filter(p=>p.ev===e),c=byN(tally(all,p=>[...p.pr.keys()]))[0];return c&&c[1]===all.length&&!f.pc.includes(c[0])?[e,c[0],m]:null}).filter(Boolean).slice(0,2);
+  const box=(t,h)=>`<div class="box"><h3>${t}</h3>${h}</div>`, none='<p class="small muted">Not recorded for this group.</p>';
+  const ages=AGES.map(a=>[a,G.filter(p=>p.age===a).length]).filter(x=>x[1]), pvs=byN(tally(G,p=>[p.pv]));
+  B.innerHTML=`<section><div class="sh"><h2>What they use</h2><span class="small muted ponly2">Choose a product for its brands and formulas</span></div>
+    ${only.map(([e,c,m])=>`<div class="notice innote">${esc(e)} only interviewed people who use ${esc((CAT_TH[c]||c).toLowerCase())} (${fmt(m)} of this group), so that product reads high here. <button type="button" class="linkbtn" data-in-no="${esc(e)}">Leave this survey out</button></div>`).join('')}
+    <div class="two prodsplit"><div class="box"><ul class="bars pick" id="inprods">${prods.map(([c,m])=>`<li><button type="button" data-in-p="${esc(c)}" aria-pressed="${c===F}"><span>${esc(CAT_TH[c]||c)} <span class="muted">${CAT_TH[c]?esc(c):''}</span></span><span class="track"><i style="width:${100*m/prods[0][1]}%"></i></span><b class="num">${fmt(m)} <span class="muted" style="font-weight:400">${pct(m,n)}</span></b></button></li>`).join('')||'<li class="muted">No product answers.</li>'}</ul></div>
+    <div class="box" id="indetail" aria-live="polite"></div></div></section>
+   <section><div class="sh"><h2>Who they are</h2></div><div class="two">
+${[f.sex.length===1?'':box('Gender',people10(tally(G,p=>[p.sex]),SEXL)+stackBar(tally(G,p=>[p.sex]),SEXL,'Gender')),box('Generation',stackBar(tally(G,p=>[p.gen]),GENS,'Generation')),
+    f.age.length===1?'':box('Age',ages.length?inBars(ages,ages.reduce((a,x)=>a+x[1],0)):none),
+    f.pv.length===1?'':box('Provinces',pvs.length?inBars(pvs.slice(0,8),pvs.reduce((a,x)=>a+x[1],0))+(pvs.length>8?`<p class="small muted" style="margin:8px 0 0">and ${pvs.length-8} more provinces</p>`:''):none)].join('')}</div></section>
+   <section><div class="sh"><h2>Where we met them</h2></div><div class="tablewrap"><table class="cardy t-in"><thead><tr><th>Survey or event</th><th class="r">In this group</th><th class="r">Asked in total</th><th>Report</th></tr></thead><tbody>${evs.map(([e,m])=>`<tr><td class="w"><b>${esc(e)}</b></td><td class="r num" data-l="In this group">${fmt(m)}</td><td class="r num" data-l="Asked in total">${fmt(evAll[e])}</td><td>${EV_PDF[e]?`<a href="${esc(docPath(EV_PDF[e]))}" target="_blank" rel="noopener">PDF</a>`:''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  const detail=c=>{const el=$('#indetail');if(!c){el.innerHTML='<p class="small muted">No product answers.</p>';return}
+    const U=G.filter(p=>p.pr.has(c)), br=byN(tally(U,p=>[...new Set(p.pr.get(c))])), fm=c==='แป้งเย็น'?byN(tally(U,p=>[...new Set(p.fm)])):[], mo=c==='แป้งเย็น'?U.map(p=>p.mo).filter(Boolean).sort((a,b)=>a-b):[];
+    const med=mo.length?mo[mo.length>>1]:0, cat=INS_SHELF[c], S=cat?GROUPS.filter(g=>g.cat===cat):[], pr=S.map(g=>g.minPrice).filter(x=>x!=null).sort((a,b)=>a-b), nw=S.filter(g=>g.launch), show=[...nw,...S.filter(g=>!g.launch)].filter(g=>g.image).slice(0,4);
+    el.innerHTML=`<h3 class="indh">${cat?catIco(cat):''}<span>${esc(CAT_TH[c]||c)}<span class="small muted">${fmt(U.length)} of ${fmt(n)} people${n>=10?` (${pct(U.length,n)})`:''}</span></span></h3>
+     ${br.length?`<div class="small muted" style="margin-top:6px">Brand</div>${inBars(br.slice(0,8),U.length)}${br.length>8?`<p class="small muted" style="margin:6px 0 0">and ${br.length-8} more brands</p>`:''}`:''}
+     ${fm.length?`<div class="small muted" style="margin-top:14px">Formula</div>${inBars(fm.slice(0,8),U.length)}${fm.length>8?`<p class="small muted" style="margin:6px 0 0">and ${fm.length-8} more formulas</p>`:''}`:''}
+     ${med?`<p style="margin:14px 0 0">Half have used it for <b>${med>=24?`${+(med/12).toFixed(1)} years`:`${med} months`}</b> or longer <span class="muted small">(${fmt(mo.length)} answers)</span></p>`:''}
+     ${S.length?`<div class="inshelf"><div class="small muted">On the shelf now</div><p><b>${S.length}</b> products from <b>${new Set(S.map(g=>bkey(g.brand))).size}</b> brands${pr.length?`, ฿${fmt(pr[0])} to ฿${fmt(pr.at(-1))} for the smallest size`:''}${nw.length?`, <b>${nw.length}</b> launched in 2026`:''}</p><div class="inpk">${show.map(g=>`<span title="${esc(fullName(g.brand,g.name))}">${pic(g)}</span>`).join('')}</div><button type="button" class="btn ghost sm" data-in-cat="${esc(cat)}">Open ${esc(CAT_EN[cat].toLowerCase())} in Catalog</button></div>`:''}`;
+    document.querySelectorAll('#inprods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.inP===c))};
+  insDraw.detail=detail;detail(F);
+  if(!first)B.querySelectorAll('.sh,.box,.tablewrap').forEach(x=>x.dataset.mo='1'),B.querySelectorAll('[data-in]').forEach(x=>{x.dataset.see='1';x.classList.add('in')});
+  insWire();
+}
+function insWire(){
+  const tog=(k,v)=>{const a=inF[k],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);insDraw()};
+  $('#app').onchange=e=>{const s=e.target.closest('[data-in-s]');if(s&&s.value)tog(s.dataset.inS,s.value)};
+  $('#app').onclick=e=>{const t=e.target, b=t.closest('[data-in-k]');if(b){e.preventDefault();return tog(b.dataset.inK,b.dataset.inV)}
+    if(t.closest('#inclr')){inF=IN0();inFocus='';return insDraw()}
+    const p=t.closest('[data-in-p]');if(p){inFocus=p.dataset.inP;insDraw.detail(inFocus);if(innerWidth<760)$('#indetail').scrollIntoView({behavior:MOTION.matches?'smooth':'auto',block:'start'});return}
+    const dr=t.closest('[data-in-drop]');if(dr){inF[dr.dataset.inDrop]=[];return insDraw()}
+    const no=t.closest('[data-in-no]');if(no){inF.ev=(inF.ev.length?inF.ev:INS.ev).filter(x=>x!==no.dataset.inNo);return insDraw()}
+    const c=t.closest('[data-in-cat]');if(c){st.cat=c.dataset.inCat;location.hash='catalog'}};
+}
+/* the crowd: one dot is one person. The chosen people gather in the soap bubble, everyone else waits outside it. */
+let CROWD={pos:null,raf:0};
+function crowdDraw(on,first){
+  const c=$('#crowd');if(!c)return;const box=c.parentElement, W=box.clientWidth, H=box.clientHeight, dpr=Math.min(devicePixelRatio||1,2);if(!W)return;
+  c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d'), N=on.length, n=on.filter(Boolean).length, css=getComputedStyle(document.documentElement), col=css.getPropertyValue('--olive').trim(), dim=css.getPropertyValue('--muted').trim();
+  /* same dot spacing in both clusters, so their areas compare fairly */
+  const GA=Math.PI*(3-Math.sqrt(5)), R=k=>Math.sqrt(k);const fit=Math.min((H-14)/2/R(N),(W-26)/2/(R(n)+R(N-n)+.01)), s=n&&n<N?fit:Math.min((H-14)/2/R(N),(W-14)/2/R(N)), r=Math.max(1,s*.62);
+  const rA=n?R(n)*s+5:0, rB=N-n?R(N-n)*s+2:0, tot=2*rA+2*rB+(n&&n<N?10:0), x0=(W-tot)/2, cA=[x0+rA,H/2], cB=[W-x0-rB,H/2];
+  let a=0,b=0;const to=on.map(v=>{const i=v?a++:b++,q=(i+.5)*GA,d=Math.sqrt(i+.5)*s,o=v?cA:cB;return[o[0]+Math.cos(q)*d,o[1]+Math.sin(q)*d,v?1:0]});
+  const old=CROWD.pos&&CROWD.pos.length===N?CROWD.pos:to.map(p=>[p[0],p[1],p[2]]), oA=CROWD.A||[...cA,rA], nA=[...cA,rA];cancelAnimationFrame(CROWD.raf);
+  const paint=k=>{const e=1-Math.pow(1-k,3);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const m=(p,q)=>p+(q-p)*e, bx=m(oA[0],nA[0]),by=m(oA[1],nA[1]),br=m(oA[2],nA[2]);
+    if(br>2){const g=x.createRadialGradient(bx-br*.4,by-br*.5,br*.05,bx,by,br);g.addColorStop(0,'rgba(255,255,255,'+(css.getPropertyValue('--shine').trim()||'.9')+')');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(120,110,230,.14)');x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle=g;x.fill();x.globalAlpha=.4;x.strokeStyle=col;x.lineWidth=1.4;x.stroke();x.globalAlpha=1}
+    for(const pass of[0,1]){x.fillStyle=pass?col:dim;x.globalAlpha=pass?.9:.32;x.beginPath();for(let i=0;i<N;i++){if((to[i][2]?1:0)!==pass)continue;const px=m(old[i][0],to[i][0]),py=m(old[i][1],to[i][1]);x.moveTo(px+r,py);x.arc(px,py,r,0,7)}x.fill()}
+    x.globalAlpha=1;CROWD.pos=to.map((p,i)=>[m(old[i][0],p[0]),m(old[i][1],p[1]),p[2]]);CROWD.A=[bx,by,br]};
+  CROWD.on=on;if(first||!MOTION.matches){CROWD.pos=null;paint(1);return}
+  const t0=performance.now(), step=t=>{const k=Math.min(1,(t-t0)/650);if(!c.isConnected)return;paint(k);if(k<1)CROWD.raf=requestAnimationFrame(step)};CROWD.raf=requestAnimationFrame(step);
+}
+addEventListener('resize',()=>{if(view()==='insight'&&$('#crowd')&&CROWD.on)crowdDraw(CROWD.on,true)});
 
 /* ---------- audit ---------- */
 let aStatus='all';
@@ -1751,7 +1956,7 @@ async function fillNames(root){
   if(!USER||!els.length)return;
   try{const ps=await USER.profiles([...new Set(els.map(e=>e.dataset.uid))]);els.forEach(e=>{const p=ps[e.dataset.uid];if(p)e.textContent=p.isMe?'you':(p.name||'a teammate')})}catch(e){}
 }
-const ROUTES={events:'events',trends:'trends',catalog:'catalog',market:'market',board:'board',admin:'admin',audit:'audit',packs:'packs',updates:'trends',editor:'admin'};
+const ROUTES={events:'events',insight:'insight',trends:'trends',catalog:'catalog',market:'market',board:'board',admin:'admin',audit:'audit',packs:'packs',updates:'trends',editor:'admin'};
 const view=()=>ROUTES[location.hash.slice(1)]||'catalog';
 function refresh(kind){
   const v=view();
@@ -1762,7 +1967,7 @@ function refresh(kind){
     else if(v==='packs'&&$('#pkbody')){drawPacks();pkStats()}
   }
   if(kind==='board'&&v==='board')drawBoard();
-  if(kind==='state'&&(v==='board'||v==='admin'||v==='events'))VIEWS[v]();
+  if(kind==='state'&&(v==='board'||v==='admin'||v==='events'||v==='insight'))VIEWS[v]();
 }
 let SNAP='';
 async function loadSnapshot(){
@@ -2145,7 +2350,7 @@ function drawBoard(){
         ${Array.isArray(t.links)&&t.links.length?`<div class="nlinks docs">${docLinks(t)}</div>`:''}
         ${p?`<button class="prod" data-prod="${esc(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${esc(fullName(p.brand,p.title)+' '+p.size)}</span></button>`:''}
         <div class="foot"><span>${t.createdBy?`<span data-uid="${esc(t.createdBy)}">a teammate</span> · ${esc(when(t.createdAt))}`:esc(t.source||'a teammate')}</span>
-        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-edit="1" aria-label="Edit task" title="แก้ไขชื่อ รายละเอียด วันที่ และ Progress log">✎</button><button data-attach="1" aria-label="Edit folder and attachments" title="ย้ายโฟลเดอร์ / แนบไฟล์">📎</button><button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div>${canW&&EDIT_OPEN===t.id?editForm(t):canW&&ATTACH_OPEN===t.id?attachForm(t):''}</article>`};
+        ${canW?`<span class="acts">${ci>0?`<button data-move="-1" aria-label="Move to ${COLS[ci-1][1]}" title="Move to ${COLS[ci-1][1]}">←</button>`:''}${ci<2?`<button data-move="1" aria-label="Move to ${COLS[ci+1][1]}" title="Move to ${COLS[ci+1][1]}">→</button>`:''}<button data-edit="1" aria-label="Edit task" title="แก้ไขชื่อ รายละเอียด วันที่ และ Progress log">✎</button><button data-attach="1" aria-label="Edit folder and attachments" title="ย้ายโฟลเดอร์ / แนบไฟล์"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.4-2.3l7.8-7.8"/></svg></button><button data-del="ask" aria-label="Delete task" title="Delete task">×</button></span>`:''}</div>${canW&&EDIT_OPEN===t.id?editForm(t):canW&&ATTACH_OPEN===t.id?attachForm(t):''}</article>`};
     if(!ts.length&&(id!=='done'||!canW&&!folderNames().length)){body.innerHTML=`<p class="empty">${id==='todo'?(canW?'No tasks yet. Add the first one above.':'No tasks yet.'):'Drag a note here.'}</p>`;continue}
     if(id!=='done'){body.innerHTML=ts.map(card).join('');continue}
     /* Done: one folder per job type; click a folder to see the finished jobs inside */
@@ -2206,12 +2411,12 @@ function drawReview(){
     <p class="small muted" style="margin:4px 0 4px">⚡ เปลี่ยนรูปเร็ว: คลิกการ์ด → คัดลอกรูปจากเว็บ (คลิกขวา → Copy image) → กด Ctrl+V บันทึกให้ทันที หรือลากไฟล์รูปมาวางบนการ์ดก็ได้</p><p class="small muted" style="margin:0 0 12px">ดูรูปเทียบกับชื่อ ขนาด และแพ็ก แล้วกด ✓ ถ้าตรง หรือ ✗ ถ้าไม่ตรง · "น่าจะผิด" = ใช้รูปเดียวกับขนาดอื่น หรือถูกแจ้งให้เช็ก</p>
     ${list.length?`<div class="rv-grid">${list.slice(0,120).map(p=>{const pt={single:'Single',pack:'Pack',refill:'Refill'}[packType(p)]||'';const same=p.dupPhoto?ALL.filter(x=>x.image===p.image&&x.id!==p.id).map(x=>x.size):[];
       return`<div class="rv-card${p.photoReview==='ok'?' ok':p.photoReview==='wrong'?' bad':''}${RV_SEL===p.id?' sel':''}" data-id="${esc(p.id)}" tabindex="0">
-      ${RV_SEL===p.id&&CAN.edit?'<span class="rv-paste">📋 Ctrl+V เพื่อวางรูปใหม่</span>':''}
+      ${RV_SEL===p.id&&CAN.edit?'<span class="rv-paste">Ctrl+V เพื่อวางรูปใหม่</span>':''}
       <div class="rv-im">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<span class="small muted">No photo</span>'}</div>
       <div class="rv-tx"><b>${esc(fullName(p.brand,p.title))}</b><span class="rv-size">${esc(packTxt(p.size))}</span>${(p.variants||[]).length?`<span class="small">Pack: ${esc(p.variants.join(', '))}</span>`:''}<span class="small muted">${esc(CAT_EN[p.cat]||'')} · ID ${esc(p.id)}</span>
       ${same.length?`<span class="rv-warn">Same photo as: ${esc([...new Set(same)].join(', '))}</span>`:p.photoCheck?`<span class="rv-warn">${esc(p.photoCheck)}</span>`:''}</div>
       ${CAN.edit&&DB?`<div class="rv-b">${p.image?`<button class="btn" data-rv="ok" title="รูปตรงกับรายละเอียด">✓ ตรง</button><button class="btn ghost" data-rv="wrong" title="รูปไม่ตรง">✗ ไม่ตรง</button>`:''}<button class="btn ghost" data-rv="edit" title="เปิดแก้ไข / อัปโหลดรูปใหม่">✎</button></div>`:''}
-      </div>`}).join('')}</div>${list.length>120?`<p class="small muted">Showing 120 of ${fmt(list.length)}. Pick a category to see the rest, or review these first.</p>`:''}`:'<p class="empty">Nothing here. 🎉</p>'}`;
+      </div>`}).join('')}</div>${list.length>120?`<p class="small muted">Showing 120 of ${fmt(list.length)}. Pick a category to see the rest, or review these first.</p>`:''}`:'<p class="empty">Nothing left to do here.</p>'}`;
   $('#rvcat').onchange=e=>{edCat=e.target.value;drawReview()};
   $('#rvf').onclick=e=>{const b=e.target.closest('button');if(b){rvF=b.dataset.f;drawReview()}};
   const grid=el.querySelector('.rv-grid');
@@ -2255,7 +2460,7 @@ function drawMembers(){
     <div class="box"><h3>Access requests · คำขอสิทธิ์ (${pend.length})</h3>
       <p class="small muted" style="margin:0">People who signed in and are waiting. Pick a role to let them in, or reject.</p>
       ${pend.length?pend.map(m=>`<div class="mem-req"><div><b>${esc(m.email)}</b><div class="small muted">asked ${esc(ago(m.requested_at))}</div></div>
-        <div class="mem-b">${btns(m)}<button class="btn sm ghost" data-role="rejected" data-email="${esc(m.email)}">Reject</button></div></div>`).join(''):'<p class="small muted">No one is waiting. 🎉</p>'}
+        <div class="mem-b">${btns(m)}<button class="btn sm ghost" data-role="rejected" data-email="${esc(m.email)}">Reject</button></div></div>`).join(''):'<p class="small muted">No one is waiting.</p>'}
     </div>
     <div class="box"><h3>How people join · วิธีเพิ่มคน</h3>
       <p class="small" style="margin:0">Ask them to open this site, click <b>Sign in › Create an account</b> and set a password. They then appear under Access requests, and you pick their role.</p>
@@ -2290,7 +2495,7 @@ function admin(){
   $('#app').innerHTML=shell('Admin','Edit catalog data','Correct names, sizes, reference prices and registration numbers, or upload the right photo. Edits are stored separately from the survey data and can be reverted at any time.',
     stat(`<span id="k-ed">${Object.keys(EDITS).length}</span>`,'Rows edited','pencil')+stat(ALL.filter(p=>!p.image).length,'Rows with no photo','nocam')+stat(ALL.filter(p=>p.photoCheck).length,'Photos to check','eye')+stat(ALL.filter(p=>!p.registrationNumber).length,'Rows with no reg. no.','stamp'))+
   `<div class="wrap content">${dbNotice()}${DB&&!CAN.edit&&!SB?'<div class="notice">You can view the data. Only the owner and Editors can save changes.</div>':''}
-  <div class="pills edmode" role="tablist">${[['rows','Edit rows'],['review','🔍 Photo review · ตรวจรูป'],...(ROLE==='admin'?[['members',`👥 People & access · สมาชิก<span id="mem-n">${memPending()}</span>`]]:[])].map(([k,l])=>`<button class="pill" data-m="${k}" aria-pressed="${edMode===k}">${l}</button>`).join('')}</div>
+  <div class="pills edmode" role="tablist">${[['rows','Edit rows'],['review','Photo review · ตรวจรูป'],...(ROLE==='admin'?[['members',`People & access · สมาชิก<span id="mem-n">${memPending()}</span>`]]:[])].map(([k,l])=>`<button class="pill" data-m="${k}" aria-pressed="${edMode===k}">${l}</button>`).join('')}</div>
   <div id="rv"${edMode==='review'?'':' hidden'}></div>
   <div id="mem"${edMode==='members'?'':' hidden'}></div>
   <div class="ed"${edMode!=='rows'?' hidden':''}><aside class="ed-list"><div class="f">
@@ -2446,7 +2651,7 @@ function drawPacks(){
 /* ---------- PDF export: the header's PDF button prints a clean report of the page on screen.
    Product pages (catalog, pack summary) become numbered tables by category with photo, sizes, price and FDA no.;
    the other pages print as they are shown, without films, buttons or motion. The browser's print window saves the PDF. ---------- */
-const PDF_PAGE={catalog:'Catalog',packs:'Pack summary',trends:'Trends',market:'Market overview',board:'Project board',events:'Event survey results',admin:'Admin',audit:'Audit log'};
+const PDF_PAGE={catalog:'Catalog',packs:'Pack summary',trends:'Trends',market:'Market overview',board:'Project board',events:'Event survey results',insight:'Target insights',admin:'Admin',audit:'Audit log'};
 const thDate=()=>new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
 const pdfSize=r=>[r.size,...(r.variants||[])].filter(Boolean).join(' · ')||'—';
 const PDF_COLS='<colgroup><col style="width:36mm"><col style="width:16mm"><col style="width:35mm"></colgroup>', PACKWORD=/แพ[็๊่]?[คก]|รีฟิล|refill|ถุงเติม|ซอง/i;
@@ -2501,13 +2706,14 @@ function pdfReport(){
   const app=$('#app').cloneNode(true);
   app.removeAttribute('id');app.className='rp-snap';
   app.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  app.querySelectorAll('[data-end]').forEach(e=>e.textContent=e.dataset.end);
   app.querySelectorAll('details').forEach(d=>d.open=true);
   app.querySelectorAll('img[loading]').forEach(i=>i.loading='eager');
   app.querySelectorAll('.mo').forEach(e=>e.classList.add('in'));
   $('#app').querySelectorAll('canvas').forEach((c,i)=>{const t=app.querySelectorAll('canvas')[i];try{const im=new Image();im.src=c.toDataURL();im.style.maxWidth='100%';t.replaceWith(im)}catch(e){}});
   const ph=$('#app .phead'), h1=ph&&ph.querySelector('h1'), p=ph&&ph.querySelector('.wrap>p');
   const name=PDF_PAGE[v]||'Page';
-  return{name,html:pdfTop(name)+`<h1 class="rp-t">${h1?esc(h1.textContent):esc(name)}</h1>${p?`<p class="rp-sub">${esc(p.textContent)}</p>`:''}`,node:app};
+  return{name,html:pdfTop(name)+`<h1 class="rp-t">${h1&&v!=='insight'?esc(h1.textContent):esc(name)}</h1>${p?`<p class="rp-sub">${esc(p.textContent)}</p>`:''}`,node:app};
 }
 async function exportPDF(){
   const btn=$('#pdfbtn');if(btn.getAttribute('aria-busy')==='true')return;
@@ -2530,7 +2736,7 @@ async function exportPDF(){
 }
 $('#pdfbtn').onclick=exportPDF;
 /* ---------- routing ---------- */
-const VIEWS={trends,catalog,market,board,admin,audit,packs,events};
+const VIEWS={trends,catalog,market,board,admin,audit,packs,events,insight};
 /* motion: tag tiles for fade-up on scroll, count up plain numbers in the page header */
 const MOTION=matchMedia('(prefers-reduced-motion: no-preference)');
 const BG_DEFAULT='haze';
@@ -2574,8 +2780,8 @@ function countUp(b){
   if(b.dataset.cu||b.children.length)return; b.dataset.cu='1'; const t=b.textContent.trim(); if(!/^\d[\d,]*$/.test(t))return;
   const end=+t.replace(/,/g,''); if(end<10)return; const comma=t.includes(','), t0=performance.now(), dur=900;
   const f=n=>comma?n.toLocaleString('en-US'):String(n);
-  const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step)};
-  b.textContent=f(0); requestAnimationFrame(step);
+  const step=now=>{if(!b.isConnected)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=f(Math.round(end*e));if(k<1)requestAnimationFrame(step);else delete b.dataset.end};
+  b.dataset.end=t; b.textContent=f(0); requestAnimationFrame(step); /* the PDF reads data-end while the number is still running */
 }
 
 
@@ -2661,7 +2867,7 @@ const burstOn=(el,n)=>{if(!el)return;const r=el.getBoundingClientRect();burst(r.
 /* drawings on the number tiles play again when touched or pointed at */
 document.addEventListener('pointerover',e=>{if(!MOTION.matches)return;const s=e.target.closest&&e.target.closest('.stat');if(!s||s.contains(e.relatedTarget)||!s.querySelector('.sart'))return;s.classList.remove('play');s.getBoundingClientRect();s.classList.add('play')});
 /* phones: the page name stands in for the title once the title has scrolled away; touching the tab you are on goes back to the top */
-const PAGE_NAME={trends:'Trends',catalog:'Catalog',market:'Market',board:'Board',events:'Event survey',admin:'Admin',audit:'Audit log',packs:'All packs'};
+const PAGE_NAME={trends:'Trends',catalog:'Catalog',market:'Market',board:'Board',insight:'Insights',events:'Event survey',admin:'Admin',audit:'Audit log',packs:'All packs'};
 {const hd=document.querySelector('header');let raf=0;const upd=()=>{raf=0;const h=document.querySelector('#app h1');hd.classList.toggle('moved',scrollY>8);hd.classList.toggle('scrolled',scrollY>8&&(!h||h.getBoundingClientRect().bottom<hd.offsetHeight));
   const b=document.querySelector('.catbar,.pkbar');if(b)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hd.offsetHeight+1)};
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true})}
@@ -2803,7 +3009,7 @@ const staffNav=v=>document.documentElement.classList.toggle('staff',!!(CAN.edit|
 if('ResizeObserver' in window)new ResizeObserver(()=>placePill(document.querySelector('nav.tabs'),true)).observe(document.querySelector('nav.tabs a[href="#trends"]'));
 function route(){
   const v=view(); staffNav(v);
-  document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'?'board':v==='packs'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.hash==='#'+(v==='events'||v==='insight'?'board':v==='packs'?'catalog':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   {const hp=$('#hpage');if(hp)hp.textContent=PAGE_NAME[v]||'';document.querySelector('header').classList.remove('scrolled','moved')}
   const draw=()=>{VIEWS[v](); window.scrollTo({top:0,behavior:'instant'}); animateView(); slidePills(!route.done);if(v==='catalog')showChip($('#catbar'));if(v==='packs')showChip($('#pkc'))};
   if(route.done&&document.startViewTransition&&MOTION.matches&&!document.querySelector('dialog[open]')){try{route.vt&&route.vt.skipTransition()}catch(e){}route.vt=document.startViewTransition(draw)}else draw();
