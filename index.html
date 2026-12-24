@@ -841,7 +841,9 @@ function packTxt(v){return String(v).replace(/แพ[็๊่]?[คก]\s*(\d+)
 function sizeLabel(p){const s=packTxt(p.size);const v=(p.variants||[]).map(packTxt).join(', ');return v?s+' · '+v:s}
 /* expired: the FDA register lists this number as expired; unverified: matched by name only, not yet compared with the pack */
 const REG_NOTE={expired:'สิ้นอายุแล้ว',unverified:'รอเทียบฉลาก'};
-const regNote=r=>r.registrationNumber&&REG_NOTE[r.regStatus]||'';
+/* the number exists but is no longer in force: the FDA record (D.fda) says expired, void or cancelled, or the row was marked expired */
+const regEnded=r=>{const n=String(r.registrationNumber||'').trim();if(!n)return'';const s=((D.fda||{})[n]||{}).status||'';if(s){const m=s.match(/^(สิ้นอายุ|สิ้นสภาพ|ยกเลิก)/);return m?m[0]+'แล้ว':''}return r.regStatus==='expired'?REG_NOTE.expired:''};
+const regNote=r=>r.registrationNumber&&(regEnded(r)||REG_NOTE[r.regStatus])||'';
 function packType(p){const t=[p.name,p.size,...(p.variants||[]),p.note||'',p.status||''].join(' ');if(/ถุงเติม|refill|รีฟิล/i.test(t))return'refill';if((p.variants||[]).length||/\dx|x\s?\d|แพ[็๊่]?[คก]|pack/i.test(p.size))return'pack';return'single'}
 
 let D, CAT={};
@@ -1343,7 +1345,7 @@ function refresh(kind){
     if(v==='catalog'&&$('#grid'))draw();
     else if(v==='admin'){if(edMode==='review'){const y=scrollY;drawReview();scrollTo(0,y)}else if(edMode==='rows'){edList();edHist()}}
     else if(v==='trends'||v==='market')VIEWS[v]();
-    else if(v==='packs'&&$('#pkbody'))drawPacks();
+    else if(v==='packs'&&$('#pkbody')){drawPacks();pkStats()}
   }
   if(kind==='board'&&v==='board')drawBoard();
   if(kind==='state'&&(v==='board'||v==='admin'||v==='events'))VIEWS[v]();
@@ -1982,15 +1984,18 @@ function pick(id){
 
 /* ---------- all packs overview ---------- */
 let pkCat='all', pkBrand='', pkOnly='all';
+const pkCounts=()=>{const ph=PR.filter(p=>p.image&&!p.photoCheck).length;return[PR.length,ph,PR.length-ph,PR.filter(p=>p.registrationNumber).length]};
+/* the team's edits arrive after the page is drawn: bring the numbers at the top up to date with them */
+function pkStats(){const v=pkCounts();document.querySelectorAll('.phead .stat>b').forEach((b,i)=>{const n=document.createElement('b');n.textContent=fmt(v[i]);n.dataset.cu='1';b.replaceWith(n)})}
 function packs(){
   if(pkCat!=='all'&&!D.categories.some(c=>c.id===pkCat))pkCat='all';
   const brands=[...new Set(GROUPS.map(g=>g.brand))].sort((a,b)=>a.localeCompare(b));
-  const tot=PR.length, ph=PR.filter(p=>p.image&&!p.photoCheck).length, rg=PR.filter(p=>p.registrationNumber).length;
+  const [tot,ph,no,rg]=pkCounts();
   $('#app').innerHTML=shell('<a href="#catalog" class="backlink">← Catalog</a> · Pack summary','All packs','Every size and pack in the survey with its own photo, packaging, reference price and FDA notification number. Use it to see at a glance which packs still need a photo or a number.',
-    stat(fmt(tot),'Packs surveyed')+stat(fmt(ph),'With a matching photo')+stat(fmt(tot-ph),'Need a photo')+stat(fmt(rg),'With FDA no.'))+
+    stat(fmt(tot),'Packs surveyed')+stat(fmt(ph),'With a matching photo')+stat(fmt(no),'Need a photo')+stat(fmt(rg),'With FDA no.'))+
   `<div class="wrap content"><div class="tool">
     <div class="pills" id="pkc">${[['all','All categories'],...D.categories.map(c=>[c.id,CAT_EN[c.id]])].map(([k,l])=>`<button class="pill" data-c="${esc(k)}" aria-pressed="${pkCat===k}">${esc(l)}</button>`).join('')}</div></div>
-    <div class="tool"><div class="seg" id="pko">${[['all','All packs'],['nophoto','Need a photo'],['noreg','No FDA no.']].map(([k,l])=>`<button data-o="${k}" aria-pressed="${pkOnly===k}">${l}</button>`).join('')}</div>
+    <div class="tool"><div class="seg" id="pko">${[['all','All packs'],['nophoto','Need a photo'],['noreg','No FDA no.'],['ended','FDA no. expired']].map(([k,l])=>`<button data-o="${k}" aria-pressed="${pkOnly===k}">${l}</button>`).join('')}</div>
     <select class="select" id="pkb" aria-label="Brand"><option value="">All brands</option>${brands.map(b=>`<option${b===pkBrand?' selected':''}>${esc(b)}</option>`).join('')}</select></div>
     <div id="pkbody"></div></div>`;
   $('#pkc').onclick=e=>{const b=e.target.closest('button');if(b){pkCat=b.dataset.c;document.querySelectorAll('#pkc button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawPacks()}};
@@ -1999,12 +2004,12 @@ function packs(){
   $('#pkbody').onclick=e=>{const b=e.target.closest('.pk');if(b)detail(b.dataset.id)};
   drawPacks();
 }
+const pkKeep=r=>pkOnly==='all'||(pkOnly==='nophoto'&&(!r.image||r.photoCheck))||(pkOnly==='noreg'&&!r.registrationNumber)||(pkOnly==='ended'&&!!regEnded(r));
 function drawPacks(){
-  const keep=r=>pkOnly==='all'||(pkOnly==='nophoto'&&(!r.image||r.photoCheck))||(pkOnly==='noreg'&&!r.registrationNumber);
   const cats=D.categories.filter(c=>pkCat==='all'||c.id===pkCat);
   let html='';
   for(const c of cats){
-    const gs=GROUPS.filter(g=>g.cat===c.id&&(!pkBrand||g.brand===pkBrand)).map(g=>({...g,show:g.rows.filter(keep)})).filter(g=>g.show.length);
+    const gs=GROUPS.filter(g=>g.cat===c.id&&(!pkBrand||g.brand===pkBrand)).map(g=>({...g,show:g.rows.filter(pkKeep)})).filter(g=>g.show.length);
     if(!gs.length)continue;
     const all=GROUPS.filter(g=>g.cat===c.id).flatMap(g=>g.rows), ph=all.filter(r=>r.image&&!r.photoCheck).length, rg=all.filter(r=>r.registrationNumber).length;
     const byB={};gs.forEach(g=>(byB[g.brand]=byB[g.brand]||[]).push(g));
@@ -2049,15 +2054,14 @@ function pdfProducts(forms,{title,sub,filters,notes=[]}){
 function pdfReport(){
   const v=view(), catTh=c=>c==='all'?'ทุกหมวด':`${CAT[c]||c} (${CAT_EN[c]||c})`;
   if(v==='packs'){
-    const keep=r=>pkOnly==='all'||(pkOnly==='nophoto'&&(!r.image||r.photoCheck))||(pkOnly==='noreg'&&!r.registrationNumber);
     /* same formula, same FDA no.: with "No FDA no.", a formula whose other size has a number is left out and listed in the notes */
     const pool=GROUPS.filter(g=>(pkCat==='all'||g.cat===pkCat)&&(!pkBrand||g.brand===pkBrand));
     const sib=pkOnly==='noreg'?pool.filter(g=>g.rows.some(r=>r.registrationNumber)&&g.rows.some(r=>!r.registrationNumber)):[];
-    const forms=pool.filter(g=>!sib.includes(g)).map(g=>({g,rows:g.rows.filter(keep)})).filter(f=>f.rows.length)
+    const forms=pool.filter(g=>!sib.includes(g)).map(g=>({g,rows:g.rows.filter(pkKeep)})).filter(f=>f.rows.length)
       .sort((a,b)=>D.categories.findIndex(c=>c.id===a.g.cat)-D.categories.findIndex(c=>c.id===b.g.cat)||a.g.brand.localeCompare(b.g.brand)||a.g.order-b.g.order);
-    const only={all:'ทุกแพ็ก',nophoto:'แพ็กที่ยังไม่มีรูป',noreg:'แพ็กที่ยังไม่มีเลขจดแจ้ง อย.'}[pkOnly];
-    return{name:pkOnly==='noreg'?'Packs without FDA no.':pkOnly==='nophoto'?'Packs needing a photo':'Pack summary',
-      html:pdfProducts(forms,{title:pkOnly==='noreg'?'สรุปสินค้าที่ยังไม่มีเลขจดแจ้ง อย.':pkOnly==='nophoto'?'สรุปแพ็กที่ยังไม่มีรูปสินค้า':'สรุปขนาดและแพ็กสินค้าทั้งหมด',
+    const only={all:'ทุกแพ็ก',nophoto:'แพ็กที่ยังไม่มีรูป',noreg:'แพ็กที่ยังไม่มีเลขจดแจ้ง อย.',ended:'แพ็กที่เลขจดแจ้ง อย. หมดอายุหรือถูกยกเลิก'}[pkOnly];
+    return{name:pkOnly==='noreg'?'Packs without FDA no.':pkOnly==='nophoto'?'Packs needing a photo':pkOnly==='ended'?'Packs with an expired FDA no.':'Pack summary',
+      html:pdfProducts(forms,{title:pkOnly==='noreg'?'สรุปสินค้าที่ยังไม่มีเลขจดแจ้ง อย.':pkOnly==='nophoto'?'สรุปแพ็กที่ยังไม่มีรูปสินค้า':pkOnly==='ended'?'สรุปสินค้าที่เลขจดแจ้ง อย. หมดอายุหรือถูกยกเลิก':'สรุปขนาดและแพ็กสินค้าทั้งหมด',
         sub:'จากการสำรวจสินค้าบนชั้นวาง กลุ่มผลิตภัณฑ์ดูแลผิวและของใช้ส่วนตัว ปี 2026',filters:[['หมวด',catTh(pkCat)],['แบรนด์',pkBrand||'ทุกแบรนด์'],['แสดง',only]],
         notes:sib.map(g=>{const has=g.rows.filter(r=>r.registrationNumber),no=g.rows.filter(r=>!r.registrationNumber);return`ไม่นับ ${g.brand} ${g.name} ${no.map(r=>r.size).join(', ')} เพราะสูตรเดียวกันขนาด ${has.map(r=>r.size).join(', ')} มีเลขจดแจ้ง ${has[0].registrationNumber} แล้ว`})})};
   }
